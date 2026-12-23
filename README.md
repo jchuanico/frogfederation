@@ -2,7 +2,7 @@
 
 Straight copy of https://sites.google.com/kprschools.ca/frog-federation/home
 — same 11 pages, same slugs, same text, headings and order. Served via
-GitHub Pages at https://jchuanico.github.io/frogfederation/.
+GitHub Pages at https://frogfederation.ca/.
 
     ./download_images.sh      # optional: saves the 6 images into assets/
 
@@ -16,13 +16,13 @@ New games go in their own folder and get a card on that page.
 ### One Piece Frog Style
 A fan-made (non-commercial) One Piece tag fighting game lives in
 [`one-piece-frog-style/`](one-piece-frog-style/). You can play it at
-https://jchuanico.github.io/frogfederation/one-piece-frog-style/ on a keyboard, gamepad, or phone.
+https://frogfederation.ca/one-piece-frog-style/ on a keyboard, gamepad, or phone.
 ONE PIECE © Eiichiro Oda / Shueisha, Toei Animation.
 
 ### Tank Dynamics
 A turn-based artillery game (like GunBound) with six cartoon tanks, destructible landscapes, wind
 and real ballistics. Play the computer, a local party, or rated quick matches:
-[`tank-dynamics/`](tank-dynamics/), https://jchuanico.github.io/frogfederation/tank-dynamics/
+[`tank-dynamics/`](tank-dynamics/), https://frogfederation.ca/tank-dynamics/
 
 ### Making more games
 [`docs/GAME_DEV_GUIDE.md`](docs/GAME_DEV_GUIDE.md) is the playbook for new Frog Federation games,

@@ -4,7 +4,7 @@ A turn-based artillery battle game for the Frog Federation, in the spirit of Gun
 Six cartoon tanks take turns lobbing shells across destructible landscapes. Angles, power,
 gravity and wind decide every shot.
 
-Play: https://jchuanico.github.io/frogfederation/tank-dynamics/
+Play: https://frogfederation.ca/tank-dynamics/
 
 ## Design note
 - **Core loop:** on your turn, drive (uses fuel), set your angle, hold to charge power, release to
