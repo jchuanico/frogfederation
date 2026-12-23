@@ -9,7 +9,7 @@ X-Men vs Street Fighter, starring the Straw Hat crew. It's hosted in the Frog Fe
 > original synthesized tributes, and voices are generated with an open TTS model.
 > No official assets or voice recordings are included.
 
-Play it at `https://jchuanico.github.io/frogfederation/one-piece-frog-style/`, or serve
+Play it at `https://frogfederation.ca/one-piece-frog-style/`, or serve
 the repo root locally (for example `npx http-server .`) and open `/one-piece-frog-style/`.
 Opening `index.html` straight from disk also works, because it uses plain scripts with no build step.
 
