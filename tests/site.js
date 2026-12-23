@@ -52,13 +52,19 @@ const bad = [], check = (ok, m) => { console.log(ok ? '  ok ' : 'FAIL ', m); if 
   const receiver = fs.readFileSync(path.join(ROOT, 'forms-backend/netlify/functions/send.mts'), 'utf8'), declared = fs.readFileSync(path.join(ROOT, 'forms-backend/public/index.html'), 'utf8');
   for (const [u, f] of [['buy-frogs', 'frog-order'], ['worker-sign-up', 'worker-sign-up'], ['rent-a-chat-room', 'chat-room-request'], ['question', 'question'], ['report', 'report'], ['rate', 'rating']]) {
     p = await at(`${u}/`); got = null;
-    for (const i of await p.locator('form input[type=text], form textarea').all()) if (await i.isVisible()) await i.fill('Tad <b>');
+    for (const i of await p.locator('form input[type=text]:not([readonly]), form textarea').all()) if (await i.isVisible()) await i.fill('Tad <b>');
     for (const fs_ of await p.locator('form fieldset').all()) await fs_.locator('label').first().click();
     await p.click('form button'); await p.waitForSelector('.slip:not([hidden])');
     check(got && got.get('form-name') === f && /Tad <b>|1 frog/.test(got.get('details')) && /^FROG-/.test(got.get('code')) && got.get('bot-field') === '' && /Sent!/.test(await p.innerText('.slip')), `${u} sends`);
     if (!receiver.includes(`"${f}"`) || !declared.includes(`name="${f}"`)) bad.push(`receiver does not know ${f}`);
     if (shots && u === 'buy-frogs') { await p.waitForTimeout(300); await p.screenshot({ path: `${shots}/slip.m.png` }); }
   }
+  p = await at('buy-frogs/'); const total = () => p.inputValue('#total'), start = await total();
+  await p.click('label:has-text("Tank frog")'); await p.fill('[type=number]', '3'); const tank = await total();
+  await p.click('label:has-text("Soldier frog")'); const soldier = await total(); await p.click('label:has-text("Surprise me")'); const surprise = await total(); await p.fill('[type=number]', '0'); const none = await total();
+  check(/Pick a frog/.test(start) && tank === '$1.50' && soldier === '$0.75' && /^\$0\.75 to \$1\.50/.test(surprise) && /how many/.test(none), 'order total');
+  await p.click('label:has-text("Tank frog")'); await p.fill('[type=number]', '2'); await p.fill('[data-as=nickname] input', 'Tad'); await p.click('label:has-text("Green")'); await p.click('form button'); await p.waitForSelector('.slip:not([hidden])');
+  check(/Total to pay: \$1\.00/.test(got.get('details')), 'total is sent with the order');
   for (mode of ['refuse', 'offline']) { p = await at('rate/'); await p.locator('fieldset label').first().click(); await p.click('form button'); await p.waitForSelector('.slip:not([hidden])'); check(/did not send/.test(await p.innerText('.slip')), `says so when sending fails (${mode})`); }
   mode = 'ok';
   // chat, court, door, jump, card, vid
