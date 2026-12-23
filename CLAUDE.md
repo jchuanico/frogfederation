@@ -2,7 +2,8 @@
 
 Static GitHub Pages site (served from `main`). No build step: every page is plain HTML/CSS/JS.
 
-- Site pages: one folder per page (`frog-court/`, `users/`, ...) sharing `style.css`.
+- Site pages: one folder per page (`frog-court/`, `users/`, ...) sharing `style.css` and `shared/ff-site.js`
+  (scenery + lily pad menu). The home page also uses `home.css` and `home.js`. New pages go in `sitemap.xml`.
 - Games: `games/index.html` lists them; each game has its own folder
   (`one-piece-frog-style/`, `tank-dynamics/`). Shared game code lives in `shared/`
   (`ff-profile.js` player profile, `ff-audio.js` synth + music engine).
@@ -11,6 +12,7 @@ Static GitHub Pages site (served from `main`). No build step: every page is plai
 
 Tests (run the ones for what you touched):
 ```
+node tests/site.js                          # site pages (links, forms, phone width)
 node one-piece-frog-style/tests/run.js      # engine
 node one-piece-frog-style/tests/browser.js  # Playwright
 node tank-dynamics/tests/run.js

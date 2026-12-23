@@ -1,0 +1,29 @@
+name: Tell Bing about page changes
+
+# IndexNow: Bing (and the engines that share with it) recrawl the pages listed in sitemap.xml.
+# The key is public by design: it only proves we control the site. Google does not use IndexNow.
+on:
+  push:
+    branches: [main]
+    paths: ['**/index.html', 'index.html', 'sitemap.xml']
+  workflow_dispatch:
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for the new version to be published
+        run: |
+          for i in $(seq 30); do
+            curl -fsS "https://frogfederation.ca/sitemap.xml?x=$i" | cmp -s - sitemap.xml &&
+            curl -fsS "https://frogfederation.ca/910a3af5fc99bc697427e45819e07f4d.txt?x=$i" >/dev/null && exit 0
+            sleep 10
+          done
+          echo "Site was not updated in time"; exit 1
+      - name: Submit the sitemap's pages
+        run: |
+          grep -o '<loc>[^<]*' sitemap.xml | cut -c6- | jq -R . | jq -s '{host:"frogfederation.ca", key:"910a3af5fc99bc697427e45819e07f4d", urlList:.}' > body.json
+          curl -sS --fail-with-body -w '\nHTTP %{http_code}\n' -H 'Content-Type: application/json' -d @body.json https://api.indexnow.org/indexnow

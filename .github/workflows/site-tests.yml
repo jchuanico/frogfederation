@@ -1,0 +1,20 @@
+name: Site page tests
+
+on:
+  push:
+    paths: ['**/*.html', '*.css', '*.js', 'shared/**', 'sitemap.xml', 'tests/**', '.github/workflows/site-tests.yml']
+  pull_request:
+    paths: ['**/*.html', '*.css', '*.js', 'shared/**', 'sitemap.xml', 'tests/**', '.github/workflows/site-tests.yml']
+
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm i --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - run: node tests/site.js

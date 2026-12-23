@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frog presentation | Frog Federation</title>
+<meta name="description" content="A short slide show about Frog Federation: what we fold, teach, play and do.">
+<link rel="canonical" href="https://frogfederation.ca/frog-presentation/">
+<meta property="og:title" content="Frog presentation | Frog Federation"><meta property="og:description" content="A short slide show about Frog Federation: what we fold, teach, play and do.">
+<meta property="og:url" content="https://frogfederation.ca/frog-presentation/"><meta property="og:image" content="https://frogfederation.ca/assets/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/frog.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="../style.css">
+<style>
+#deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:4px 26px}
+.slide{flex:0 0 100%;scroll-snap-align:start;min-height:min(56vh,420px);padding:clamp(22px,5vw,56px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px;align-items:center;color:var(--ink)}
+.slide svg{width:100%;max-height:260px}.s0{background:#ffd98a}.s1{background:#9edcee}.s2{background:#bae8d6}.s3{background:#ffb478}.s4{background:#e6d8fa}
+</style>
+</head><body class="page k5 night" data-k="5">
+<script src="../shared/ff-site.js"></script>
+<header><a class="brand" href="../"><svg aria-hidden="true"><use href="#frog"/></svg>Frog Federation</a>
+<a href="../join/">Join</a>
+<a class="btn" href="../buy-frogs/">Buy frogs</a></header>
+<main>
+<a class="back" href="../#more">Back to More</a>
+<h1>The frog presentation</h1>
+<p class="lead">Six slides. No homework.</p>
+<div id="deck" tabindex="0" aria-label="Slides"><div class="slide s0"><div><h2>Welcome to the pond</h2><p class="lead">We are Frog Federation. We make paper frogs that jump.</p></div><svg data-frog="0" viewBox="0 0 200 150" aria-hidden="true"><use href="#frog"/></svg></div><div class="slide s1"><div><h2>We fold</h2><p class="lead">Tank frogs for battles. Soldier frogs for long jumps.</p></div><svg data-frog="1" viewBox="0 0 200 150" aria-hidden="true"><use href="#frog"/></svg></div><div class="slide s2"><div><h2>We teach</h2><p class="lead">Maths sheets for grades 1 to 6. The last ones are very hard.</p></div><svg data-frog="2" viewBox="0 0 200 150" aria-hidden="true"><use href="#frog"/></svg></div><div class="slide s3"><div><h2>We play</h2><p class="lead">Two free games, and another on the way.</p></div><svg data-frog="3" viewBox="0 0 200 150" aria-hidden="true"><use href="#frog"/></svg></div><div class="slide s4"><div><h2>We hang out</h2><p class="lead">Robot chat frogs, area leaders and a frog court.</p></div><svg data-frog="4" viewBox="0 0 200 150" aria-hidden="true"><use href="#frog"/></svg></div><div class="slide s0"><div><h2>Now it is your turn</h2><p class="lead">Join us, fold a frog and make it jump.</p></div><svg data-frog="0" viewBox="0 0 200 150" aria-hidden="true"><use href="#frog"/></svg></div></div>
+<div class="row"><button class="btn alt" type="button" id="pv">Previous</button><button class="btn" type="button" id="nx">Next</button><b id="ct" role="status"></b></div>
+<div class="row"><a class="btn alt" href="../join/">Join the federation</a></div>
+</main>
+<script>
+{const d=document.querySelector('#deck'),n=d.children.length,at=()=>Math.round(d.scrollLeft/d.clientWidth),show=()=>document.querySelector('#ct').textContent=`${at()+1} of ${n}`,go=i=>d.scrollTo({left:Math.max(0,Math.min(n-1,i))*d.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+document.querySelector('#pv').onclick=()=>go(at()-1);document.querySelector('#nx').onclick=()=>go(at()===n-1?0:at()+1);d.addEventListener('scroll',show,{passive:true});d.addEventListener('keydown',e=>{const s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s){e.preventDefault();go(at()+s)}});show()}
+</script>
+</body></html>

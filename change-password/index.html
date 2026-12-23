@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Password help | Frog Federation</title>
+<meta name="description" content="Make a strong password that is easy to remember.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Password help | Frog Federation"><meta property="og:description" content="Make a strong password that is easy to remember.">
+<meta property="og:url" content="https://frogfederation.ca/change-password/"><meta property="og:image" content="https://frogfederation.ca/assets/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/frog.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="../style.css">
+<style>
+#pw{font:400 clamp(22px,4vw,34px)/1.2 "Lilita One",sans-serif;overflow-wrap:anywhere}
+</style>
+</head><body class="page k5 night" data-k="5">
+<script src="../shared/ff-site.js"></script>
+<header><a class="brand" href="../"><svg aria-hidden="true"><use href="#frog"/></svg>Frog Federation</a>
+<a href="../join/">Join</a>
+<a class="btn" href="../buy-frogs/">Buy frogs</a></header>
+<main>
+<a class="back" href="../#more">Back to More</a>
+<h1>Password help</h1>
+<p class="lead">This site has no accounts, so there is no password to change here. If you need a good one for somewhere else, the frog can help.</p>
+<div class="card wide"><h2>Frog password maker</h2><p id="pw" role="status"></p><div class="row"><button class="btn" id="mk" type="button">Make another</button><button class="btn alt" id="cp" type="button">Copy it</button></div><p class="fine">It is made on your device and is not saved or sent anywhere.</p></div>
+<div class="card wide"><h2>Password rules</h2><ul><li>Never give your password to anyone except a parent or guardian.</li><li>Never type a password into a form that a friend sends you.</li><li>Use a different one for every site.</li></ul></div>
+</main>
+<script>
+{const W='muddy sleepy golden bouncy purple hungry silver windy tiny brave fuzzy jolly quiet rapid salty cosmic frog pond lily tadpole paper rocket pickle dragon waffle thunder comet noodle pirate cactus yeti banjo puddle marble turnip wizard hops sings naps digs zooms wiggles glows juggles floats snores dances burps sneezes marches paints whistles'.split(' ');
+const r=n=>{const a=new Uint32Array(1),m=2**32-2**32%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n},p=document.querySelector('#pw'),mk=()=>p.textContent=Array.from({length:5},()=>{const w=W[r(W.length)];return w[0].toUpperCase()+w.slice(1)}).join('-')+'-'+(10+r(90));
+document.querySelector('#mk').onclick=mk;mk();document.querySelector('#cp').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copied!'}catch{b.textContent='Select it to copy'}setTimeout(()=>b.textContent='Copy it',1500)}}
+</script>
+</body></html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join Frog Federation | Frog Federation</title>
+<meta name="description" content="Join Frog Federation and make your own member card with your nickname and frog colour.">
+<link rel="canonical" href="https://frogfederation.ca/join/">
+<meta property="og:title" content="Join Frog Federation | Frog Federation"><meta property="og:description" content="Join Frog Federation and make your own member card with your nickname and frog colour.">
+<meta property="og:url" content="https://frogfederation.ca/join/"><meta property="og:image" content="https://frogfederation.ca/assets/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/frog.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="../style.css">
+<style>
+#mc{padding:14px}#mc svg{width:100%;height:auto;border-radius:4px 18px}
+</style>
+</head><body class="page k5 night" data-k="5">
+<script src="../shared/ff-site.js"></script>
+<header><a class="brand" href="../"><svg aria-hidden="true"><use href="#frog"/></svg>Frog Federation</a>
+<a href="../join/">Join</a>
+<a class="btn" href="../buy-frogs/">Buy frogs</a></header>
+<main>
+<a class="back" href="../#more">Back to More</a>
+<h1>Join the federation</h1>
+<p class="lead">Make your member card, print it and show it to any member. Welcome to the pond!</p>
+<div class="cards"><form class="card" id="jf"><div class="field"><label for="f15">Your nickname</label><input id="f15" type="text" placeholder="Not your full real name" maxlength="18" autocomplete="off" required></div><fieldset class="field"><legend>Your frog colour</legend><div class="opts"><label><input type="radio" name="o16" value="Green" required>Green</label><label><input type="radio" name="o16" value="Blue" required>Blue</label><label><input type="radio" name="o16" value="Orange" required>Orange</label><label><input type="radio" name="o16" value="Pink" required>Pink</label><label><input type="radio" name="o16" value="Purple" required>Purple</label></div></fieldset><fieldset class="field"><legend>What are you best at?</legend><div class="opts"><label><input type="radio" name="o17" value="Folding" required>Folding</label><label><input type="radio" name="o17" value="Jumping" required>Jumping</label><label><input type="radio" name="o17" value="Gaming" required>Gaming</label><label><input type="radio" name="o17" value="Joking" required>Joking</label></div></fieldset><button class="btn" id="save">Save my card</button><p id="jm" role="status"></p></form>
+<div class="card" id="mc"></div></div>
+</main>
+<script>
+{const $=s=>document.querySelector(s),f=$('#jf'),name=f.querySelector('input'),C=['Green','Blue','Orange','Pink','Purple'],val=i=>f.querySelectorAll('fieldset')[i].querySelector(':checked')?.value;
+const esc=s=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`);f.querySelectorAll('fieldset').forEach(x=>x.querySelector('input').checked=true);
+const frog=i=>{const m=Object.fromEntries(FF_FROG(i).split(';').map(x=>x.split(':')));return document.querySelector('#frog').innerHTML.replace(/var\((--c\d),(#\w+)\)/g,(_,k,d)=>m[k]||d)};
+const draw=()=>$('#mc').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 310" width="1000" height="620" role="img" aria-label="Your member card" font-family="Arial Black,Arial,sans-serif"><rect width="500" height="310" fill="#ffd98a"/><polygon points="0,310 0,220 120,150 260,230 390,140 500,200 500,310" fill="#76b98e"/><rect y="250" width="500" height="60" fill="#1d7f9c"/><text x="28" y="50" font-size="25" fill="#12312b">FROG FEDERATION</text><text x="28" y="106" font-size="${Math.min(38,560/Math.max(8,name.value.length))}" fill="#b32b18">${esc(name.value||'Your nickname')}</text><text x="28" y="138" font-size="17" fill="#12312b">Joiner. Best at ${(val(1)||'').toLowerCase()}.</text><svg x="250" y="104" width="230" height="172" viewBox="0 0 200 150">${frog(C.indexOf(val(0)))}</svg><text x="28" y="288" font-size="17" fill="#fff">est. 2020, frogfederation.ca</text></svg>`;
+f.oninput=draw;draw();
+f.onsubmit=e=>{e.preventDefault();const im=new Image,done=t=>$('#jm').textContent=t;im.onload=()=>{const c=document.createElement('canvas');c.width=1000;c.height=620;c.getContext('2d').drawImage(im,0,0,1000,620);const a=document.createElement('a');a.download='frog-federation-card.png';a.href=c.toDataURL('image/png');a.click();done('Saved! Print it and show it to a member.')};im.onerror=()=>done('That did not work. Try a screenshot of your card.');im.src='data:image/svg+xml,'+encodeURIComponent($('#mc').innerHTML)}}
+</script>
+</body></html>
