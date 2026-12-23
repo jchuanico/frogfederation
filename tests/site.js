@@ -46,10 +46,21 @@ const bad = [], check = (ok, m) => { console.log(ok ? '  ok ' : 'FAIL ', m); if 
   check(/right/.test(await p.textContent('#say')), 'quiz marks a right answer');
   p = await at('news/', { width: 1200, height: 760 }); await p.click('nav a:has-text("Club")'); await p.waitForTimeout(1200);
   check(await p.evaluate(() => Math.round(track.scrollLeft / track.clientWidth) === 4), 'lily pad on a page opens that home section');
-  // slip
-  p = await at('buy-frogs/'); await p.fill('input[type=text]', 'Tad <b>'); await p.click('text=Tank frog >> nth=-1'); await p.click('label:has-text("Blue")'); await p.click('form button');
-  const slip = await p.innerText('.slip'); check(/Tad <b>/.test(slip) && /Tank frog/.test(slip) && /Blue/.test(slip) && /not been sent/.test(slip), 'order slip');
-  if (shots) await p.screenshot({ path: `${shots}/slip.m.png` });
+  // sending forms: the receiver is faked, so tests never reach the real one
+  let mode = 'ok', got = null;
+  await ctx.route('https://frogfederation-forms.netlify.app/**', (r) => { got = new URLSearchParams(r.request().postData()); return mode === 'ok' ? r.fulfill({ json: { ok: true }, headers: { 'access-control-allow-origin': '*' } }) : mode === 'refuse' ? r.fulfill({ status: 502, json: { ok: false }, headers: { 'access-control-allow-origin': '*' } }) : r.abort(); });
+  const receiver = fs.readFileSync(path.join(ROOT, 'forms-backend/netlify/functions/send.mts'), 'utf8'), declared = fs.readFileSync(path.join(ROOT, 'forms-backend/public/index.html'), 'utf8');
+  for (const [u, f] of [['buy-frogs', 'frog-order'], ['worker-sign-up', 'worker-sign-up'], ['rent-a-chat-room', 'chat-room-request'], ['question', 'question'], ['report', 'report'], ['rate', 'rating']]) {
+    p = await at(`${u}/`); got = null;
+    for (const i of await p.locator('form input[type=text], form textarea').all()) if (await i.isVisible()) await i.fill('Tad <b>');
+    for (const fs_ of await p.locator('form fieldset').all()) await fs_.locator('label').first().click();
+    await p.click('form button'); await p.waitForSelector('.slip:not([hidden])');
+    check(got && got.get('form-name') === f && /Tad <b>|1 frog/.test(got.get('details')) && /^FROG-/.test(got.get('code')) && got.get('bot-field') === '' && /Sent!/.test(await p.innerText('.slip')), `${u} sends`);
+    if (!receiver.includes(`"${f}"`) || !declared.includes(`name="${f}"`)) bad.push(`receiver does not know ${f}`);
+    if (shots && u === 'buy-frogs') { await p.waitForTimeout(300); await p.screenshot({ path: `${shots}/slip.m.png` }); }
+  }
+  for (mode of ['refuse', 'offline']) { p = await at('rate/'); await p.locator('fieldset label').first().click(); await p.click('form button'); await p.waitForSelector('.slip:not([hidden])'); check(/did not send/.test(await p.innerText('.slip')), `says so when sending fails (${mode})`); }
+  mode = 'ok';
   // chat, court, door, jump, card, vid
   p = await at('chat-terminals/terminal-b/#b2'); await p.fill('#msg', 'Hello my friend'); await p.keyboard.press('Enter'); await p.waitForTimeout(600);
   check((await p.innerText('#log')).includes('Ribbit rib ribbit'), 'robot frog answers');
@@ -61,7 +72,7 @@ const bad = [], check = (ok, m) => { console.log(ok ? '  ok ' : 'FAIL ', m); if 
   p = await at('how-to-jump-a-frog/'); await p.hover('#hold'); await p.mouse.down(); await p.waitForTimeout(1150); await p.mouse.up(); await p.waitForTimeout(1000);
   check(/\d+ cm\. Your best/.test(await p.textContent('#res')), 'practice jump');
   p = await at('join/'); await p.fill('#jf input', 'Lily & Co'); const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#save')]);
-  check(dl.suggestedFilename().endsWith('.png'), 'member card saves'); if (shots) await dl.saveAs(`${shots}/card.png`);
+  await p.waitForFunction(() => /You have joined/.test(document.querySelector('#jm').textContent)); check(dl.suggestedFilename().endsWith('.png') && got.get('form-name') === 'join' && got.get('nickname') === 'Lily & Co' && /Frog colour: Green\nBest at: Folding/.test(got.get('details')), 'joining sends and saves the card'); if (shots) await dl.saveAs(`${shots}/card.png`);
   p = await at('frog-vid/'); await p.click('#go'); await p.waitForTimeout(8500); check(/The end/.test(await p.textContent('#cap')), 'frog vid plays to the end');
   if (errs.length) bad.push(...errs.map((e) => `script error: ${e}`));
   await b.close(); srv.close();

@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Questions | Frog Federation</title>
-<meta name="description" content="Answers to common questions about Frog Federation, and a slip to ask your own.">
+<meta name="description" content="Answers to common questions about Frog Federation, and a form to ask your own.">
 <link rel="canonical" href="https://frogfederation.ca/question/">
-<meta property="og:title" content="Questions | Frog Federation"><meta property="og:description" content="Answers to common questions about Frog Federation, and a slip to ask your own.">
+<meta property="og:title" content="Questions | Frog Federation"><meta property="og:description" content="Answers to common questions about Frog Federation, and a form to ask your own.">
 <meta property="og:url" content="https://frogfederation.ca/question/"><meta property="og:image" content="https://frogfederation.ca/assets/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/frog.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
@@ -17,10 +17,11 @@
 <main>
 <a class="back" href="../#more">Back to More</a>
 <h1>Got a question?</h1>
-<p class="lead">Check here first. If it is not answered, make a question slip.</p>
-<div class="cards"><div class="card"><h3>How do I buy a frog?</h3><p>Fill in an <a href="../buy-frogs/">order slip</a> and give it to a seller. They will tell you the price.</p></div><div class="card"><h3>Do the frogs really jump?</h3><p>Yes. <a href="../how-to-jump-a-frog/">Here is how to do it.</a></p></div><div class="card"><h3>Are the games free?</h3><p>Yes, all of <a href="../games/">our games</a> are free.</p></div><div class="card"><h3>Who do I chat to in the terminals?</h3><p>Robot frogs. They are small programs, not people.</p></div><div class="card"><h3>How do I join?</h3><p><a href="../join/">Make a member card</a> and show it to a member.</p></div></div><form class="card wide" data-slip="Question" data-to="any member"><div class="field"><label for="f25">Your nickname</label><input id="f25" type="text" placeholder="Not your full real name" maxlength="60" autocomplete="off" required></div>
-<div class="field"><label for="f26">Your question</label><textarea id="f26" placeholder="" maxlength="600" required></textarea></div>
-<button class="btn">Make my question slip</button></form>
+<p class="lead">Check here first. If it is not answered, send us your question.</p>
+<div class="cards"><div class="card"><h3>How do I buy a frog?</h3><p>Send an <a href="../buy-frogs/">order</a>. A seller will tell you the price before you pay.</p></div><div class="card"><h3>Do the frogs really jump?</h3><p>Yes. <a href="../how-to-jump-a-frog/">Here is how to do it.</a></p></div><div class="card"><h3>Are the games free?</h3><p>Yes, all of <a href="../games/">our games</a> are free.</p></div><div class="card"><h3>Who do I chat to in the terminals?</h3><p>Robot frogs. They are small programs, not people.</p></div><div class="card"><h3>How do I join?</h3><p><a href="../join/">Make your member card</a>. It tells us you have joined.</p></div></div><form class="card wide" data-slip="Question" data-form="question" data-to="any member"><div class="field" data-as="nickname"><label for="f28">Your nickname</label><input id="f28" type="text" placeholder="Not your full real name" maxlength="60" autocomplete="off" required></div>
+<div class="field"><label for="f29">Your question</label><textarea id="f29" placeholder="" maxlength="600" required></textarea></div>
+<div class="field" data-as="email"><label for="f30">A grown-up’s email, if you want a reply</label><input id="f30" type="email" placeholder="Ask them first. You can leave this empty" maxlength="60" autocomplete="off"></div>
+<p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p><p class="fine">This is sent to Frog Federation. Please leave out full names, home addresses, phone numbers and passwords.</p><button class="btn">Send my question</button></form>
 </main>
 <script src="../shared/ff-slip.js"></script>
 </body></html>

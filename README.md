@@ -6,7 +6,11 @@ It began as a copy of a Google Site; the old page addresses (typos included) sti
 - `index.html`, `home.css`, `home.js`: the home page, a sideways slider through a day at the pond.
 - Every other page is a folder with an `index.html`, using `style.css` and `shared/ff-site.js`
   (scenery, lily pad menu, frog drawing). `data-k` on `<body>` picks the section, 0 (Home) to 5 (More).
-- `shared/ff-slip.js`: forms with `data-slip` make a slip to print or copy. **Nothing is sent anywhere.**
+- `shared/ff-slip.js`: sends any form with `data-slip` and `data-form` to the forms receiver and shows a slip code.
+- `forms-backend/`: the receiver, a separate Netlify project called `frogfederation-forms`. Answers are listed
+  under Forms at https://app.netlify.com/projects/frogfederation-forms/forms. Pushing here does not deploy it:
+  after changing this folder, deploy it to that project. A new form needs its name in both `public/index.html`
+  and `netlify/functions/send.mts`.
 - `shared/ff-chat.js`: the robot frogs in the chat terminals. No server, no real people.
 - New page? Link to it from the site and add it to `sitemap.xml`.
 - `indexnow.yml` tells Bing about changes on each push to `main`.

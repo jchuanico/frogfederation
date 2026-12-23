@@ -1,0 +1,5 @@
+# Receives the forms on frogfederation.ca. Deployed to the Netlify project "frogfederation-forms".
+[build]
+  publish = "public"
+[functions]
+  directory = "netlify/functions"
