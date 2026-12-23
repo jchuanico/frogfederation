@@ -1,13 +1,17 @@
 # frog federation
 
-Straight copy of https://sites.google.com/kprschools.ca/frog-federation/home
-— same 11 pages, same slugs, same text, headings and order. Served via
-GitHub Pages at https://frogfederation.ca/.
+The Frog Federation website, served by GitHub Pages at https://frogfederation.ca/.
+It began as a copy of a Google Site; the old page addresses (typos included) still work.
 
-    ./download_images.sh      # optional: saves the 6 images into assets/
+- `index.html`, `home.css`, `home.js`: the home page, a sideways slider through a day at the pond.
+- Every other page is a folder with an `index.html`, using `style.css` and `shared/ff-site.js`
+  (scenery, lily pad menu, frog drawing). `data-k` on `<body>` picks the section, 0 (Home) to 5 (More).
+- `shared/ff-slip.js`: forms with `data-slip` make a slip to print or copy. **Nothing is sent anywhere.**
+- `shared/ff-chat.js`: the robot frogs in the chat terminals. No server, no real people.
+- New page? Link to it from the site and add it to `sitemap.xml`.
+- `indexnow.yml` tells Bing about changes on each push to `main`.
 
-Linked Google Docs, Forms, Slides and Drive files stay as links (same as on
-the original site). Most need a KPR school login to open.
+Test the pages with `node tests/site.js`.
 
 ## Games
 The **games** link in the site menu opens [`games/`](games/), a menu of Frog Federation games.
