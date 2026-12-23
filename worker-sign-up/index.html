@@ -17,12 +17,13 @@
 <main>
 <a class="back" href="../#more">Back to More</a>
 <h1>Work for the federation</h1>
-<p class="lead">We need folders, sellers and helpers. Pick a job and make your sign-up slip.</p>
-<div class="cards"><div class="card"><h3>Folder</h3><p>Fold frogs that jump well.</p></div><div class="card"><h3>Seller</h3><p>Take order slips and hand over frogs.</p></div><div class="card"><h3>Area leader</h3><p>Look after the pond in your town.</p></div></div><form class="card wide" data-slip="Worker sign up" data-to="prodigyking"><div class="field"><label for="f18">Your nickname</label><input id="f18" type="text" placeholder="Not your full real name" maxlength="60" autocomplete="off" required></div>
-<fieldset class="field"><legend>Which job?</legend><div class="opts"><label><input type="radio" name="o19" value="Folder" required>Folder</label><label><input type="radio" name="o19" value="Seller" required>Seller</label><label><input type="radio" name="o19" value="Admin helper" required>Admin helper</label><label><input type="radio" name="o19" value="Area leader" required>Area leader</label><label><input type="radio" name="o19" value="Game tester" required>Game tester</label></div></fieldset>
-<fieldset class="field"><legend>How many frogs have you folded?</legend><div class="opts"><label><input type="radio" name="o20" value="None yet" required>None yet</label><label><input type="radio" name="o20" value="A few" required>A few</label><label><input type="radio" name="o20" value="More than 20" required>More than 20</label></div></fieldset>
-<div class="field"><label for="f21">Why would you be good at it?</label><textarea id="f21" placeholder="" maxlength="600" required></textarea></div>
-<button class="btn">Make my sign-up slip</button></form>
+<p class="lead">We need folders, sellers and helpers. Pick a job and sign up.</p>
+<div class="cards"><div class="card"><h3>Folder</h3><p>Fold frogs that jump well.</p></div><div class="card"><h3>Seller</h3><p>Take order slips and hand over frogs.</p></div><div class="card"><h3>Area leader</h3><p>Look after the pond in your town.</p></div></div><form class="card wide" data-slip="Worker sign up" data-form="worker-sign-up" data-to="prodigyking"><div class="field" data-as="nickname"><label for="f20">Your nickname</label><input id="f20" type="text" placeholder="Not your full real name" maxlength="60" autocomplete="off" required></div>
+<fieldset class="field"><legend>Which job?</legend><div class="opts"><label><input type="radio" name="o21" value="Folder" required>Folder</label><label><input type="radio" name="o21" value="Seller" required>Seller</label><label><input type="radio" name="o21" value="Admin helper" required>Admin helper</label><label><input type="radio" name="o21" value="Area leader" required>Area leader</label><label><input type="radio" name="o21" value="Game tester" required>Game tester</label></div></fieldset>
+<fieldset class="field"><legend>How many frogs have you folded?</legend><div class="opts"><label><input type="radio" name="o22" value="None yet" required>None yet</label><label><input type="radio" name="o22" value="A few" required>A few</label><label><input type="radio" name="o22" value="More than 20" required>More than 20</label></div></fieldset>
+<div class="field"><label for="f23">Why would you be good at it?</label><textarea id="f23" placeholder="" maxlength="600" required></textarea></div>
+<div class="field" data-as="email"><label for="f24">A grown-up’s email, if you want a reply</label><input id="f24" type="email" placeholder="Ask them first. You can leave this empty" maxlength="60" autocomplete="off"></div>
+<p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p><p class="fine">This is sent to Frog Federation. Please leave out full names, home addresses, phone numbers and passwords.</p><button class="btn">Send my sign up</button></form>
 </main>
 <script src="../shared/ff-slip.js"></script>
 </body></html>

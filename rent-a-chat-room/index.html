@@ -17,12 +17,13 @@
 <main>
 <a class="back" href="../#club">Back to Club</a>
 <h1>Rent a chat room</h1>
-<p class="lead">Want a room with your own robot frog in it? Tell us what it should be called and how it should talk.</p><form class="card wide" data-slip="Chat room request" data-to="prodigyking or an admin"><div class="field"><label for="f7">Your nickname</label><input id="f7" type="text" placeholder="Not your full real name" maxlength="60" autocomplete="off" required></div>
-<div class="field"><label for="f8">Room name</label><input id="f8" type="text" placeholder="The Lily Lounge" maxlength="60" autocomplete="off" required></div>
-<fieldset class="field"><legend>How long for?</legend><div class="opts"><label><input type="radio" name="o9" value="A day" required>A day</label><label><input type="radio" name="o9" value="A week" required>A week</label><label><input type="radio" name="o9" value="A month" required>A month</label></div></fieldset>
-<fieldset class="field"><legend>What should your frog be like?</legend><div class="opts"><label><input type="radio" name="o10" value="Funny" required>Funny</label><label><input type="radio" name="o10" value="Clever" required>Clever</label><label><input type="radio" name="o10" value="Grumpy" required>Grumpy</label><label><input type="radio" name="o10" value="Kind" required>Kind</label></div></fieldset>
-<div class="field"><label for="f11">What should it talk about?</label><textarea id="f11" placeholder="Dinosaurs, hockey, soup" maxlength="600" required></textarea></div>
-<button class="btn">Make my request slip</button></form>
+<p class="lead">Want a room with your own robot frog in it? Tell us what it should be called and how it should talk.</p><form class="card wide" data-slip="Chat room request" data-form="chat-room-request" data-to="prodigyking or an admin"><div class="field" data-as="nickname"><label for="f8">Your nickname</label><input id="f8" type="text" placeholder="Not your full real name" maxlength="60" autocomplete="off" required></div>
+<div class="field"><label for="f9">Room name</label><input id="f9" type="text" placeholder="The Lily Lounge" maxlength="60" autocomplete="off" required></div>
+<fieldset class="field"><legend>How long for?</legend><div class="opts"><label><input type="radio" name="o10" value="A day" required>A day</label><label><input type="radio" name="o10" value="A week" required>A week</label><label><input type="radio" name="o10" value="A month" required>A month</label></div></fieldset>
+<fieldset class="field"><legend>What should your frog be like?</legend><div class="opts"><label><input type="radio" name="o11" value="Funny" required>Funny</label><label><input type="radio" name="o11" value="Clever" required>Clever</label><label><input type="radio" name="o11" value="Grumpy" required>Grumpy</label><label><input type="radio" name="o11" value="Kind" required>Kind</label></div></fieldset>
+<div class="field"><label for="f12">What should it talk about?</label><textarea id="f12" placeholder="Dinosaurs, hockey, soup" maxlength="600" required></textarea></div>
+<div class="field" data-as="email"><label for="f13">A grown-up’s email, if you want a reply</label><input id="f13" type="email" placeholder="Ask them first. You can leave this empty" maxlength="60" autocomplete="off"></div>
+<p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p><p class="fine">This is sent to Frog Federation. Please leave out full names, home addresses, phone numbers and passwords.</p><button class="btn">Send my request</button></form>
 </main>
 <script src="../shared/ff-slip.js"></script>
 </body></html>
