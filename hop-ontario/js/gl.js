@@ -316,7 +316,7 @@ void main(){ vec2 uv=vP*.5+.5; vec3 c=texture(uScene,uv).rgb; float z=eyeZ(uv); 
     const IDENT = M4.model(0, 0, 0, 0, 1, 1, 1, 0, 0), NOTINT = [1, 1, 1, 0];
     const stats = { draws: 0, tris: 0 };
     const gfx = {
-      gl, mesh, free, waterMesh, signMesh, stats, shadows: true,
+      gl, mesh, free, waterMesh, signMesh, stats, shadows: !slowGpu,
       fx: !half ? 0 : slowGpu ? 0 : 2, best: half ? 2 : 0,
       /** Queue a mesh for this frame. o: {yaw, s, sx, sy, sz, pitch, roll, tint:[r,g,b], flash, shadow:false, base} */
       draw(m, x, y, z, o = {}) {
