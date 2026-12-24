@@ -98,7 +98,7 @@ void main(){
  if(mat==1){ b*=(.78+.36*mid.r)*(.72+.56*fine.g); rough=.82; spec=.05; N=bump(N,fine.g*.012); } // asphalt
  else if(mat==2){ float bl=texture(uGrain,uv*vec2(2.6,1.1)).g; b*=mix(vec3(.68,.68,.62),vec3(1.14,1.0,.86),big.r*.55+mid.b*.45)*(.7+.6*bl); rough=.95; spec=.02; wrap=.25; N=bump(N,bl*.05+mid.b*.05); } // grass
  else if(mat==3&&!top){ vec2 q=uv/vec2(.27,.105); float row=floor(q.y); q.x+=mod(row,2.)*.5; float m=max(line(q.x,.045),line(q.y,.09)); b*=.8+.42*hs(vec2(floor(q.x),row)); b*=.86+.28*mid.r; b=mix(b,vec3(.55,.5,.44),m*.62); rough=.88; N=bump(N,-m*.012); } // brick
- else if(mat==4||mat==16){ vec2 q=mat==16?uv.yx:uv; float s=texture(uGrain,q*vec2(.22,1.15)).a, k=texture(uGrain,q*vec2(.9,3.1)).a; b*=(.66+.56*s)*(.84+.32*k); rough=.62; spec=.045; N=bump(N,s*.012); } // wood
+ else if(mat==4||mat==16){ vec2 q=mat==16?uv.yx:uv; float s=texture(uGrain,q*vec2(.22,1.15)).a, k=texture(uGrain,q*vec2(.9,3.1)).a; b*=(.66+.56*s)*(.84+.32*k); rough=.62; spec=.045; N=bump(N,s*.009*clamp(1.25-length(fwidth(uv))*26.,.12,1.)); } // wood
  else if(mat==5){ metal=.85; rough=.34; b*=.85+.3*fine.a; } // metal
  else if(mat==6){ rough=.07; spec=.09; clear=1.; if(kind==2){ emit=b*uGlow*1.5*(.75+.5*mid.r); b=mix(vec3(.035,.085,.14),b,.05+.12*min(uGlow,1.)); spec=.2; } else b*=.55; } // glass
  else if(mat==7){ b*=(.8+.3*mid.r)*(.88+.24*fine.g); rough=.86; if(!top){ vec2 q=uv/vec2(.62,.3); float row=floor(q.y); q.x+=mod(row,2.)*.5; float m=max(line(q.x,.02),line(q.y,.035)); b*=(.93+.14*hs(vec2(floor(q.x),row)))*(1.-m*.32); N=bump(N,-m*.008); } N=bump(N,fine.g*.006); } // stone
@@ -138,15 +138,17 @@ float eyeZ(vec2 uv){ float z=texture(uDepth,uv).r*2.-1.; return 2.*uNF.x*uNF.y/(
   const FS_W = `#version 300 es
 precision highp float; in vec3 vW; in vec4 vF; in vec4 vS; out vec4 o; uniform vec3 uDeep,uShallow; uniform mat4 uVP; uniform sampler2D uScene; uniform float uMirror; uniform vec2 uPx;
 ${COMMON}${DEPTH}
+vec4 four(vec2 u){ vec2 d=uPx*1.5; return vec4(eyeZ(u+vec2(d.x,0.)),eyeZ(u-vec2(d.x,0.)),eyeZ(u+vec2(0.,d.y)),eyeZ(u-vec2(0.,d.y))); }
+float far4(vec2 u){ vec4 q=four(u); return max(max(q.x,q.y),max(q.z,q.w)); } float near4(vec2 u){ vec4 q=four(u); return min(min(q.x,q.y),min(q.z,q.w)); }
 void main(){ vec2 p=vec2(vW.x-vF.x*uT*.95,vW.z);
- vec3 w1=texture(uWave,p*.085+vec2(uT*.006,uT*.011)).rgb, w2=texture(uWave,p.yx*.19+vec2(-uT*.017,uT*.013)).rgb, w3=texture(uWave,p*.55+vec2(uT*.03,-uT*.021)).rgb;
+ vec3 w1=texture(uWave,vW.xz*.085+vec2(uT*.006,uT*.011)).rgb, w2=texture(uWave,vW.zx*.19+vec2(-uT*.017,uT*.013)).rgb, w3=texture(uWave,p*.55+vec2(uT*.03,-uT*.021)).rgb;
  vec2 g=(w1.rg-.5)*.95+(w2.rg-.5)*.7+(w3.rg-.5)*.42; vec3 n=normalize(vec3(-g.x*.62,1.,-g.y*.62)), V=normalize(uCam-vW); float hgt=w1.b*.5+w2.b*.3+w3.b*.2;
  float sh=shade(vS), nv=max(dot(n,V),.02), fr=.03+.97*pow(1.-nv,5.), near=min(vF.y,vF.z), dist=distance(vW,uCam);
  vec3 light=uSky*.75+uSunCol*max(uSun.y,.1)*(.3+.7*sh)*.55; vec3 deep=uDeep*light, shal=uShallow*light;
  float thick=smoothstep(0.,1.5,near)*1.4; vec3 col; float foam;
  vec3 R=reflect(-V,n); R.y=abs(R.y); vec3 mir=env(R,.03);
- if(uMirror>.5){ vec2 uv=gl_FragCoord.xy*uPx; float zw=1./gl_FragCoord.w; float z0=eyeZ(uv); float gap=(z0-zw)*V.y; // how much water is above whatever is behind it
-  vec2 off=n.xz*.022*clamp(gap*2.,0.,1.); float z1=eyeZ(uv+off); vec2 ru=z1<zw?uv:uv+off; float g2=max((min(z1<zw?z0:z1,zw+9.)-zw)*V.y,0.);
+ if(uMirror>.5){ vec2 uv=gl_FragCoord.xy*uPx; float zw=1./gl_FragCoord.w; float z0=eyeZ(uv); if(z0<zw){ z0=far4(uv); if(z0<zw) z0=zw+1.; } float gap=(z0-zw)*V.y; // how much water is above whatever is behind it. On the rim of a boat the depth is the boat's, so look beside it
+  vec2 off=n.xz*.022*clamp(gap*2.,0.,1.); float z1=near4(uv+off); bool by=z1<zw||abs(z1-z0)>.25; vec2 ru=by?uv:uv+off; float g2=max((min(by?z0:z1,zw+9.)-zw)*V.y,0.); // next to something solid, look straight down instead
   vec3 under=texture(uScene,ru).rgb; float a=1.-exp(-g2*2.1); col=mix(under*mix(vec3(1.),uShallow*2.6,.55),mix(shal,deep,smoothstep(.2,1.5,g2+thick*.35)),a);
   foam=1.-smoothstep(.02,.075+.05*sin(uT*1.6+vW.x*2.)*w3.b+hgt*.09,gap);
   vec4 q; float st=.22; vec3 pos=vW; for(int i=0;i<13;i++){ pos+=R*st; st*=1.24; q=uVP*vec4(pos,1.); vec2 s=q.xy/q.w*.5+.5; if(s.x<0.||s.y<0.||s.x>1.||s.y>1.) break; float d=eyeZ(s); if(d<q.w-.02&&d>q.w-st*1.7-.3){ vec2 e=min(s,1.-s); mir=mix(mir,texture(uScene,s).rgb,smoothstep(0.,.08,min(e.x,e.y))); break; } }
@@ -154,7 +156,7 @@ void main(){ vec2 p=vec2(vW.x-vF.x*uT*.95,vW.z);
  col+=shal*pow(hgt,3.)*.5*sh; col=mix(col,mir,fr*.92+.02);
  vec3 h=normalize(uSun+V); float nh=max(dot(n,h),0.); col+=uSunCol*sh*(pow(nh,220.)*3.2+pow(nh,28.)*.09);
  float lap=near-.1-.05*sin(vW.x*2.3+uT*1.7)-.05*hgt; foam=max(foam*.95,1.-smoothstep(0.,.05,lap)); foam=max(foam,(1.-smoothstep(.0,.03,abs(lap-.13-.05*sin(uT*.8+vW.x*.7))))*.4*w3.b);
- foam*=smoothstep(.28,.62,w2.b*.5+w3.b*.65+foam*.25); foam=max(foam,smoothstep(.8,.9,w1.b*.55+w2.b*.45)*min(abs(vF.x),2.)*.11);
+ foam*=smoothstep(.28,.62,w2.b*.5+w3.b*.65+foam*.25); foam=max(foam,smoothstep(.86,.97,texture(uWave,p*vec2(.05,.42)).b)*smoothstep(.55,.9,w2.b)*min(abs(vF.x),2.)*.06);
  col=mix(col,(uSky*.75+uSunCol*.62*(.35+.65*sh)+extra(vW,n)),clamp(foam,0.,1.)*.86); col+=extra(vW,n)*shal*.6; o=vec4(fin(fog(col,vW)),1.); }`;
   const VS_SKY = `#version 300 es
 precision highp float; out vec2 vP; void main(){ vP=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.; gl_Position=vec4(vP,.9999,1.); }`;
