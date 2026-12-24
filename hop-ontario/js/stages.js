@@ -5,12 +5,22 @@
  *                                . free   F golden fly   h home pad (last row only)   anything else is
  *                                a solid prop: T tree  P pine  H hedge  B bench  L lamp  K planter
  *                                R rock  C cafe table  M market stall  N snowman  c cattails  W crates
- *                                cp: true makes it a checkpoint.
+ *                                G green bin  X castle wall  u tulips  k lock crank  S sculpture
+ *                                Q is a secret door: it leads where the stage's `passages` say.
+ *                                cp: true makes it a checkpoint. ice: true makes the frog slide.
+ *                                wind: true lets the wind push it. feet: the giant spider steps here.
+ *                                up: 0.5 lifts this row, and all rows after it, by half a cell.
  *   road(dir, speed, pattern)    things that squash. dir 1 goes right, -1 left. Speed in cells a second.
  *                                pattern: 'car 3 bus 4' = car, 3 cells of gap, bus, 4 cells of gap, repeat.
  *   water(dir, speed, pattern)   things to ride. Missing them means a splash.
  *   rail(dir, speed, length)     a train (or a wave) that comes every `period` frames after a warning.
- *   lock(part)                   three rows of Lift Lock chamber.
+ *   metro(dir, doors, {off})     a train that stops and opens its doors at these columns.
+ *   beat(dir, pattern, {go, rest, dist, turn})  things that wait, then move `dist` cells, then wait
+ *                                again. With turn they go back and forth.
+ *   ferry(kind, x0, x1, {go, rest})  a boat that sails between two docks.
+ *   gates(cols, {period, open, warn, off})  lock gates to walk on. They take turns to swing open.
+ *   air(dir, speed, pattern)     like water, but high above the city.
+ *   lock(part)                   three rows of lift: the Lift Lock, or a pair of glass elevators.
  */
 'use strict';
 (function (HO) {
@@ -22,6 +32,9 @@
     log2: { len: 2, float: 1 }, log3: { len: 3, float: 1 }, log4: { len: 4, float: 1 }, canoe: { len: 2.4, float: 1 }, kayak: { len: 1.8, float: 1 },
     turtle2: { len: 2, float: 1, dive: 1 }, turtle3: { len: 3, float: 1, dive: 1 }, lily: { len: 1.2, float: 1, sink: 1 }, pad: { len: 1.2, float: 1 },
     tour: { len: 5, float: 1 }, raft: { len: 3, float: 1 }, sail: { len: 2.6, float: 1 }, tug: { len: 3, float: 1 }, fountain: { len: 3, float: 1 },
+    streetcar: { len: 7 }, raccoon: { len: 1 }, commuter: { len: 0.8 }, luggage: { len: 1.7 }, quad: { len: 1.7 }, oldcar: { len: 1.8 }, horse: { len: 1.8 }, knight: { len: 0.9 },
+    walkers: { len: 2.4 }, bee: { len: 0.9 }, skater: { len: 0.9 }, sled: { len: 1.9 }, egg: { len: 0.9 }, spiderling: { len: 1 }, guards: { len: 2.6 }, bigbus: { len: 3.6 },
+    ferry: { len: 6, float: 1 }, gondola: { len: 3, float: 1 }, pedal: { len: 2, float: 1, steer: 1 }, gate: { len: 3, float: 1, gate: 1 },
   };
   const LOOP = 46; // a lane pattern repeats until it is at least this long, so nothing pops in on screen
 
@@ -41,11 +54,20 @@
   const road = (dir, v, pattern, o) => Object.assign({ t: 'road', look: 'asphalt', dir, v }, lane(pattern), o);
   const water = (dir, v, pattern, o) => Object.assign({ t: 'water', look: 'water', dir, v }, lane(pattern), o);
   const rail = (dir, v, len, o) => Object.assign({ t: 'rail', look: 'rail', kind: 'train', dir, v, len, period: 600, warn: 100, off: 0 }, o);
+  const metro = (dir, doors, o) => rail(dir, 26, 21, Object.assign({ kind: 'metro', period: 560, warn: 70, stop: { in: 100, hold: 230, out: 100, doors } }, o));
+  const beat = (dir, pattern, b, o) => road(dir, b.dist / (b.go / 60), pattern, Object.assign({ beat: b }, o));
+  const at = (kind, cols) => ({ items: cols.map((c) => ({ kind, off: c - HO.MID + 30, len: HO.KINDS[kind].len })), L: 60 }); // things at exact columns
+  const ferry = (kind, x0, x1, b, o) => Object.assign({ t: 'water', look: 'water', dir: x1 > x0 ? 1 : -1, v: Math.abs(x1 - x0) / (b.go / 60), beat: Object.assign({ dist: Math.abs(x1 - x0), turn: true, ease: true }, b) }, at(kind, [x0]), o);
+  const boats = (kind, cols, o) => Object.assign({ t: 'water', look: 'water', dir: 1, v: 0 }, at(kind, cols), o);
+  const gates = (cols, g, o) => boats('gate', cols, Object.assign({ gate: Object.assign({ period: 420, open: 130, warn: 50, off: 0 }, g) }, o));
+  const air = (dir, v, pattern, o) => water(dir, v, pattern, Object.assign({ look: 'air' }, o));
   const lock = (part) => ({ t: 'lock', look: 'lock', part });
 
   HO.CITIES = [
     { id: 'peterborough', name: 'Peterborough', line: 'The Electric City, on the Otonabee River', colour: '#f39a2d' },
     { id: 'whitby', name: 'Whitby', line: 'On the north shore of Lake Ontario', colour: '#2b8fc4' },
+    { id: 'toronto', name: 'Toronto', line: 'The biggest city in Canada', colour: '#d8452f' },
+    { id: 'ottawa', name: 'Ottawa', line: 'The capital of Canada', colour: '#c23a6b' },
   ];
 
   HO.STAGES = [
@@ -231,6 +253,190 @@
         safe('breakwater', 'RhRRhRRhRRhRRhR'),
       ],
     },
+    /* -------------------------------- Toronto --------------------------------- */
+    {
+      id: 'kensington-market', city: 'toronto', name: 'Kensington Market', where: 'Spadina Avenue and Augusta Avenue', sky: 'noon', song: 'market', par: 30,
+      tip: 'Raccoons sit, wiggle, then dash. Hop past while they sit!',
+      fact: 'People from all over the world have opened shops here, and it is a National Historic Site. Toronto’s nickname is the raccoon capital of the world.',
+      rows: [
+        safe('grass', 'TT.B..K.K..B.TT'), safe('sidewalk', 'G..L...F...L..G', { cp: true }),
+        road(1, 3.4, 'car 4 van 5 taxi 4.4'), road(1, 4.2, 'streetcar 9', { look: 'tramway' }), road(-1, 4.6, 'streetcar 10', { look: 'tramway' }), road(-1, 3.8, 'taxi 4 car 5 pickup 4.6'),
+        safe('sidewalk', 'G.L..M...M..L.G', { cp: true }),
+        beat(1, 'raccoon 2 raccoon 3', { go: 30, rest: 80, dist: 3 }, { look: 'plaza' }), beat(-1, 'raccoon 3 raccoon 2 raccoon 3', { go: 34, rest: 76, dist: 4, off: 50 }, { look: 'plaza' }),
+        safe('plaza', 'M.G.M..L..M.G.M', { cp: true }),
+        road(1, 2.8, 'bike 3.4 bike 4 cart 4', { look: 'bikelane', fly: 3 }), road(-1, 3.6, 'van 5 bike 4 car 5'),
+        safe('sidewalk', 'M.M.C.G.G.C.M.M', { cp: true }),
+        beat(-1, 'raccoon 2 raccoon 2 raccoon 3', { go: 30, rest: 70, dist: 3, off: 20 }, { look: 'plaza' }), beat(1, 'raccoon 3 raccoon 2', { go: 26, rest: 66, dist: 4, off: 60 }, { look: 'plaza', fly: 12 }), beat(-1, 'raccoon 3 raccoon 3', { go: 40, rest: 60, dist: 6 }, { look: 'plaza' }),
+        safe('sidewalk', 'L.C...G.G...C.L'),
+        safe('plaza', 'KKKhKKKhKKKhKKK'),
+      ],
+    },
+    {
+      id: 'union-station', city: 'toronto', name: 'Union Station', where: 'Front Street, between Bay and York', sky: 'morning', song: 'station', par: 30,
+      tip: 'When the train stops, hop straight through its open doors.',
+      fact: 'The Prince of Wales opened Union Station in August 1927. The ceiling of its Great Hall is 27 metres up.',
+      rows: [
+        safe('sidewalk', 'K.L..B...B..L.K'), safe('sidewalk', 'L...C..F..C...L', { cp: true }),
+        road(1, 4, 'taxi 3.6 taxi 4.4 car 5'), road(-1, 4.8, 'streetcar 9', { look: 'tramway' }), road(1, 5, 'taxi 5 bus 6'),
+        safe('platform', 'L..B..K.K..B..L', { cp: true }), metro(1, [1, 5, 9, 13]),
+        safe('platform', 'B.....L.L.....B', { cp: true }), metro(-1, [3, 7, 11], { off: 200 }),
+        safe('platform', 'L....B.F.B....L', { cp: true }), metro(1, [2, 12], { off: 390 }),
+        safe('marble', 'K..L..K.K..L..K', { cp: true }),
+        road(1, 2.4, 'commuter 2 commuter 2.6 luggage 3', { look: 'marble' }), road(-1, 3.2, 'commuter 2.4 commuter 3 commuter 2.2', { look: 'marble' }), road(1, 4, 'commuter 3 luggage 4 commuter 3', { look: 'marble', fly: 10 }),
+        safe('marble', 'L.K..B...B..K.L', { cp: true }),
+        road(-1, 4.4, 'commuter 3 commuter 3.6 luggage 4', { look: 'marble' }), road(1, 5, 'commuter 3.4 commuter 4', { look: 'marble' }),
+        safe('marble', 'L...K.....K...L'),
+        safe('plaza', 'KKhKKKKhKKKKhKK'),
+      ],
+    },
+    {
+      id: 'toronto-islands', city: 'toronto', name: 'Toronto Islands', where: 'Across the harbour by ferry', sky: 'clear', song: 'islands', par: 40,
+      tip: 'The ferry sails back and forth. Hop on at one dock, off at the other.',
+      fact: 'A storm in 1858 cut the islands off from the city. Now you get there by boat, and there are no cars. The stone lighthouse is from 1808.',
+      rows: [
+        safe('sidewalk', 'L.K..B...B..K.L'), safe('dock', 'L......F......L', { cp: true }),
+        water(1, 2, 'sail 2.6 kayak 2.4'), water(-1, 2.6, 'canoe 2.4 sail 3'),
+        safe('dock', '...WLWWWWWLWWWW', { cp: true }), ferry('ferry', 2, 12, { go: 210, rest: 130 }), safe('dock', 'WWWWLWWWWWLW...', { cp: true }),
+        road(-1, 3, 'quad 4 bike 4 quad 5', { look: 'path' }), road(1, 3.8, 'bike 4 bike 3.4 quad 5', { look: 'path' }),
+        safe('grass', 'T..R..T.T..R..T', { cp: true }),
+        road(-1, 3.6, 'geese 4.6 geese 5', { look: 'grass' }), road(1, 5.4, 'disc 5 disc 6 disc 5', { look: 'grass', fly: 2 }),
+        safe('sand', 'WLWWWWWWWWWW...', { cp: true }), ferry('ferry', 12, 2, { go: 180, rest: 110, off: 60 }), water(1, 1.8, 'log3 2.2 pad 1.6 turtle3 2'), ferry('ferry', 3, 11, { go: 150, rest: 90, off: 100 }, { fly: 7 }),
+        safe('sand', 'R..WLWWWWWLW..R', { cp: true }),
+        road(1, 4.6, 'quad 5 bike 4.4 bike 5', { look: 'path' }), road(-1, 4.2, 'cart 4 quad 5', { look: 'path' }),
+        safe('grass', 'T..K..L.L..K..T'),
+        safe('grass', 'HhHHhHHhHHhHHhH'),
+      ],
+    },
+    {
+      id: 'casa-loma', city: 'toronto', name: 'Casa Loma', where: 'Austin Terrace', sky: 'autumn', song: 'castle', par: 40,
+      tip: 'The wall has no gate. Try the secret doors!',
+      fact: 'Sir Henry Pellatt built this castle from 1911 to 1914. It has 98 rooms, two secret passages and a 240-metre tunnel to the stables.',
+      passages: [[[5, 3], [7, 1]], [[5, 7], [11, 7]], [[5, 11], [7, 11]], [[7, 13], [11, 13]], [[17, 2], [19, 12]], [[17, 12], [19, 2]], [[17, 7], [21, 7]]],
+      rows: [
+        safe('grass', 'TT.T..K.K..T.TT'), safe('sidewalk', 'L..B...F...B..L', { cp: true }),
+        road(1, 4, 'oldcar 4 oldcar 5 car 5'), road(-1, 4.8, 'oldcar 5 van 5 oldcar 4.6'),
+        safe('grass', 'T..K..L.L..K..T', { cp: true }), safe('plaza', 'L..Q...Q...Q..L'),
+        safe('plaza', 'XXXXXXXXXXXXXXX'),
+        safe('grass', '.Q..K....X.QFQX', { cp: true }), safe('grass', '...L.....XXXXXX'),
+        road(1, 5.4, 'horse 5 horse 6', { look: 'path' }), road(-1, 6, 'horse 6 horse 5 horse 7', { look: 'path' }),
+        safe('grass', 'TK.....Q.....QT', { cp: true }),
+        safe('grass', 'HHH.HHHHHHH.HHH'), road(1, 5, 'oldcar 5 oldcar 6', { look: 'path' }), road(-1, 4.4, 'horse 5 oldcar 5', { look: 'path', fly: 4 }),
+        safe('plaza', 'K..L..K.K..L..K', { cp: true }), beat(1, 'knight 2 knight 2 knight 3', { go: 60, rest: 60, dist: 4, turn: true }, { look: 'marble' }),
+        safe('marble', 'L.Q....Q....Q.L', { cp: true }), safe('plaza', 'XXXXXXXXXXXXXXX'),
+        safe('marble', 'K.Q.L.....L.Q.K', { cp: true }), beat(-1, 'knight 2 knight 3 knight 2', { go: 50, rest: 50, dist: 5, turn: true }, { look: 'marble' }),
+        safe('marble', 'L.K....Q....K.L'),
+        safe('plaza', 'KhKKhKKhKKhKKhK'),
+      ],
+    },
+    {
+      id: 'cn-tower', city: 'toronto', name: 'The CN Tower', where: 'Front Street West, and 356 metres up', sky: 'neon', song: 'tower', par: 44,
+      tip: 'When the wind blows, hide right behind a planter.',
+      fact: 'The CN Tower opened in 1976 and is 553 metres tall. In summer, people in harnesses walk around the outside edge, 356 metres up!',
+      lock: { row: 8, hold: 190, move: 210, lift: 7, kind: 'elevator' },
+      wind: { period: 520, warn: 80, blow: 110, every: 26 },
+      rows: [
+        safe('sidewalk', 'K.L..B...B..L.K'), safe('sidewalk', 'L..C...F...C..L', { cp: true }),
+        road(1, 4.8, 'car 4 taxi 5 car 5'), road(-1, 5.4, 'streetcar 11', { look: 'tramway' }),
+        safe('gravel', 'R..L..K.K..L..R', { cp: true }), rail(1, 24, 26, { period: 520, warn: 105 }), rail(-1, 34, 18, { kind: 'express', period: 460, warn: 100, off: 200 }),
+        safe('plaza', 'L..K...B...K..L', { cp: true }), lock(0), lock(1), lock(2),
+        safe('steel', 'L..K.F.L.K..K.L', { cp: true, wind: true }), road(1, 2.4, 'walkers 4 walkers 5', { look: 'glass', wind: true }),
+        safe('steel', '.K...K..K...K..', { cp: true, wind: true }), air(-1, 1.7, 'gondola 2.4'), air(1, 2.1, 'gondola 2.6 gondola 2.2'),
+        safe('steel', '..K...K...K...K', { cp: true, wind: true }), road(-1, 3, 'walkers 4.4 walkers 4', { look: 'glass', wind: true }), road(1, 3.6, 'walkers 5 walkers 6', { look: 'glass', fly: 9, wind: true }),
+        safe('steel', 'K..K...K...K..K', { cp: true, wind: true }), air(1, 2.6, 'gondola 2.6 gondola 3'),
+        safe('steel', 'K..K..K.K..K..K', { wind: true }),
+        safe('steel', 'KhKKhKKhKKhKKhK'),
+      ],
+    },
+    /* --------------------------------- Ottawa --------------------------------- */
+    {
+      id: 'dows-lake', city: 'ottawa', name: 'Dows Lake Tulips', where: 'Commissioners Park', sky: 'spring', song: 'tulips', par: 50,
+      tip: 'Pedal boats go where you steer. Press left and right!',
+      fact: 'After the war, Princess Juliana of the Netherlands sent 100,000 tulip bulbs to say thank you. Now over 300,000 tulips bloom here in May.',
+      rows: [
+        safe('grass', 'TT.T.......T.TT'), safe('path', 'L..B...F...B..L', { cp: true }),
+        road(1, 3, 'bike 4 stroller 4 bike 5', { look: 'path' }), road(-1, 3.6, 'bike 4 bike 5 cart 5', { look: 'path' }),
+        safe('grass', 'u......L......u', { cp: true }), safe('grass', 'uuu.uuuuuuu.uuu'), beat(1, 'bee 3 bee 4 bee 3', { go: 80, rest: 26, dist: 5, turn: true }, { look: 'grass' }), safe('grass', 'uuuuuu.uuu.uuuu'), beat(-1, 'bee 4 bee 3', { go: 70, rest: 26, dist: 6, turn: true, off: 40 }, { look: 'grass' }),
+        safe('grass', 'K.............K', { cp: true }), safe('dock', 'L..WWWWWWWWWWWW', { cp: true }),
+        boats('pedal', [1.5], { fly: 8 }), safe('dock', 'WWWWWWLWWWWW..L', { cp: true }),
+        water(-1, 1.6, 'canoe 2.4 pad 1.8 kayak 2.2'), water(1, 2, 'log3 2.4 pad 2 pad 2.2'), boats('pedal', [4, 12]), safe('dock', 'LWWWWWWWWW.WWWL', { cp: true }),
+        safe('grass', 'u......F......u', { cp: true }), safe('grass', 'uu.uuuuuuuuu.uu'), beat(1, 'bee 3 bee 3', { go: 64, rest: 22, dist: 6, turn: true, off: 20 }, { look: 'grass' }), beat(-1, 'bee 3 bee 4 bee 4', { go: 60, rest: 22, dist: 6, turn: true }, { look: 'grass' }),
+        safe('path', 'L..K..K.K..K..L', { cp: true }), road(1, 4.4, 'bike 4.4 bike 5', { look: 'path' }),
+        safe('grass', 'uhuuhuuhuuhuuhu'),
+      ],
+    },
+    {
+      id: 'rideau-locks', city: 'ottawa', name: 'Rideau Canal Locks', where: 'Ottawa Locks, beside the Château Laurier', sky: 'clear', song: 'locks', par: 46,
+      tip: 'Cross on the lock gates while they are shut. They shake before they open!',
+      fact: 'Eight locks climb 24 metres here, like a staircase for boats. The crew still cranks the gates open by hand.',
+      rows: [
+        safe('grass', 'TT.T..K.K..T.TT'), safe('path', 'L..B...F...B..L', { cp: true }),
+        road(1, 3.4, 'bike 4 bike 5 stroller 5', { look: 'path' }), water(-1, 2.2, 'tour 3 canoe 2.4'),
+        safe('lockstone', 'L..k...K...k..L', { cp: true, up: 0.3 }),
+        gates([3, 11], { off: 0 }), safe('lockstone', 'k......B......k', { up: 0.55 }),
+        gates([7], { period: 380, off: 90 }), safe('lockstone', 'L.K..k...k..K.L', { cp: true, up: 0.55 }),
+        water(1, 1.8, 'kayak 2.4 canoe 2.2 log3 2.4'), gates([2, 12], { off: 160 }), safe('lockstone', 'k......F......k', { up: 0.55 }),
+        gates([5, 9], { period: 360, open: 120, off: 40 }), safe('lockstone', 'L.K....B....K.L', { cp: true, up: 0.55 }),
+        gates([1, 7, 13], { period: 340, open: 130, off: 200 }), water(-1, 2.4, 'tour 3 kayak 2.6'), safe('lockstone', 'k......L......k', { cp: true, up: 0.55 }),
+        gates([4, 10], { period: 320, open: 120, off: 100 }), safe('lockstone', 'B......K......B', { up: 0.55 }),
+        gates([7], { period: 300, open: 110, off: 10 }, { fly: 7 }), safe('lockstone', 'L.K..B...B..K.L', { cp: true, up: 0.55 }),
+        gates([2, 8, 12], { period: 300, open: 120, off: 150 }), safe('lockstone', 'L..K..k.k..K..L', { cp: true, up: 0.55 }),
+        road(1, 5, 'bigbus 6 car 5'), road(-1, 5.4, 'taxi 5 car 5 bus 6'),
+        safe('sidewalk', 'KhKKhKKhKKhKKhK'),
+      ],
+    },
+    {
+      id: 'skateway', city: 'ottawa', name: 'Rideau Canal Skateway', where: 'From Dows Lake to downtown', sky: 'frost', song: 'skate', par: 40,
+      tip: 'Ice is slippery! You slide until you reach snow or bump into something.',
+      fact: 'The Skateway is 7.8 km long. Guinness World Records calls it the largest naturally frozen ice rink in the world.',
+      rows: [
+        safe('snow', 'PP.P.......P.PP'), safe('snow', 'L..B...F...B..L', { cp: true }),
+        road(1, 3, 'skater 4 skater 5 sled 5', { look: 'ice', ice: true }), road(-1, 3.6, 'skater 4 skater 4.6', { look: 'ice', ice: true }),
+        safe('snow', 'N..K.......K..N', { cp: true }),
+        road(1, 4, 'skater 4 sled 5 skater 5', { look: 'ice', ice: true }), road(-1, 4.6, 'skater 5 skater 6', { look: 'ice', ice: true }), road(1, 4.2, 'skater 5 skater 4.6 skater 6', { look: 'ice', ice: true }),
+        safe('snow', 'L..P.......P..L', { cp: true }),
+        safe('ice', '...N.....N.....', { ice: true }), safe('ice', 'N......N....F.N', { ice: true }), safe('ice', '.....N.......N.', { ice: true }), safe('ice', 'N.N.....N..N...', { ice: true }), safe('snow', 'PPPP.PPPPP.PPPP', { cp: true }),
+        road(-1, 2.2, 'resurfacer 7 resurfacer 8', { look: 'ice', ice: true }), road(1, 5, 'skater 5 skater 6 sled 6', { look: 'ice', ice: true }),
+        safe('snow', 'N..K.......K..N', { cp: true }),
+        road(-1, 5.4, 'skater 5 skater 6', { look: 'ice', ice: true }), road(1, 5.8, 'sled 6 skater 6', { look: 'ice', ice: true, fly: 4 }), road(-1, 5, 'skater 6 skater 5.4 sled 7', { look: 'ice', ice: true }),
+        safe('snow', 'L..P.......P..L'),
+        safe('snow', 'KKhKKKKhKKKKhKK'),
+      ],
+    },
+    {
+      id: 'maman', city: 'ottawa', name: 'Maman the Spider', where: 'National Gallery of Canada, Sussex Drive', sky: 'dusk', song: 'spider', par: 38,
+      tip: 'A shadow on the ground means a giant foot is coming down.',
+      fact: 'Maman is a bronze spider about 9 metres tall, made by Louise Bourgeois. She carries marble eggs. (The real one does not walk!)',
+      rows: [
+        safe('sidewalk', 'K.L..B...B..L.K'), safe('sidewalk', 'L..K...F...K..L', { cp: true }),
+        road(1, 4.8, 'car 4.4 bigbus 6 car 5'), road(-1, 5.2, 'car 5 taxi 5 van 5.6'),
+        safe('granite', 'S..L..K.K..L..S', { cp: true }), safe('granite', '...............', { feet: { period: 150, warn: 70, gap: 4, step: 1, off: 0 } }), safe('granite', '...............', { feet: { period: 150, warn: 70, gap: 4, step: 3, off: 75 } }),
+        safe('granite', 'L...S.....S...L', { cp: true }), road(1, 4, 'egg 3.6 egg 4.4 egg 4', { look: 'granite' }), road(-1, 4.8, 'egg 4 egg 5', { look: 'granite' }),
+        safe('granite', '...............', { cp: true, feet: { period: 130, warn: 60, gap: 3, step: 1, off: 20 }, fly: 12 }),
+        beat(1, 'spiderling 2 spiderling 3', { go: 30, rest: 56, dist: 4 }, { look: 'granite' }), beat(-1, 'spiderling 3 spiderling 3 spiderling 2', { go: 30, rest: 50, dist: 5, off: 40 }, { look: 'granite' }),
+        safe('granite', 'S..K..L.L..K..S', { cp: true }), road(-1, 5.6, 'egg 5 egg 4.6', { look: 'granite' }), safe('granite', '...............', { feet: { period: 120, warn: 56, gap: 3, step: 2, off: 0 } }), beat(1, 'spiderling 3 spiderling 2.6', { go: 26, rest: 44, dist: 4, off: 10 }, { look: 'granite', fly: 2 }), safe('granite', '...............', { feet: { period: 120, warn: 56, gap: 3, step: 1, off: 60 } }),
+        safe('granite', 'L...S.....S...L'),
+        safe('plaza', 'KKhKKKKhKKKKhKK'),
+      ],
+    },
+    {
+      id: 'parliament-hill', city: 'ottawa', name: 'Parliament Hill', where: 'Wellington Street', sky: 'gala', song: 'parade', par: 36,
+      tip: 'The guards march, halt, and march back. Slip through when they halt!',
+      fact: 'The Peace Tower is 92 metres tall and holds 53 bells. In summer, guards in red coats and tall bearskin hats parade on the lawn.',
+      lights: { period: 520 },
+      rows: [
+        safe('sidewalk', 'K.L..B...B..L.K'), safe('sidewalk', 'L..C...F...C..L', { cp: true }),
+        road(1, 5, 'car 3 taxi 3.4 car 3.6', { light: 0 }), road(-1, 5.4, 'bus 4.4 car 3.4', { light: 0 }), road(1, 4.8, 'bigbus 4.6 car 3.4', { light: 1 }), road(-1, 5.6, 'car 3.4 pickup 3.8 car 4', { light: 1 }),
+        safe('plaza', 'L......K......L', { cp: true }), safe('plaza', 'HHHH.HHHHH.HHHH'),
+        beat(1, 'guards 3 guards 3.4', { go: 110, rest: 70, dist: 5, turn: true }, { look: 'grass' }), beat(-1, 'guards 3.4 guards 3', { go: 110, rest: 70, dist: 5, turn: true, off: 40 }, { look: 'grass' }), beat(1, 'guards 3 guards 4', { go: 110, rest: 70, dist: 6, turn: true, off: 80 }, { look: 'grass', fly: 12 }),
+        safe('path', 'L.B.........B.L', { cp: true }),
+        road(-1, 4.4, 'bike 4.4 cart 5 bike 5', { look: 'path' }), road(1, 5, 'geese 5.6 bike 5', { look: 'path' }),
+        safe('grass', 'T..K..L.L..K..T', { cp: true, up: 0.3 }),
+        beat(-1, 'guards 3 guards 3', { go: 100, rest: 70, dist: 6, turn: true }, { look: 'grass' }), beat(1, 'guards 3.4 guards 3', { go: 100, rest: 70, dist: 6, turn: true, off: 30 }, { look: 'grass' }), beat(-1, 'guards 3 guards 3.6', { go: 100, rest: 70, dist: 7, turn: true, off: 60 }, { look: 'grass', fly: 3 }), beat(1, 'guards 3.6 guards 3', { go: 100, rest: 70, dist: 6, turn: true, off: 90 }, { look: 'grass' }),
+        safe('plaza', 'L..K..K.K..K..L', { up: 0.3 }),
+        safe('plaza', 'KhKKhKKhKKhKKhK', { up: 0.3 }),
+      ],
+    },
   ];
+  for (const s of HO.STAGES) { let y = 0; for (const r of s.rows) { y += r.up || 0; if (y) r.y = y; } }
   HO.stage = (id) => HO.STAGES.find((s) => s.id === id);
 })(typeof window !== 'undefined' ? window.HO : globalThis.HO);

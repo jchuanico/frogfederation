@@ -32,8 +32,15 @@ test('stages: rows are the right width, with 3 flies, pads and checkpoints', () 
     ok(!g.solid(0, MID), s.id + ': the frog starts inside something'); ok(s.rows.filter((r) => r.cp).length >= 3, s.id + ' checkpoints');
   }
 });
+test('stages: no dead ends after a ride: every landing place has a way on', () => {
+  for (const s of HO.STAGES) { const g = new HO.Game({ stage: s }); s.rows.forEach((d, r) => {
+    if (!d.cells || r === g.top || s.rows[r - 1]?.t !== 'water') return; const up = s.rows[r + 1], gate = up.gate && up.items.map((_, i) => Math.round(g.itemX(r + 1, i)));
+    const open = (c) => (up.cells ? !g.solid(r + 1, c) : gate ? gate.some((q) => Math.abs(q - c) <= 1) : true);
+    for (let c = 0; c < W; c++) { if (g.solid(r, c)) continue; const from = c; let way = false; for (; c < W && !g.solid(r, c); c++) way = way || open(c) || d.cells[c] === 'Q'; ok(way, `${s.id} row ${r}: columns ${from} to ${c - 1} are a trap`); }
+  }); }
+});
 test('stages: every stage has words, a sky, a tune and a time to beat', () => {
-  const sky = fs.readFileSync(path.join(__dirname, '../js/world.js'), 'utf8'), audio = fs.readFileSync(path.join(__dirname, '../js/audio.js'), 'utf8'), models = fs.readFileSync(path.join(__dirname, '../js/models.js'), 'utf8');
+  const sky = fs.readFileSync(path.join(__dirname, '../js/world.js'), 'utf8'), audio = fs.readFileSync(path.join(__dirname, '../js/audio.js'), 'utf8'), models = ['models', 'models-cities'].map((f) => fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8')).join('\n');
   for (const s of HO.STAGES) { for (const k of ['name', 'where', 'tip', 'fact']) ok(s[k] && s[k].length <= (k === 'fact' ? 160 : 80), `${s.id} ${k}`); ok(sky.includes(`    ${s.sky}: sky(`), s.sky); ok(audio.includes(`    ${s.song}: { bpm`), s.song); ok(models.includes(`'${s.id}'(`), s.id + ' landmark'); ok(s.par >= 20 && s.par <= 90, 'par'); }
 });
 for (const speed of ['easy', 'normal', 'fast']) for (const s of HO.STAGES) test(`solve: ${s.id} can be finished with all 3 stars on ${speed}`, () => {
@@ -90,13 +97,65 @@ test('lift lock: the two chambers balance, and the gate only opens at the bottom
 test('lynde shores: the heron warns, then pecks one spot', () => {
   const st = HO.stage('lynde-shores'), row = st.rows.findIndex((r) => r.heron), g = new HO.Game({ stage: st }); g.phase = 'play'; g.frog.row = row; g.frog.x = 7; while (g.solid(row, g.frog.x)) g.frog.x++; const e = until(g, () => g.phase === 'dead'); eq(has(e, 'die').how, 'heron', 'how'); ok(has(e, 'heronwarn'), 'warning'); ok(st.rows[row].heron.warn >= 40, 'time to move');
 });
+/* ---------------- Toronto and Ottawa ---------------- */
+const at = (id, row, x, o = {}) => { const g = new HO.Game({ stage: HO.stage(id), ...o }); g.phase = 'play'; g.frog.row = row; g.frog.x = x; return g; };
+const beatRow = (dir, kinds, beat) => ({ ...lane('road', dir, beat.dist / (beat.go / 60), kinds), beat });
+test('kensington market: raccoons sit, then dash, and a sitting raccoon is a wall', () => {
+  const g = make([beatRow(1, [['raccoon', 30]], { go: 30, rest: 80, dist: 3 })]), e = run(g, 10); eq(g.fac[1], 0, 'sitting'); eq(has(hop(g, UP), 'bonk').why, 'car', 'bump'); eq(g.lives, HO.LIVES, 'no frog lost'); ok(!has(e, 'go'), 'not yet');
+  const x = g.itemX(1, 0); ok(has(until(g, () => g.fac[1] === 1), 'go').kind === 'raccoon', 'go'); ok(has(until(g, () => g.fac[1] === 0), 'halt'), 'halt'); ok(Math.abs(g.itemX(1, 0) - x - 3) < 1e-6, 'three cells along');
+  const s = make([beatRow(1, [['raccoon', 28]], { go: 60, rest: 40, dist: 4 })]); run(s, 5); hop(s, UP); eq(s.frog.row, 1, 'beside it'); eq(has(until(s, () => s.phase === 'dead'), 'die').how, 'squash', 'caught by the dash');
+});
+test('parliament hill: guards march out and come back the same way', () => {
+  const g = make([beatRow(1, [['guards', 20]], { go: 50, rest: 30, dist: 5, turn: true })]), x = g.itemX(1, 0); eq(g.dirOf(1), 1, 'faces right'); run(g, 80); ok(Math.abs(g.itemX(1, 0) - x - 5) < 1e-6, 'out'); eq(g.dirOf(1), -1, 'turns round'); run(g, 80); ok(Math.abs(g.itemX(1, 0) - x) < 1e-6, 'back');
+});
+test('union station: the train is a wall, except where its doors are open', () => {
+  const st = HO.stage('union-station'), row = st.rows.findIndex((r) => r.stop), [a] = st.rows[row].stop.doors, g = at('union-station', row - 1, a); let e = until(g, () => g.train(row).open); ok(has(e, 'trainwarn') && has(e, 'doors'), 'chime and doors');
+  g.frog.x = a + 2; eq(has(hop(g, UP), 'bonk').why, 'doors', 'the side of the train'); g.frog.x = a; hop(g, UP); eq(g.frog.row, row, 'in the doorway'); hop(g, UP); eq(g.frog.row, row + 1, 'out the other side'); eq(g.lost, 0, 'frogs lost');
+  const s = at('union-station', row - 1, a); until(s, () => s.train(row).open); hop(s, UP); e = until(s, () => s.phase === 'dead'); ok(has(e, 'chime'), 'a chime before the doors close'); eq(has(e, 'die').how, 'train', 'left standing in the door');
+});
+test('toronto islands: ferries wait at the dock, cross, and come back', () => {
+  const st = HO.stage('toronto-islands'), row = st.rows.findIndex((r) => r.t === 'water' && r.beat), d = st.rows[row], g = new HO.Game({ stage: st }), x = g.itemX(row, 0); let lo = 99, hi = -99, still = 0;
+  for (let i = 0; i < 2 * (d.beat.go + d.beat.rest); i++) { run(g, 1); const q = g.itemX(row, 0); lo = Math.min(lo, q); hi = Math.max(hi, q); if (!g.fac[row]) still++; } eq(Math.round(hi - lo), d.beat.dist, 'how far'); ok(Math.abs(g.itemX(row, 0) - x) < 1e-6, 'back at the start'); ok(still >= 2 * d.beat.rest - 2, 'waits at both docks');
+});
+test('casa loma: secret doors go both ways, and every wall has a door on each side', () => {
+  const st = HO.stage('casa-loma'); for (const [a, b] of st.passages) for (const [p, q] of [[a, b], [b, a]]) {
+    eq(st.rows[p[0]].cells[p[1]], 'Q', `door at row ${p[0]}, column ${p[1]}`); const g = at('casa-loma', p[0], p[1]); g.frog.hop = { r0: p[0], r1: p[0], x0: p[1], x1: p[1], k: 0, n: 1 }; const e = run(g, 120); ok(has(e, 'tunnel'), 'goes in'); eq(g.frog.row, q[0], 'row'); eq(g.frog.x, q[1], 'column'); eq(e.filter((v) => v.type === 'tunnel').length, 1, 'comes out once');
+  }
+  st.rows.forEach((r, i) => { if (r.cells !== 'X'.repeat(W)) return; ok(st.passages.some(([a, b]) => Math.min(a[0], b[0]) < i && Math.max(a[0], b[0]) > i), 'no way past the wall in row ' + i); });
+});
+test('cn tower: the wind warns, then pushes a frog that is not behind something', () => {
+  const o = { wind: { period: 200, warn: 60, blow: 80, every: 20 } }, g = make([safe('.....K.........', { wind: true })], o); hop(g, UP); const e = until(g, () => g.wind().on), x = g.frog.x; ok(has(e, 'windwarn'), 'warning first'); eq(x, MID, 'not pushed yet'); run(g, 60); ok(g.frog.x > x, 'pushed right');
+  const s = make([safe('......K........', { wind: true })], o); hop(s, UP); until(s, () => s.wind().on); run(s, 78); eq(s.frog.x, MID, 'safe behind the planter');
+  const c = make([safe('.'.repeat(W))], o); hop(c, UP); until(c, () => c.wind().on); run(c, 78); eq(c.frog.x, MID, 'no wind down in the street'); const q = new HO.Game({ stage: { id: 't', par: 30, rows: [safe(), safe()], ...o } }); q.f = 130; eq(q.wind().dir, 1, 'right'); q.f = 330; eq(q.wind().dir, -1, 'then left');
+});
+test('cn tower: the elevators climb, and falling off the top costs a frog', () => {
+  const st = HO.stage('cn-tower'), L = st.lock, g = at('cn-tower', L.row, 3); until(g, () => g.chamber(0) === 0); ok(g.height(L.row, 3) === 0, 'street'); until(g, () => g.chamber(0) === 1); eq(g.height(L.row, 3), HO.liftOf(L), 'top'); eq(HO.liftOf(L), 7, 'higher than the Lift Lock');
+  const row = st.rows.findIndex((r) => r.look === 'air'), a = at('cn-tower', row - 1, MID); until(a, () => a.under(row, MID, 0.5) < 0); eq(has(hop(a, UP), 'die').how, 'fall', 'how');
+});
+test('dows lake: left and right steer a pedal boat', () => {
+  const st = HO.stage('dows-lake'), row = st.rows.findIndex((r) => r.items && r.items[0].kind === 'pedal'), g = at('dows-lake', row - 1, 1), x0 = g.itemX(row, 0); hop(g, UP); eq(g.frog.row, row, 'on board'); const x = g.frog.x, e = hop(g, RIGHT); ok(has(e, 'pedal'), 'pedals'); run(g, 30); ok(g.frog.x > x + 0.9 && Math.abs(g.itemX(row, 0) - x0 - 1) < 0.05, 'boat and frog move together');
+  for (let i = 0; i < 20; i++) { run(g, 1, RIGHT); run(g, 24); } ok(g.itemX(row, 0) <= W - 1, 'stays on the map'); eq(g.lost, 0, 'frogs lost'); hop(g, UP); g.frog.row = row - 1; g.frog.x = 0; g.frog.hop = null; run(g, 400); ok(Math.abs(g.itemX(row, 0) - x0) < 0.05, 'an empty boat drifts back');
+});
+test('rideau locks: gates shake, open, and drop the frog in the water', () => {
+  const row = (o) => ({ ...lane('water', 1, 0, [['gate', 30]]), gate: { period: 300, open: 100, warn: 50, off: 0, ...o } }), g = make([row()]); eq(g.floatState(1, 0), 0, 'shut'); hop(g, UP); eq(g.frog.row, 1, 'on the gate'); eq(g.frog.x, MID, 'gates do not move along');
+  until(g, () => g.floatState(1, 0) === 1); eq(g.phase, 'play', 'still safe while it shakes'); eq(has(until(g, () => g.phase === 'dead'), 'die').how, 'splash', 'how'); ok(g.f >= 200, 'not before it opens');
+});
+test('skateway: the frog slides until something stops it, or until you turn', () => {
+  const ice = (c) => safe(c, { look: 'ice', ice: true }), g = make([ice('.......N.......'), ice('.......N.......')]); hop(g, LEFT); hop(g, UP); run(g, 60); eq(g.frog.row, 3, 'slid north to the snow'); eq(g.frog.x, MID - 1, 'straight');
+  const s = make([ice('..N............'), ice('.'.repeat(W))]); run(s, 1, UP); run(s, 3); run(s, 1, LEFT); run(s, 80); eq(s.frog.row, 1, 'turned on the ice'); eq(s.frog.x, 3, 'slid until the snowman'); ok(!s.frog.hop, 'stopped');
+});
+test('maman: a shadow warns before each foot, and the feet move along', () => {
+  const st = HO.stage('maman'); st.rows.forEach((d, r) => { if (!d.feet) return; ok(d.feet.warn >= 50, `row ${r} warns ${d.feet.warn} frames`); const g = at('maman', 0, 0), a = g.feet(r).cols.join(); run(g, d.feet.period); ok(g.feet(r).cols.join() !== a, `row ${r}: the feet step along`); });
+  const row = st.rows.findIndex((r) => r.feet), g = at('maman', row, 7); until(g, () => g.feet(row).t === 0); g.frog.x = g.feet(row).cols[1]; const e = until(g, () => g.phase === 'dead'); eq(has(e, 'die').how, 'stomp', 'how'); ok(e.some((v) => v.type === 'stomp' && v.row === row && v.cols.includes(g.frog.x)), 'under a foot');
+  const s = at('maman', row, 7); until(s, () => s.feet(row).t === 0); s.frog.x = s.feet(row).cols[1] + 1; run(s, st.rows[row].feet.period - 1); eq(s.lost, 0, 'one step beside it is safe');
+});
 test('points: flies, new rows, frogs left and a quick finish', () => {
   const g = make([safe('.......F.......')]); const e = hop(g, UP); eq(has(e, 'fly').n, 1, 'fly'); eq(g.score, 110, 'fly and a row'); hop(g, UP); eq(g.phase, 'won', 'home'); ok(g.stars.every(Boolean), 'three stars'); eq(g.score, 120 + 500 + g.timeBonus + 500, 'total');
 });
 test('a slow finish still wins, without the time star', () => { const g = make([safe()]); hop(g, UP); run(g, 60 * 31); hop(g, UP); eq(g.phase, 'won', 'home'); eq(g.stars[2], false, 'time star'); });
 test('page: every script is loaded once, in order, and no dev leftovers', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'), js = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
-  eq(js.map((f) => path.basename(f, '.js')).join(' '), 'ff-profile ff-audio core stages game bot gl models world audio main', 'scripts'); for (const f of js) { const p = path.join(__dirname, '..', f); ok(fs.existsSync(p), f); ok(!/console\.log|debugger/.test(fs.readFileSync(p, 'utf8')), f + ' has console.log'); }
+  eq(js.map((f) => path.basename(f, '.js')).join(' '), 'ff-profile ff-audio core stages game bot build gl models models-cities world audio main', 'scripts'); for (const f of js) { const p = path.join(__dirname, '..', f); ok(fs.existsSync(p), f); ok(!/console\.log|debugger/.test(fs.readFileSync(p, 'utf8')), f + ' has console.log'); }
 });
 
 const only = process.argv[2]; let bad = 0, n = 0;

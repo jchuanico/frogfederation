@@ -4,10 +4,10 @@ A road-and-river hopping game set in real Ontario places. Play it at
 https://frogfederation.ca/hop-ontario/, or serve the repo root and open `/hop-ontario/`.
 
 ## Design note
-- **Pitch:** get one small frog across Peterborough and Whitby, past the landmarks people there know.
+- **Pitch:** get one small frog across Peterborough, Whitby, Toronto and Ottawa, past the landmarks people there know.
 - **Loop:** hop up the map one square at a time. Dodge what drives, ride what floats, land on a lily pad.
 - **Stars:** each stage has three: get home, catch all 3 golden flies, beat the target time.
-- **Frogs:** 5 per try, with checkpoints. Stars unlock the Soldier (8), Tank (16) and Golden (30) frogs.
+- **Frogs:** 5 per try, with checkpoints. Stars unlock the Soldier (8), Tank (16), Golden (30), Raccoon (42) and Guard (54) frogs. There are 60 stars.
 - **Speeds:** Easy (0.75), Normal (1) and Fast (1.25), in Settings.
 - **Controls:** arrow keys or WASD. On a phone, tap to hop forward and swipe for other ways, or turn on arrow buttons. Esc or P pauses.
 - **Left out:** playing against others, online scores.
@@ -25,23 +25,37 @@ https://frogfederation.ca/hop-ontario/, or serve the repo root and open `/hop-on
 | | The 401 & GO Station | Six fast lanes, then trains |
 | | Lynde Shores | Sinking lily pads and a hungry heron |
 | | Harbour Light | Big waves over the stones, at night |
+| Toronto | Kensington Market | Raccoons sit, wiggle, then dash |
+| | Union Station | Hop through the open doors of a stopped train |
+| | Toronto Islands | Ferries that sail back and forth between docks |
+| | Casa Loma | Walls with no gate, and secret doors under them |
+| | The CN Tower | Glass elevators, moving platforms and gusts of wind |
+| Ottawa | Dows Lake Tulips | Pedal boats that you steer |
+| | Rideau Canal Locks | Walk on the lock gates before they swing open |
+| | Rideau Canal Skateway | Ice: you slide until something stops you |
+| | Maman the Spider | A shadow warns you before each giant foot |
+| | Parliament Hill | Guards march, halt and march back |
 
 The buildings are cartoons, not models. The names, dates and facts on the stage cards were looked up, but
-the look of the castle, station, lock towers, museum, zoo animals and lighthouse is made up in places.
+the look of the buildings is made up in places. The real Maman does not walk, and nobody rides a
+moving platform on the outside of the CN Tower.
 
 ## How it works
 - `js/core.js`, `stages.js`, `game.js`: the rules. 60 steps a second, no drawing, same buttons give the same game.
 - `js/bot.js`: `solve()` finds a perfect run (tests, `HO.debug.autopilot()`); `Casual` plays like a so-so person.
-- `js/gl.js`: a small WebGL 2 renderer (flat-shaded paper, sun shadows, water, fog, signs, particles).
-- `js/models.js`, `world.js`: every model is built in code; `world.js` places them, moves the camera and does weather.
+- `js/build.js`: makes shapes with rounded edges, and says what each colour is made of (brick, copper, paper, car paint).
+- `js/gl.js`: a small WebGL 2 renderer: sun, soft shadows, surfaces, water, sky, signs, particles, glow.
+- `js/models.js`, `models-cities.js`: every model is built in code (the second file is Toronto and Ottawa).
+- `js/world.js`: places the models, moves the camera and does weather.
 - `js/audio.js`: the songs and effects, played by `shared/ff-audio.js`. `js/main.js`: screens and controls.
 
 It fills the whole window, tall or wide, instead of the usual 1280×720 box, because it is played on phones held upright.
-On a slow computer it lowers the picture detail by itself, then drops the shadows.
+On a slow computer it lowers the picture detail by itself: first the contact shadows and water mirrors
+(`gfx.fx` 2 to 1), then the number of dots, then the glow (`fx` 0), then the shadows.
 
 ## Add a stage or a city
 1. Add rows to `HO.STAGES` in `js/stages.js` (the top of that file explains them). A new city also needs a `HO.CITIES` line.
-2. Add its building to `landmarks` in `js/models.js`, under the same id.
+2. Add its building to `landmarks` in `js/models-cities.js`, under the same id, and a song in `js/audio.js`.
 3. Run the tests. They prove that the stage can be finished with three stars at every speed.
 
 ## Tests

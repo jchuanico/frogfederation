@@ -4,7 +4,7 @@
 'use strict';
 (function (root) {
   const HO = (root.HO = root.HO || {});
-  HO.VERSION = '1.0.0';
+  HO.VERSION = '2.0.0';
   HO.W = 15;            // columns the frog can use, 0..14
   HO.MID = 7;           // middle column
   HO.DT = 1 / 60;       // the rules run at a fixed 60 steps a second
