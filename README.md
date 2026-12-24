@@ -32,6 +32,10 @@ A turn-based artillery game (like GunBound) with six cartoon tanks, destructible
 and real ballistics. Play the computer, a local party, or rated quick matches:
 [`tank-dynamics/`](tank-dynamics/), https://frogfederation.ca/tank-dynamics/
 
+### Hop Ontario
+Hop a frog across roads and rivers in Peterborough and Whitby, Ontario, in 3D folded paper:
+[`hop-ontario/`](hop-ontario/), https://frogfederation.ca/hop-ontario/
+
 ### Making more games
 [`docs/GAME_DEV_GUIDE.md`](docs/GAME_DEV_GUIDE.md) is the playbook for new Frog Federation games,
 and the `game-dev` Claude Code agent ([`.claude/agents/game-dev.md`](.claude/agents/game-dev.md))

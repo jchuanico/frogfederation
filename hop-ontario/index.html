@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12312b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Hop Ontario | Frog Federation</title>
+<meta name="description" content="Hop Ontario is a free road-and-river hopping game. Cross Peterborough and Whitby, ride the Lift Lock, dodge the 401 and reach the lighthouse.">
+<link rel="canonical" href="https://frogfederation.ca/hop-ontario/">
+<meta property="og:title" content="Hop Ontario | Frog Federation"><meta property="og:description" content="Hop across real Ontario landmarks, from the Peterborough Lift Lock to the 401 in Whitby.">
+<meta property="og:url" content="https://frogfederation.ca/hop-ontario/"><meta property="og:image" content="https://frogfederation.ca/hop-ontario/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/frog.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="game" aria-label="Hop Ontario game board"></canvas>
+
+<section class="screen" id="s-title">
+  <h1 class="logo"><span>Hop</span> Ontario</h1>
+  <p class="tag">Two cities. Ten landmarks. One small frog.</p>
+  <button class="btn big" id="b-play">Play</button>
+  <p class="fine"><a href="../games/">More Frog Federation games</a></p>
+</section>
+
+<section class="screen" id="s-select" hidden>
+  <div class="panel"><div class="scroll">
+    <div class="top"><a class="back" href="../games/">Games</a><span class="total" id="t-stars"></span><button class="link" id="b-help">How to play</button><button class="link" id="b-set">Settings</button></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <p class="cityline" id="cityline"></p>
+    <ol id="stages"></ol>
+    <div class="frogs"><h2>Your frog <span id="frogline"></span></h2><div id="frogs"></div></div>
+    </div>
+    <button class="btn big" id="b-go">Hop in</button>
+  </div>
+  <div class="place" id="place"><h2 id="pl-name"></h2><p id="pl-where"></p><p id="pl-fact"></p></div>
+</section>
+
+<section id="s-intro" class="screen" hidden><div class="ticket"><p id="in-where"></p><h2 id="in-name"></h2><p id="in-tip"></p></div><p class="skip" id="in-skip"></p></section>
+
+<section id="hud" hidden>
+  <div class="left"><span id="h-lives" class="chip" aria-label="Frogs left"></span><span id="h-flies" class="chip" aria-label="Golden flies"></span></div>
+  <div class="mid"><span id="h-time" class="chip"></span></div>
+  <div class="right"><span id="h-score" class="chip"></span><button id="b-pause" class="chip" aria-label="Pause">II</button></div>
+  <i id="h-road"><b></b></i>
+  <p id="h-hint" hidden></p>
+</section>
+<div id="pops" aria-hidden="true"></div>
+<div id="pad" hidden>
+  <button data-k="4" class="l" aria-label="Hop left"></button><button data-k="1" class="u" aria-label="Hop forward"></button><button data-k="2" class="d" aria-label="Hop back"></button><button data-k="8" class="r" aria-label="Hop right"></button>
+</div>
+
+<section class="screen" id="s-result" hidden><div class="panel res">
+  <h2 id="r-title"></h2><p id="r-sub"></p>
+  <div class="stars" id="r-stars"></div>
+  <dl id="r-table"></dl>
+  <p class="unlock" id="r-unlock" hidden></p>
+  <p class="fact" id="r-fact"></p>
+  <div class="row"><button class="btn big" id="r-next">Next stage</button><button class="btn alt" id="r-again">Hop it again</button><button class="btn alt" id="r-map">All stages</button></div>
+</div></section>
+
+<section class="screen over" id="o-pause" hidden><div class="panel small"><h2>Paused</h2><button class="btn" id="z-go">Keep hopping</button><button class="btn alt" id="z-again">Start this stage over</button><button class="btn alt" id="z-set">Settings</button><button class="btn alt" id="z-map">All stages</button></div></section>
+<section class="screen over" id="o-help" hidden><div class="panel wide"><h2>How to play</h2>
+  <ul>
+    <li><b>Hop</b> with the arrow keys or W A S D. On a phone, tap to hop forward and swipe to go any other way.</li>
+    <li><b>Roads:</b> don’t get squashed. <b>Water:</b> ride the logs, boats, turtles and lily pads.</li>
+    <li><b>Land on a glowing lily pad</b> at the end to finish. You have 5 frogs for each stage.</li>
+    <li>When you lose a frog, the next one starts at the last flag you passed.</li>
+  </ul>
+  <h3>Three stars in every stage</h3>
+  <ul class="s3"><li>Get home</li><li>Catch all 3 golden flies</li><li>Beat the target time</li></ul>
+  <p>Every place has its own trick. Read the tip before you hop.</p>
+  <button class="btn" data-close>Got it</button></div></section>
+<section class="screen over" id="o-set" hidden><div class="panel small"><h2>Settings</h2>
+  <label>Music <input type="range" min="0" max="1" step="0.05" id="v-music"></label>
+  <label>Sounds <input type="range" min="0" max="1" step="0.05" id="v-sfx"></label>
+  <fieldset><legend>Traffic speed</legend><div class="seg" id="v-speed"><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div></fieldset>
+  <label class="chk"><input type="checkbox" id="v-pad"> Show arrow buttons</label>
+  <label class="chk"><input type="checkbox" id="v-shake"> Screen shake</label>
+  <button class="btn" data-close>Done</button></div></section>
+<section class="screen over" id="o-bad" hidden><div class="panel small"><h2 id="bad-t">This browser can’t draw the game</h2><p id="bad-p">Hop Ontario needs WebGL 2. Try the newest Chrome, Safari, Edge or Firefox.</p><a class="btn" href="../games/">Other games</a></div></section>
+<noscript><p style="color:#fff;padding:20px">Hop Ontario needs JavaScript.</p></noscript>
+
+<script src="../shared/ff-profile.js"></script>
+<script src="../shared/ff-audio.js"></script>
+<script src="js/core.js"></script>
+<script src="js/stages.js"></script>
+<script src="js/game.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/models.js"></script>
+<script src="js/world.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
