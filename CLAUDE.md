@@ -5,7 +5,7 @@ Static GitHub Pages site (served from `main`). No build step: every page is plai
 - Site pages: one folder per page (`frog-court/`, `users/`, ...) sharing `style.css` and `shared/ff-site.js`
   (scenery + lily pad menu). The home page also uses `home.css` and `home.js`. New pages go in `sitemap.xml`.
 - Games: `games/index.html` lists them; each game has its own folder
-  (`one-piece-frog-style/`, `tank-dynamics/`). Shared game code lives in `shared/`
+  (`one-piece-frog-style/`, `tank-dynamics/`, `hop-ontario/`). Shared game code lives in `shared/`
   (`ff-profile.js` player profile, `ff-audio.js` synth + music engine).
 - **Making or changing a game? Read `docs/GAME_DEV_GUIDE.md` first**, or hand the idea to the
   `game-dev` agent (`.claude/agents/game-dev.md`), which follows that guide end to end.
@@ -18,5 +18,8 @@ node one-piece-frog-style/tests/browser.js  # Playwright
 node tank-dynamics/tests/run.js
 node tank-dynamics/tests/browser.js
 node tank-dynamics/tools/playtest.js --check
+node hop-ontario/tests/run.js
+node hop-ontario/tests/browser.js
+node hop-ontario/tools/playtest.js --check
 ```
 Local preview: `npx http-server -p 8123 -s -c-1 .` then open `http://localhost:8123/<folder>/`.

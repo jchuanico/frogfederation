@@ -31,7 +31,7 @@ const bad = [], check = (ok, m) => { console.log(ok ? '  ok ' : 'FAIL ', m); if 
       const t = l.slice(base.length).split('#')[0];
       if (seen.has(t)) continue; seen.add(t);
       if (!fs.existsSync(path.join(ROOT, t, 'index.html'))) bad.push(`${u}: broken link ${l}`);
-      else if (!/^(one-piece|tank-dyn)/.test(t)) todo.push(t);
+      else if (!/^(one-piece|tank-dyn|hop-ont)/.test(t)) todo.push(t);
     }
   };
   while (todo.length) await Promise.all(todo.splice(0, 4).map(visit));
