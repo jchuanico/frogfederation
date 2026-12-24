@@ -31,6 +31,29 @@
     for (const v of nums) { buf.setFloat64(0, v); for (let i = 0; i < 8; i++) { h ^= buf.getUint8(i); h = Math.imul(h, 16777619) >>> 0; } }
     return h >>> 0;
   };
+  /** Watches how long frames take and says when to draw with less detail (fx 2, 1, 0, fewer dots, no shadows).
+   *  One long frame is only a stage loading or a tab waking up, so it takes several in a row to count. */
+  HO.Detail = class {
+    constructor(fx, shadows) { this.fx = fx; this.shadows = shadows; this.quality = 1; this.tries = 0; this.first = null; this.capped = false; this.fresh(); }
+    fresh() { this.mean = 16; this.seen = 0; this.drag = 0; }
+    change(o) { Object.assign(this, o); this.quality = Math.max(0.45, this.quality); this.fresh(); return true; }
+    /** Give it every frame's time in milliseconds. True means the settings changed. */
+    frame(ms) {
+      const { fx, quality: q, shadows } = this; this.drag = ms > 90 ? this.drag + 1 : 0;
+      if (ms > 90) { // very slow: big steps at once
+        if (this.drag < (ms > 400 ? 3 : 8)) return false;
+        if (fx > 0) return this.change({ fx: 0, quality: q * 0.75 });
+        return (q > 0.45 || shadows) && this.change({ quality: q * 0.5, shadows: shadows && q > 0.9 && ms < 200 });
+      }
+      this.mean += (ms - this.mean) * 0.05; this.seen++; const even30 = this.mean > 31 && this.mean < 36;
+      if (this.seen < 60 || this.mean < 26 || (this.capped && this.mean < 36)) return false;
+      const next = fx > 1 ? { fx: 1 } : q > 0.75 ? { quality: q * 0.8 } : fx > 0 ? { fx: 0 } : q > 0.45 ? { quality: q * 0.8 } : this.mean > 30 && shadows ? { shadows: false } : null;
+      if (!even30) this.tries = 0;
+      else if (this.tries && (this.tries > 2 || !next)) { this.tries = 0; return this.change({ ...this.first, capped: true }); } // less detail did not help: a battery saver holds it at 30, so give the picture back
+      else if (!this.tries++) this.first = { fx, quality: q, shadows };
+      return !!next && this.change(next);
+    }
+  };
   /** Game speeds. Only traffic, water and boats change, never the frog. */
   HO.SPEEDS = { easy: 0.75, normal: 1, fast: 1.25 };
 

@@ -19,16 +19,7 @@
   function resize() { W = window.innerWidth; H = window.innerHeight; const d = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4.6e6 / Math.max(1, W * H))) * quality; // never more than about 4.6 million dots
     const w = Math.max(1, Math.round(W * d)), h = Math.max(1, Math.round(H * d)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } }
   window.addEventListener('resize', resize); resize();
-  let slow = 0, seen = 0;
-  const less = (o) => { quality = Math.max(0.45, o.quality || quality); gfx.fx = Math.min(gfx.fx, o.fx === undefined ? 9 : o.fx); if (o.shadows === false) gfx.shadows = false; seen = 0; slow = 16; resize(); };
-  function watchSpeed(ms) { // steps the detail down when frames take too long: gently under about 38 a second, at once under about 11
-    if (ms > 2000) return; // the tab was asleep
-    slow += (Math.min(ms, 400) - slow) * (ms > 100 ? 0.25 : 0.05); seen++;
-    if (slow > 90 && seen >= 8) { if (gfx.fx > 0) less({ fx: 0, quality: quality * 0.75 }); else if (quality > 0.45 || gfx.shadows) less({ quality: quality * 0.5, shadows: quality > 0.9 && slow < 200 }); return; }
-    if (seen < 60 || slow < 26) return;
-    if (gfx.fx > 1) less({ fx: 1 }); // first the contact shadows and water mirrors go, then dots, then the glow
-    else if (quality > 0.75) less({ quality: quality * 0.8 }); else if (gfx.fx > 0) less({ fx: 0 }); else if (quality > 0.45) less({ quality: quality * 0.8 }); else if (slow > 30 && gfx.shadows) less({ shadows: false });
-  }
+  const detail = new HO.Detail(gfx.fx, gfx.shadows), watchSpeed = (ms) => { if (detail.frame(ms)) { quality = detail.quality; gfx.fx = detail.fx; gfx.shadows = detail.shadows; resize(); } };
   // iOS Safari zooms on quick taps even with user-scalable=no
   const np = { passive: false };
   for (const e of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(e, (v) => v.preventDefault(), np);

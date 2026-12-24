@@ -215,6 +215,8 @@ npx http-server -p 8123 -s -c-1 .     # then open http://localhost:8123/<game>/
   loud is easy to miss.
 * **Detail in steps**: give the renderer levels and let the game step down when frames are slow, and
   have a browser test ask for the top level, because software drawing starts at the lowest.
+  Put the decision in a plain class with rule tests (`HO.Detail` in `hop-ontario/js/core.js`): one long
+  frame is only loading, frames over two seconds still count, and a phone held at 30 a second is not slow.
 * **Give each cached model its own key** (set and name). Two models with the same name in different
   sets shared one mesh, and it only showed after visiting both stages.
 * **A tap that closes a screen** must not also act on the screen behind it. Stop the event.

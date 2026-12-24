@@ -50,6 +50,17 @@ for (const speed of ['easy', 'normal', 'fast']) for (const s of HO.STAGES) test(
 });
 
 /* ---------------- rules ---------------- */
+test('detail: a good computer keeps the full picture, even after a stage loads or the tab sleeps', () => {
+  const d = new HO.Detail(2, true); for (let i = 0; i < 2000; i++) d.frame(i % 300 === 299 ? 700 : i === 1000 ? 60000 : 16.7); eq([d.fx, d.quality, d.shadows].join(), '2,1,true', 'kept');
+});
+test('detail: a very weak computer gets the simplest picture within ten frames', () => {
+  for (const ms of [450, 5000]) { const d = new HO.Detail(0, true); for (let i = 0; i < 10; i++) d.frame(ms); eq([d.fx, d.quality, d.shadows].join(), '0,0.45,false', ms + ' ms'); }
+  const e = new HO.Detail(2, true); for (let i = 0; i < 40; i++) e.frame(150); eq([e.fx, e.quality].join(), '0,0.45', '150 ms');
+});
+test('detail: a slower computer settles in the middle, a phone held at 30 a second keeps the full picture', () => {
+  const d = new HO.Detail(2, true); for (let i = 0; i < 2000; i++) d.frame(d.fx === 2 ? 45 : d.quality > 0.9 ? 30 : 18); eq([d.fx, d.quality, d.shadows].join(), '1,0.8,true', 'middle');
+  const s = new HO.Detail(2, true); for (let i = 0; i < 2000; i++) s.frame(33.3); eq([s.fx, s.quality, s.shadows].join(), '2,1,true', 'battery saver');
+});
 test('same buttons give the same game', () => {
   for (const s of HO.STAGES) { const a = new HO.Game({ stage: s, offset: 77 }), b = new HO.Game({ stage: s, offset: 77 }), r = HO.rng(9); for (let i = 0; i < 1500; i++) { const k = [0, 0, UP, UP, LEFT, RIGHT, DOWN][Math.floor(r.next() * 7)]; a.step(k); b.step(k); } eq(a.hash(), b.hash(), s.id); }
 });
