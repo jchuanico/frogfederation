@@ -3,8 +3,10 @@
 (function () {
   const { UP, DOWN, LEFT, RIGHT } = HO, $ = (s) => document.querySelector(s), S = HO.settings, ID = 'hop-ontario';
   const canvas = $('#game'), show = (id, on = true) => { $(id).hidden = !on; };
-  const gfx = (() => { try { return HO.GL.create(canvas); } catch (e) { console.error(e); return null; } })();
+  const full = /[?&]detail=full/.test(location.search); // the full picture, however slow: for tests and pictures
+  const gfx = (() => { try { return HO.GL.create(canvas, { full }); } catch (e) { console.error(e); return null; } })();
   if (!gfx) { show('#s-title', false); show('#o-bad'); return; }
+  HO.plainModels = gfx.slowGpu;
   const world = HO.World(gfx), audio = HO.createAudio(), FROGS = HO.Models.FROGS;
 
   /* ---------------- saved progress ---------------- */
@@ -19,7 +21,7 @@
   function resize() { W = window.innerWidth; H = window.innerHeight; const d = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4.6e6 / Math.max(1, W * H))) * quality; // never more than about 4.6 million dots
     const w = Math.max(1, Math.round(W * d)), h = Math.max(1, Math.round(H * d)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } }
   window.addEventListener('resize', resize); resize();
-  const detail = new HO.Detail(gfx.fx, gfx.shadows), watchSpeed = (ms) => { if (detail.frame(ms)) { quality = detail.quality; gfx.fx = detail.fx; gfx.shadows = detail.shadows; resize(); } };
+  const detail = new HO.Detail(gfx.fx, gfx.shadows), watchSpeed = (ms) => { if (!full && detail.frame(ms)) { quality = detail.quality; gfx.fx = detail.fx; gfx.shadows = detail.shadows; resize(); } };
   // iOS Safari zooms on quick taps even with user-scalable=no
   const np = { passive: false };
   for (const e of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(e, (v) => v.preventDefault(), np);

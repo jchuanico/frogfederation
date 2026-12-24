@@ -41,7 +41,7 @@
       this.p = new Pool(Float32Array); this.n = new Pool(Int8Array); this.c = new Pool(Uint8Array); this.m = [[1, 0, 0, 0, 0, 1]]; this.r = HO.rng(seed);
       this.jit = 0.04;     // how much the colour changes from piece to piece
       this.skin = null;    // material for everything whose colour does not say
-      this.fine = true;    // false: no rounded edges, for things far away
+      this.fine = !HO.plainModels;    // false: no rounded edges, for things far away and for weak computers
     }
     /** Everything built inside fn is moved, turned (yaw) and scaled. */
     at(x, y, z, yaw, s, fn) {
