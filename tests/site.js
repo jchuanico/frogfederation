@@ -50,21 +50,32 @@ const bad = [], check = (ok, m) => { console.log(ok ? '  ok ' : 'FAIL ', m); if 
   let mode = 'ok', got = null;
   await ctx.route('https://frogfederation-forms.netlify.app/**', (r) => { got = new URLSearchParams(r.request().postData()); return mode === 'ok' ? r.fulfill({ json: { ok: true }, headers: { 'access-control-allow-origin': '*' } }) : mode === 'refuse' ? r.fulfill({ status: 502, json: { ok: false }, headers: { 'access-control-allow-origin': '*' } }) : r.abort(); });
   const receiver = fs.readFileSync(path.join(ROOT, 'forms-backend/netlify/functions/send.mts'), 'utf8'), declared = fs.readFileSync(path.join(ROOT, 'forms-backend/public/index.html'), 'utf8');
-  for (const [u, f] of [['buy-frogs', 'frog-order'], ['worker-sign-up', 'worker-sign-up'], ['rent-a-chat-room', 'chat-room-request'], ['question', 'question'], ['report', 'report'], ['rate', 'rating']]) {
+  for (const [u, f] of [['worker-sign-up', 'worker-sign-up'], ['rent-a-chat-room', 'chat-room-request'], ['question', 'question'], ['report', 'report'], ['rate', 'rating']]) {
     p = await at(`${u}/`); got = null;
     for (const i of await p.locator('form input[type=text]:not([readonly]), form textarea').all()) if (await i.isVisible()) await i.fill('Tad <b>');
     for (const fs_ of await p.locator('form fieldset').all()) await fs_.locator('label').first().click();
     await p.click('form button'); await p.waitForSelector('.slip:not([hidden])');
     check(got && got.get('form-name') === f && /Tad <b>|1 frog/.test(got.get('details')) && /^FROG-/.test(got.get('code')) && got.get('bot-field') === '' && /Sent!/.test(await p.innerText('.slip')), `${u} sends`);
     if (!receiver.includes(`"${f}"`) || !declared.includes(`name="${f}"`)) bad.push(`receiver does not know ${f}`);
-    if (shots && u === 'buy-frogs') { await p.waitForTimeout(300); await p.screenshot({ path: `${shots}/slip.m.png` }); }
   }
-  p = await at('buy-frogs/'); const total = () => p.inputValue('#total'), start = await total();
-  await p.click('label:has-text("Tank frog")'); await p.fill('[type=number]', '3'); const tank = await total();
-  await p.click('label:has-text("Soldier frog")'); const soldier = await total(); await p.click('label:has-text("Surprise me")'); const surprise = await total(); await p.fill('[type=number]', '0'); const none = await total();
-  check(/Pick a frog/.test(start) && tank === '$1.50' && soldier === '$0.75' && /^\$0\.75 to \$1\.50/.test(surprise) && /how many/.test(none), 'order total');
-  await p.click('label:has-text("Tank frog")'); await p.fill('[type=number]', '2'); await p.fill('[data-as=nickname] input', 'Tad'); await p.click('label:has-text("Green")'); await p.click('form button'); await p.waitForSelector('.slip:not([hidden])');
-  check(/Total to pay: \$1\.00/.test(got.get('details')), 'total is sent with the order');
+  // the shop: a slip for the seller, or a card payment for the mail (Stripe is played by this test)
+  let ask = null, reply = { ok: true, url: 'https://checkout.stripe.com/c/pay/test' };
+  await ctx.route('https://frogfederation-forms.netlify.app/checkout', (r) => { ask = new URLSearchParams(r.request().postData()); return r.fulfill({ status: reply.ok ? 200 : 503, json: reply, headers: { 'access-control-allow-origin': '*' } }); });
+  await ctx.route('https://checkout.stripe.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<h1>Stripe</h1>' }));
+  p = await at('buy-frogs/'); const total = () => p.inputValue('#total'), more = (n) => p.click(`[aria-label="One more ${n}"]`), start = await total(), off = await p.isDisabled('#go');
+  await more('green tank frog'); await more('green tank frog'); await more('blue soldier frog'); await more('surprise frog'); await p.click('[aria-label="One less surprise frog"]'); const mail = await total(); await p.click('label:has-text("From my seller")'); const hand = await total();
+  check(/Pick a frog/.test(start) && off && mail === '$4.75' && hand === '$1.25', 'order total, with and without mail');
+  await p.fill('[data-as=nickname] input', 'Tad <b>'); got = ask = null; await p.click('#go'); await p.waitForSelector('#order + .slip:not([hidden])'); const d = got?.get('details') || '';
+  check(got?.get('form-name') === 'frog-order' && /2 x Tank frog, green\n1 x Soldier frog, blue/.test(d) && /Total to pay: \$1\.25/.test(d) && /Seller: sharkyking/.test(d) && !ask, 'seller order sends a slip and asks for no card');
+  if (shots) { await p.waitForTimeout(300); await p.screenshot({ path: `${shots}/slip.m.png` }); }
+  p = await at('buy-frogs/'); await more('pink tank frog'); await p.fill('#note', 'Call it Bob'); got = null; await p.click('#go'); await p.waitForURL('https://checkout.stripe.com/**');
+  check(ask.get('items') === '[["Tank frog","Pink",1]]' && ask.get('note') === 'Call it Bob' && !got, 'mail order opens the payment page and sends no slip');
+  await p.goto(base + 'buy-frogs/'); check((await total()) === '$4.00', 'the basket is still there after coming back');
+  reply = { ok: false, why: 'closed' }; await p.click('#go'); await p.waitForSelector('#oops:not([hidden])'); check(/not open yet/.test(await p.innerText('#oops')) && await p.isEnabled('#go'), 'says so when card payments are closed');
+  reply = { ok: true, url: 'https://evil.example/' }; await p.click('#go'); await p.waitForFunction(() => /nothing was charged/.test(document.querySelector('#oops').textContent)); check(p.url() === base + 'buy-frogs/', 'only ever goes to Stripe');
+  for (let i = 0; i < 20; i++) await more('green tank frog'); check(await p.isVisible('#many') && await p.isDisabled('#go'), 'no more than 20 frogs in one envelope');
+  await p.goto(base + 'buy-frogs/?paid=FROG-AB2CD'); check(/FROG-AB2CD/.test(await p.innerText('#paid')) && !(await p.isVisible('#shop')) && !p.url().includes('paid'), 'thank-you page after paying'); await p.click('#again'); check(/Pick a frog/.test(await total()), 'and the basket is empty again');
+  await p.goto(base + 'buy-frogs/?paid=%3Cimg%3E'); check(!(await p.isVisible('#paid')), 'a made-up code shows nothing');
   for (mode of ['refuse', 'offline']) { p = await at('rate/'); await p.locator('fieldset label').first().click(); await p.click('form button'); await p.waitForSelector('.slip:not([hidden])'); check(/did not send/.test(await p.innerText('.slip')), `says so when sending fails (${mode})`); }
   mode = 'ok';
   // chat, court, door, jump, card, vid

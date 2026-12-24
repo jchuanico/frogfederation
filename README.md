@@ -10,7 +10,10 @@ It began as a copy of a Google Site; the old page addresses (typos included) sti
 - `forms-backend/`: the receiver, a separate Netlify project called `frogfederation-forms`. Answers are listed
   under Forms at https://app.netlify.com/projects/frogfederation-forms/forms. Pushing here does not deploy it:
   after changing this folder, deploy it to that project. A new form needs its name in both `public/index.html`
-  and `netlify/functions/send.mts`.
+  and `netlify/functions/`.
+- `buy-frogs/shop.js`: the basket. Mail orders are paid by card on Stripe's page, which `forms-backend/netlify/functions/checkout.mts`
+  opens. It needs `STRIPE_KEY` in the Netlify project (a restricted key that may only write Checkout Sessions) and says
+  "not open yet" without one. Names, addresses and cards are only ever typed on Stripe's page. Seller orders stay a slip.
 - `shared/ff-chat.js`: the robot frogs in the chat terminals. No server, no real people.
 - New page? Link to it from the site and add it to `sitemap.xml`.
 - `indexnow.yml` tells Bing about changes on each push to `main`.
