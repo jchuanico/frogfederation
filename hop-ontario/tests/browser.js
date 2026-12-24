@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Hop Ontario browser tests: the real page in headless Chromium.
  *   npm i --no-save playwright && npx playwright install chromium     (once)
- *   node hop-ontario/tests/browser.js            everything, four at a time
+ *   node hop-ontario/tests/browser.js            everything, up to four at a time (two on GitHub, which draws slowly)
  *   node hop-ontario/tests/browser.js phone      only tests whose name contains "phone" */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -61,6 +61,9 @@ test('phone: tap, swipe, and nothing off the screen', PHONE, async (p) => {
 test('phone on its side: arrow buttons and panels fit', WIDE, async (p) => {
   await p.evaluate(() => { HO.settings.pad = true; }); await p.tap('#b-play'); eq(await fits(p, 40), '', 'stage list'); await toPlay(p, 'market-hall'); eq(await fits(p, 40), '', 'play'); const big = await p.evaluate(() => [...document.querySelectorAll('#pad button')].every((b) => b.offsetWidth >= 56 && b.offsetHeight >= 56)); ok(big, 'pad buttons'); await p.tap('#pad .u'); await wait(p, () => HO.debug.state.row >= 1); await p.evaluate(() => HO.debug.select('market-hall')); await p.tap('#b-help'); eq(await fits(p, 40), '', 'how to play');
 });
+test('a very slow computer gets less detail, and the frog still hops', DESK, async (p) => {
+  await wait(p, () => HO.debug.state.quality <= 0.45 && !HO.debug.state.shadows, null, 15000); await toPlay(p, 'market-hall'); await p.keyboard.press('ArrowUp'); await wait(p, () => HO.debug.state.row === 1);
+}); tests[tests.length - 1].init = () => { let last = 0; window.requestAnimationFrame = (f) => setTimeout(() => f(last = performance.now()), Math.max(4, 280 - (performance.now() - last))); };
 test('an old browser gets a clear message', DESK, async (p) => { ok(await p.locator('#o-bad').isVisible(), 'message'); ok(/WebGL 2/.test(await p.locator('#bad-p').textContent()), 'reason'); }); tests[tests.length - 1].init = () => { HTMLCanvasElement.prototype.getContext = () => null; };
 
 (async () => {
@@ -73,5 +76,5 @@ test('an old browser gets a clear message', DESK, async (p) => { ok(await p.loca
     try { await p.goto(url); await t.fn(p); if (errs.length) fail = 'page error: ' + errs[0]; } catch (e) { fail = e.message + (errs.length ? '\n      page error: ' + errs[0] : ''); }
     if (fail) bad++; console.log(`  ${fail ? 'XX' : 'ok'}  ${t.name} (${((Date.now() - t0) / 1000).toFixed(1)} s)${fail ? '\n      ' + fail : ''}`); await c.close();
   } };
-  await Promise.all(Array.from({ length: Math.min(4, Math.max(1, require('os').cpus().length)) }, worker)); await b.close(); srv.close(); console.log(bad ? `${bad} of ${total} failed` : `all ${total} passed`); process.exit(bad ? 1 : 0);
+  await Promise.all(Array.from({ length: Math.min(4, Math.max(1, process.env.CI ? 2 : require('os').cpus().length)) }, worker)); await b.close(); srv.close(); console.log(bad ? `${bad} of ${total} failed` : `all ${total} passed`); process.exit(bad ? 1 : 0);
 })();

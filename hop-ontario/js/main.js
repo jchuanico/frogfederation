@@ -19,9 +19,13 @@
   function resize() { const d = Math.min(2, window.devicePixelRatio || 1) * quality; W = window.innerWidth; H = window.innerHeight; const w = Math.max(1, Math.round(W * d)), h = Math.max(1, Math.round(H * d)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } }
   window.addEventListener('resize', resize); resize();
   let slow = 0, seen = 0;
-  function watchSpeed(ms) { // averages the frame time; steps down when a second of play is under about 38 fps
-    if (ms > 250) return; slow += (ms - slow) * 0.05; if (++seen < 60) return;
-    if (slow > 26 && quality > 0.45) { quality = Math.max(0.45, quality * 0.8); seen = 0; slow = 16; resize(); } else if (slow > 30 && gfx.shadows) { gfx.shadows = false; seen = 0; slow = 16; }
+  const less = (q, shadows) => { quality = Math.max(0.45, q); gfx.shadows = gfx.shadows && shadows; seen = 0; slow = 16; resize(); };
+  function watchSpeed(ms) { // steps the detail down when frames take too long: gently under about 38 a second, at once under about 11
+    if (ms > 2000) return; // the tab was asleep
+    slow += (Math.min(ms, 400) - slow) * (ms > 100 ? 0.25 : 0.05); seen++;
+    if (slow > 90 && seen >= 8) { if (quality > 0.45 || gfx.shadows) less(quality * 0.5, quality > 0.9 && slow < 200); return; }
+    if (seen < 60) return;
+    if (slow > 26 && quality > 0.45) less(quality * 0.8, true); else if (slow > 30 && gfx.shadows) less(quality, false);
   }
   // iOS Safari zooms on quick taps even with user-scalable=no
   const np = { passive: false };
@@ -189,7 +193,8 @@
     } else acc = 0;
     if (screen === 'play') { hud(); if (!paused) ambience(true); if (resultAt && now >= resultAt) results(); }
     if (screen === 'intro' && world.viewMode() === 'play') beginPlay();
-    world.frame(game, paused ? 0 : Math.min(0.25, ms / 1000), W / H); if (!document.hidden) watchSpeed(ms);
+    if (!document.hidden) watchSpeed(ms); // before drawing: changing the canvas size wipes it
+    world.frame(game, paused ? 0 : Math.min(0.25, ms / 1000), W / H);
   }
   world.build(HO.stage('lift-lock')); world.view('orbit'); setScreen('title');
   requestAnimationFrame(frame);
