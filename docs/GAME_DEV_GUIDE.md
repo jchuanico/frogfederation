@@ -203,8 +203,9 @@ npx http-server -p 8123 -s -c-1 .     # then open http://localhost:8123/<game>/
 * A test that passes on the first run hasn't proven anything until it has failed on purpose.
 * Hitboxes should match the art. Draw the character around its physics shape, then test the
   boundaries (just inside / just outside).
-* **3D without a library**: `hop-ontario/js/gl.js` is a small WebGL 2 renderer for flat-shaded paper
-  models built in code. Headless Chromium needs `--use-gl=angle --use-angle=swiftshader
+* **3D without a library**: `hop-ontario/js/gl.js` is a small WebGL 2 renderer for models built in code
+  (`js/build.js`: rounded edges, and a material for each colour). What made it look nicer, in order:
+  softly rounded edges, a pattern per material, soft shadows, contact shadows, then glow and tone. Headless Chromium needs `--use-gl=angle --use-angle=swiftshader
   --enable-unsafe-swiftshader`. It draws slowly there, so wait for game states, not for seconds.
 * **Prove levels can be beaten**: a solver that searches with copies of the real game
   (`hop-ontario/js/bot.js`) finds blocked goals and starts inside a prop that nobody noticed by eye.
@@ -212,6 +213,10 @@ npx http-server -p 8123 -s -c-1 .     # then open http://localhost:8123/<game>/
   1280×720 box. Test 390×780, 844×390 and 960×540, and keep the main button outside the scrolling part.
 * **Loudness**: measure each song (`hop-ontario/tools/loudness.js`). By ear in one stage, a song 10 dB too
   loud is easy to miss.
+* **Detail in steps**: give the renderer levels and let the game step down when frames are slow, and
+  have a browser test ask for the top level, because software drawing starts at the lowest.
+* **Give each cached model its own key** (set and name). Two models with the same name in different
+  sets shared one mesh, and it only showed after visiting both stages.
 * **A tap that closes a screen** must not also act on the screen behind it. Stop the event.
 * **Camera moves use real time**, not the clamped frame time, or they crawl on slow computers.
 

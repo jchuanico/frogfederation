@@ -16,16 +16,18 @@
 
   /* ---------------- canvas size, and less detail on slow machines ---------------- */
   let quality = 1, W = 1, H = 1;
-  function resize() { const d = Math.min(2, window.devicePixelRatio || 1) * quality; W = window.innerWidth; H = window.innerHeight; const w = Math.max(1, Math.round(W * d)), h = Math.max(1, Math.round(H * d)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } }
+  function resize() { W = window.innerWidth; H = window.innerHeight; const d = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4.6e6 / Math.max(1, W * H))) * quality; // never more than about 4.6 million dots
+    const w = Math.max(1, Math.round(W * d)), h = Math.max(1, Math.round(H * d)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } }
   window.addEventListener('resize', resize); resize();
   let slow = 0, seen = 0;
-  const less = (q, shadows) => { quality = Math.max(0.45, q); gfx.shadows = gfx.shadows && shadows; seen = 0; slow = 16; resize(); };
+  const less = (o) => { quality = Math.max(0.45, o.quality || quality); gfx.fx = Math.min(gfx.fx, o.fx === undefined ? 9 : o.fx); if (o.shadows === false) gfx.shadows = false; seen = 0; slow = 16; resize(); };
   function watchSpeed(ms) { // steps the detail down when frames take too long: gently under about 38 a second, at once under about 11
     if (ms > 2000) return; // the tab was asleep
     slow += (Math.min(ms, 400) - slow) * (ms > 100 ? 0.25 : 0.05); seen++;
-    if (slow > 90 && seen >= 8) { if (quality > 0.45 || gfx.shadows) less(quality * 0.5, quality > 0.9 && slow < 200); return; }
-    if (seen < 60) return;
-    if (slow > 26 && quality > 0.45) less(quality * 0.8, true); else if (slow > 30 && gfx.shadows) less(quality, false);
+    if (slow > 90 && seen >= 8) { if (gfx.fx > 0) less({ fx: 0, quality: quality * 0.75 }); else if (quality > 0.45 || gfx.shadows) less({ quality: quality * 0.5, shadows: quality > 0.9 && slow < 200 }); return; }
+    if (seen < 60 || slow < 26) return;
+    if (gfx.fx > 1) less({ fx: 1 }); // first the contact shadows and water mirrors go, then dots, then the glow
+    else if (quality > 0.75) less({ quality: quality * 0.8 }); else if (gfx.fx > 0) less({ fx: 0 }); else if (quality > 0.45) less({ quality: quality * 0.8 }); else if (slow > 30 && gfx.shadows) less({ shadows: false });
   }
   // iOS Safari zooms on quick taps even with user-scalable=no
   const np = { passive: false };
@@ -93,33 +95,46 @@
     e.style.left = HO.clamp(p[0] * 100, 12, 88) + '%'; e.style.top = HO.clamp(p[1] * 100 - popN * 7, 14, 88) + '%'; const box = $('#pops'); while (box.children.length > 6) box.firstChild.remove(); box.append(e); setTimeout(() => e.remove(), 950);
   }
   const shake = (v) => { if (S.shake) world.cam.shake = Math.max(world.cam.shake, v); };
-  const OUCH = { squash: ['SPLAT!', 'SQUISH!', 'HONK!'], splash: ['SPLASH!', 'GLUB!'], swept: ['SWEPT AWAY!'], train: ['CHOO!', 'WHOOSH!'], wave: ['WIPEOUT!'], heron: ['GULP!'] };
+  const OUCH = { squash: ['SPLAT!', 'SQUISH!', 'HONK!'], splash: ['SPLASH!', 'GLUB!'], swept: ['SWEPT AWAY!'], train: ['CHOO!', 'WHOOSH!'], wave: ['WIPEOUT!'], heron: ['GULP!'], fall: ['WAAAH!', 'LOOK OUT BELOW!'], stomp: ['STOMP!', 'CRUNCH!'] };
+  const START = { raccoon: 'chatter', spiderling: 'chatter', guards: 'drumroll', knight: 'clank', streetcar: 'streetcar' }; // what you hear when a waiting lane sets off
+  let steered = false; const windRow = () => { const r = game.frog.row; for (let d = 0; d < 7; d++) for (const q of [r + d, r - d]) if (stage.rows[q] && stage.rows[q].wind) return q; return -99; }; // the windy row nearest the frog
   const near = (row, d = 9) => Math.abs(row - game.frog.row) <= d;
   function events() {
     for (const e of game.events) {
       const [x, y, z] = world.frogPos(), col = FROGS[world.frogStyle].tint;
       switch (e.type) {
         case 'hop': audio.sfx('hop'); world.puff('dust', x, y, z, 4); if (hinted) { hinted = false; show('#h-hint', false); FF.Profile.updateGame(ID, (g) => { g.hopped = 1; }, { stages: {} }); } break;
-        case 'land': world.landed(); audio.sfx('land'); if (e.launch) { audio.sfx('checkpoint'); shake(0.5); world.puff('dust', x, y, z, 16); } break;
-        case 'float': world.landed(); audio.sfx(/log|raft|canoe|tour|tug|sail|kayak/.test(e.kind) ? 'wood' : 'plop'); break;
-        case 'bonk': audio.sfx(e.why === 'gate' ? 'gate' : 'bonk'); if (e.why === 'gate') pop('Wait for it!', x, y + 1, z); break;
+        case 'land': world.landed(); audio.sfx('land'); if (e.tunnel) { world.puff('spark', x, y, z, 12); } if (e.launch) { audio.sfx('checkpoint'); shake(0.5); world.puff('dust', x, y, z, 16); } break;
+        case 'float': world.landed(); audio.sfx(e.kind === 'gondola' ? 'clank' : /log|raft|canoe|tour|tug|sail|kayak|ferry|gate|pedal/.test(e.kind) ? 'wood' : 'plop'); if (e.kind === 'pedal' && !steered) { steered = true; pop('Left and right to pedal!', x, y + 1.2, z); } break;
+        case 'bonk': audio.sfx(e.why === 'gate' ? 'gate' : 'bonk'); if (e.why === 'gate') pop('Wait for it!', x, y + 1, z); if (e.why === 'doors') pop('Wait for the doors!', x, y + 1, z); break;
         case 'fly': audio.sfx('fly', e.n); world.puff('spark', x, y + 0.3, z, 22); pop(e.n === game.flies.length ? 'All 3 flies!' : '+100', x, y + 1, z, false, '#ffd84d'); break;
         case 'checkpoint': if (!e.first) { audio.sfx('checkpoint'); world.puff('spark', x, y, z, 10, [0.5, 1, 0.5]); } break;
         case 'close': audio.sfx(stage.rows[e.row].items[0].kind === 'geese' ? 'squawk' : 'close'); pop('Close one! +25', x, y + 1, z, false, '#ff9f8f'); break;
         case 'die': {
-          const w = OUCH[e.how]; pop(w[(Math.random() * w.length) | 0], e.x - 7, y + 0.9, -e.row, true, e.how === 'splash' || e.how === 'swept' || e.how === 'wave' ? '#8fe3ff' : '#ffd84d'); shake(e.how === 'splash' ? 0.35 : 0.9);
-          if (e.how === 'splash' || e.how === 'swept') { audio.sfx('splash'); world.puff('splash', e.x - 7, world.rowY(e.row), -e.row, 34); } else { audio.sfx(e.how === 'heron' ? 'peck' : e.how === 'squash' ? 'squash' : 'zoom'); world.puff('paper', e.x - 7, world.rowY(e.row), -e.row, 26, col); }
+          const w = OUCH[e.how]; pop(w[(Math.random() * w.length) | 0], e.x - 7, y + 0.9, -e.row, true, e.how === 'splash' || e.how === 'swept' || e.how === 'wave' ? '#8fe3ff' : '#ffd84d'); shake(e.how === 'splash' ? 0.35 : e.how === 'fall' ? 0.1 : 0.9);
+          if (e.how === 'splash' || e.how === 'swept') { audio.sfx('splash'); world.puff('splash', e.x - 7, world.rowY(e.row), -e.row, 34); } else if (e.how === 'fall') audio.sfx('fall'); else { audio.sfx(e.how === 'heron' ? 'peck' : e.how === 'squash' || e.how === 'stomp' ? 'squash' : 'zoom'); world.puff('paper', e.x - 7, world.rowY(e.row), -e.row, 26, col); }
           if (navigator.vibrate) try { navigator.vibrate(60); } catch (q) { /* not allowed */ } if (e.left === 1) audio.setTempo(1.07); break; }
         case 'respawn': audio.sfx('ribbit'); break;
         case 'bong': audio.sfx('bong'); audio.sfx('brakes'); pop('BONG!', x, y + 2, z - 2, true); break;
         case 'red': if (stage.rows.some((d, r) => d.light === e.group && near(r, 4))) audio.sfx('brakes'); break;
-        case 'trainwarn': if (near(e.row, 6)) audio.sfx(e.kind === 'wave' ? 'foam' : e.kind === 'mini' ? 'toot' : 'crossing'); break;
-        case 'train': if (near(e.row, 7)) { audio.sfx(e.kind === 'wave' ? 'wave' : e.kind === 'mini' ? 'minitrain' : 'train'); if (e.kind !== 'mini' && near(e.row, 4)) shake(e.kind === 'wave' ? 0.4 : 0.6); } break;
+        case 'trainwarn': if (near(e.row, 6)) audio.sfx(e.kind === 'wave' ? 'foam' : e.kind === 'mini' ? 'toot' : e.kind === 'metro' ? 'chime' : 'crossing'); break;
+        case 'train': if (near(e.row, 7)) { audio.sfx(e.kind === 'wave' ? 'wave' : e.kind === 'mini' ? 'minitrain' : 'train'); if (e.kind !== 'mini' && e.kind !== 'metro' && near(e.row, 4)) shake(e.kind === 'wave' ? 0.4 : 0.6); } break;
         case 'heronwarn': if (near(e.row, 3)) audio.sfx('squawk'); break;
         case 'heron': if (near(e.row, 3)) { audio.sfx('wood'); world.puff('dust', e.col - 7, 0, -e.row, 12, [0.8, 0.7, 0.5]); } break;
         case 'rumble': if (near(e.row, 6)) audio.sfx('rumble'); break;
         case 'burst': world.burst(e.row, e.col); if (near(e.row, 8)) { audio.sfx('burst'); shake(0.5); } break;
         case 'launch': audio.sfx('launch'); pop('WHOOSH!', x, y + 2, z, true, '#8fe3ff'); break;
+        case 'go': if (START[e.kind] && near(e.row, 4)) audio.sfx(START[e.kind]); break;
+        case 'doors': if (near(e.row, 4)) audio.sfx('doors'); break;
+        case 'chime': if (near(e.row, 3)) audio.sfx('chime'); break;
+        case 'tunnel': audio.sfx('tunnel'); break;
+        case 'slide': audio.sfx('slide'); break;
+        case 'pedal': audio.sfx('paddle'); break;
+        case 'windwarn': if (near(windRow(), 6)) { audio.sfx('whistleup'); if (stage.rows[game.frog.row].wind) pop(e.dir > 0 ? 'Wind! →' : '← Wind!', x, y + 1.4, z, false, '#bfeaff'); } break;
+        case 'wind': if (near(windRow(), 6)) audio.sfx('gust'); break;
+        case 'gust': audio.sfx('slide'); break;
+        case 'feetwarn': if (near(e.row, 3)) audio.sfx('creak'); break;
+        case 'stomp': if (near(e.row, 4)) { audio.sfx('stomp'); shake(near(e.row, 2) ? 0.4 : 0.2); for (const c of e.cols) world.puff('dust', c - 7, world.rowY(e.row), -e.row, 7, [0.75, 0.62, 0.6]); } break;
         case 'win': won(); break;
         case 'over': lost(); break;
       }
@@ -138,11 +153,14 @@
   function results() { resultAt = 0; const w = game.phase === 'won'; setScreen('result'); if (w) { world.view('win'); game.stars.forEach((s, i) => { if (s) setTimeout(() => { if (screen === 'result') { audio.sfx('star', i); const [x, y, z] = world.frogPos(); world.puff('confetti', x, y, z, 30); } }, 300 + i * 350); }); } const b = w && !$('#r-next').hidden ? $('#r-next') : $('#r-again'); b.focus({ preventScroll: true }); }
 
   // traffic hum and river rush that follow the frog
+  let lifted = true;
   function ambience(on) {
     if (!on) { for (const k in sway) sway[k].stop(0.3); sway = {}; return; }
-    if (!audio.ready) return; if (!sway.traffic) { sway.traffic = audio.loop('traffic'); sway.river = audio.loop('river'); sway.motor = audio.loop('motor'); }
-    let road = 0, wet = 0; const r = game.frog.row; for (let i = Math.max(0, r - 3); i <= Math.min(game.top, r + 4); i++) { const d = stage.rows[i], n = 1 / (1 + Math.abs(i - r)); if (d.t === 'road' && ['asphalt', 'snowroad'].includes(d.look)) road += n * Math.min(1.6, d.v / 4) * game.fac[i]; if (d.t === 'water') wet += n; }
+    if (!audio.ready) return; if (!sway.traffic) { sway.traffic = audio.loop('traffic'); sway.river = audio.loop('river'); sway.motor = audio.loop('motor'); sway.wind = audio.loop('wind'); }
+    let road = 0, wet = 0; const r = game.frog.row; for (let i = Math.max(0, r - 3); i <= Math.min(game.top, r + 4); i++) { const d = stage.rows[i], n = 1 / (1 + Math.abs(i - r)); if (d.t === 'road' && ['asphalt', 'snowroad', 'tramway'].includes(d.look)) road += n * Math.min(1.6, d.v / 4) * game.fac[i]; if (d.t === 'water') wet += n; }
     const L = stage.lock, m = L && Math.abs(r - L.row - 1) < 4 ? game.chamber(0) : 0; sway.traffic.set({ g: Math.min(0.13, road * 0.06), filter: 260 + road * 120 }); sway.river.set({ g: Math.min(0.09, wet * 0.035) }); sway.motor.set({ g: m > 0.01 && m < 0.99 ? 0.05 : 0.0001, f: 48 + m * 14 });
+    if (L && L.kind === 'elevator') { const c = game.chamber(0), rest = c === 0 || c === 1; if (rest && !lifted && Math.abs(r - L.row - 1) < 4) audio.sfx('ding'); lifted = rest; }
+    const up = L && L.kind === 'elevator' && r > L.row + 2, wd = game.wind(); sway.wind.set({ g: up ? (wd && wd.on ? 0.16 : 0.035) : 0.0001, filter: wd && wd.on ? 900 : 480 });
   }
 
   /* ---------------- controls ---------------- */
@@ -153,7 +171,7 @@
     if (overlay) { if (e.code === 'Escape' || e.code === 'KeyP') { if (overlay !== '#o-bad') close(); e.preventDefault(); } return; }
     if (screen === 'intro') { if (!e.repeat && !/^(Shift|Tab)/.test(e.code)) { beginPlay(); e.preventDefault(); } return; }
     if (screen === 'play') { if (e.code === 'Escape' || e.code === 'KeyP') { pause(); e.preventDefault(); return; } if (k) { e.preventDefault(); if (!e.repeat) { tap(k); held |= k; } } return; }
-    if (screen === 'select' && k && !['Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) { e.preventDefault(); const l = HO.STAGES.filter((s) => s.city === city), i = l.indexOf(stage); audio.sfx('ui'); if (k === UP || k === DOWN) pick(l[(i + (k === DOWN ? 1 : l.length - 1)) % l.length]); else { const o = HO.CITIES.findIndex((c) => c.id === city); const c = HO.CITIES[(o + 1) % HO.CITIES.length].id; pick(HO.STAGES.filter((s) => s.city === c)[i] || stage); } $('#b-go').focus({ preventScroll: true }); }
+    if (screen === 'select' && k && !['Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) { e.preventDefault(); const l = HO.STAGES.filter((s) => s.city === city), i = l.indexOf(stage); audio.sfx('ui'); if (k === UP || k === DOWN) pick(l[(i + (k === DOWN ? 1 : l.length - 1)) % l.length]); else { const o = HO.CITIES.findIndex((c) => c.id === city); const c = HO.CITIES[(o + (k === RIGHT ? 1 : HO.CITIES.length - 1)) % HO.CITIES.length].id; pick(HO.STAGES.filter((s) => s.city === c)[i] || stage); } $('#b-go').focus({ preventScroll: true }); }
   });
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) held &= ~k; });
   addEventListener('blur', () => { held = 0; });
@@ -183,7 +201,8 @@
   function input() { if (bot) return bot.bits(game); if (taps.length) { if (lastBit && taps[0] === lastBit) { lastBit = 0; return 0; } return (lastBit = taps.shift()); } return (lastBit = held); }
   function frame(now) {
     requestAnimationFrame(frame);
-    const ms = now - last; last = now; const paused = !!overlay && screen === 'play';
+    const ms = Math.max(0, now - last); last = now; // the first frame can carry a time from just before `last`
+    const paused = !!overlay && screen === 'play';
     if (!paused) {
       acc = Math.min(acc + ms * speed, STEP * Math.max(6, 6 * speed));
       while (acc >= STEP) {
@@ -196,12 +215,13 @@
     if (!document.hidden) watchSpeed(ms); // before drawing: changing the canvas size wipes it
     world.frame(game, paused ? 0 : Math.min(0.25, ms / 1000), W / H);
   }
+  world.onBang = () => { if (screen === 'play' || screen === 'result' || screen === 'intro') audio.sfx('boom'); };
   world.build(HO.stage('lift-lock')); world.view('orbit'); setScreen('title');
   requestAnimationFrame(frame);
 
   /** For tests and curious people: HO.debug.start('lift-lock'); HO.debug.autopilot(); */
   HO.debug = {
-    get state() { return { screen, overlay, stage: stage.id, phase: game.phase, row: game.frog.row, x: game.frog.x, lives: game.lives, lost: game.lost, flies: game.flies.filter((y) => y.got).length, score: game.score, time: game.time / 60, stars: totalStars(), quality, shadows: gfx.shadows, draws: gfx.stats.draws, music: audio.current, mode: audio.musicMode(), nodes: audio.stats.created }; },
+    get state() { return { screen, overlay, stage: stage.id, phase: game.phase, row: game.frog.row, x: game.frog.x, lives: game.lives, lost: game.lost, flies: game.flies.filter((y) => y.got).length, score: game.score, time: game.time / 60, stars: totalStars(), quality, fx: gfx.fx, shadows: gfx.shadows, draws: gfx.stats.draws, music: audio.current, mode: audio.musicMode(), nodes: audio.stats.created }; },
     get game() { return game; }, world, gfx, audio, start(id, skip = true) { stage = HO.stage(id); city = stage.city; start(skip); if (skip) beginPlay(); }, select(id) { stage = HO.stage(id); city = stage.city; toSelect(); },
     autopilot() { const s = HO.Bot.solve(game); if (s.ok) bot = new HO.Bot.Player(s.actions); return s.ok; }, set speed(v) { speed = v; }, get speed() { return speed; },
   };

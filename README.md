@@ -33,7 +33,7 @@ and real ballistics. Play the computer, a local party, or rated quick matches:
 [`tank-dynamics/`](tank-dynamics/), https://frogfederation.ca/tank-dynamics/
 
 ### Hop Ontario
-Hop a frog across roads and rivers in Peterborough and Whitby, Ontario, in 3D folded paper:
+Hop a frog past 20 landmarks in Peterborough, Whitby, Toronto and Ottawa, in 3D folded paper:
 [`hop-ontario/`](hop-ontario/), https://frogfederation.ca/hop-ontario/
 
 ### Making more games
