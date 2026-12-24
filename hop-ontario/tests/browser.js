@@ -44,12 +44,13 @@ test('four cities: the tabs and the left and right keys', DESK, async (p) => {
 for (const id of ['casa-loma', 'cn-tower', 'rideau-locks', 'skateway']) test(`the new tricks work on the real page: ${id}`, DESK, async (p) => {
   await toPlay(p, id); ok(await p.evaluate(() => { HO.debug.speed = 3; return HO.debug.autopilot(); }), 'plan'); await wait(p, () => HO.debug.state.screen === 'result', null, 45000); const s = await state(p); eq(s.phase, 'won', 'phase'); eq(s.lost, 0, 'frogs lost'); eq(s.stars, 3, 'stars');
 });
-test('the full picture: glow, contact shadows and water mirrors draw', { viewport: { width: 420, height: 260 } }, async (p) => { // software drawing starts plain, so ask for it
+test('the full picture: glow, contact shadows and water mirrors draw', { viewport: { width: 420, height: 260 } }, async (p) => { // software drawing starts plain, so the address asks for it
+  const g = await state(p); ok(g.fx === 2 && g.shadows, 'starts with everything');
   for (const [id, fx] of [['little-lake', 2], ['cn-tower', 2], ['lift-lock', 1]]) {
     const a = await p.evaluate(([id, fx]) => { const gfx = HO.debug.gfx; HO.debug.select(id); gfx.fx = Math.min(gfx.best, fx); gfx.shadows = true; HO.debug.world.frame(HO.debug.game, 0.016, innerWidth / innerHeight); const c = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d'); x.drawImage(document.querySelector('#game'), 0, 0, 48, 48); const d = x.getImageData(0, 0, 48, 48).data, s = new Set(); for (let i = 0; i < d.length; i += 4) s.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4)); const r = [s.size, gfx.best, gfx.fx, gfx.gl ? gfx.gl.getError() : 0]; gfx.fx = 0; return r; }, [id, fx]);
     eq(a[1], 2, 'this browser can draw everything'); eq(a[2], fx, id + ' stayed at level ' + fx); ok(a[0] > 40, `${id} looks blank: ${a[0]} colours`); eq(a[3], 0, id + ' gl error');
   }
-});
+}); tests[tests.length - 1].query = '?detail=full';
 test('losing five frogs, then trying again', DESK, async (p) => {
   await toPlay(p, 'riverview-zoo'); await p.evaluate(() => { HO.debug.game.lives = 1; HO.debug.game.phase = 'play'; HO.debug.game.die('squash'); }); await wait(p, () => HO.debug.state.screen === 'result'); eq(await p.locator('#r-title').textContent(), 'Out of frogs', 'title'); ok(!(await p.locator('#r-next').isVisible()), 'no next button'); eq((await state(p)).stars, 0, 'no stars');
   await p.click('#r-again'); const s = await state(p); eq(s.screen, 'play', 'again'); eq(s.lives, 5, 'frogs');
@@ -90,7 +91,7 @@ test('an old browser gets a clear message', DESK, async (p) => { ok(await p.loca
   const worker = async () => { for (let t; (t = todo.shift());) {
     const t0 = Date.now(), errs = [], c = await b.newContext(t.view); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort()); if (t.init) await c.addInitScript(t.init);
     const p = await c.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', (e) => errs.push(e.message)); let fail = '';
-    try { await p.goto(url); await t.fn(p); if (errs.length) fail = 'page error: ' + errs[0]; } catch (e) { fail = e.message + (errs.length ? '\n      page error: ' + errs[0] : ''); }
+    try { await p.goto(url + (t.query || '')); await t.fn(p); if (errs.length) fail = 'page error: ' + errs[0]; } catch (e) { fail = e.message + (errs.length ? '\n      page error: ' + errs[0] : ''); }
     if (fail) bad++; console.log(`  ${fail ? 'XX' : 'ok'}  ${t.name} (${((Date.now() - t0) / 1000).toFixed(1)} s)${fail ? '\n      ' + fail : ''}`); await c.close();
   } };
   await Promise.all(Array.from({ length: Math.min(4, Math.max(1, process.env.CI ? 2 : require('os').cpus().length)) }, worker)); await b.close(); srv.close(); console.log(bad ? `${bad} of ${total} failed` : `all ${total} passed`); process.exit(bad ? 1 : 0);

@@ -53,7 +53,8 @@ It fills the whole window, tall or wide, instead of the usual 1280×720 box, bec
 On a slow computer it lowers the picture detail by itself: first the contact shadows and water mirrors
 (`gfx.fx` 2 to 1), then the number of dots, then the glow (`fx` 0), then the shadows. `HO.Detail` in
 `js/core.js` decides, and the rule tests check it. One long frame never counts: that is a stage loading.
-Without a graphics chip the game starts at the simplest level.
+Without a graphics chip the game starts at the simplest level: the `PLAIN` shaders in `js/gl.js` and models
+without rounded edges, about a fifth of the work. Add `?detail=full` to the address to see everything anyway.
 
 ## Add a stage or a city
 1. Add rows to `HO.STAGES` in `js/stages.js` (the top of that file explains them). A new city also needs a `HO.CITIES` line.
