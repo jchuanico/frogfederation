@@ -19,6 +19,7 @@ document.querySelectorAll('form[data-slip]').forEach((form) => {
     if (button.disabled) return;
     const rows = [], fields = { 'bot-field': form.querySelector('[name=bot-field]').value };
     form.querySelectorAll('.field').forEach((f) => {
+      if (f.closest('[hidden]')) return; // a part of the form that is not in use
       const name = f.querySelector('label,legend').textContent.trim();
       const one = f.querySelector('input:not([type=radio]):not([type=checkbox]),select,textarea');
       const v = one ? one.value.trim() : [...f.querySelectorAll('input:checked')].map((i) => i.value).join(', ');
