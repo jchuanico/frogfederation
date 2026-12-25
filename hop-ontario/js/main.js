@@ -7,7 +7,7 @@
   const gfx = (() => { try { return HO.GL.create(canvas, { full }); } catch (e) { console.error(e); return null; } })();
   if (!gfx) { show('#s-title', false); show('#o-bad'); return; }
   HO.plainModels = gfx.slowGpu;
-  const world = HO.World(gfx), audio = HO.createAudio(), FROGS = HO.Models.FROGS;
+  const world = HO.World(gfx), audio = HO.createAudio(), travel = HO.Travel(gfx, world), FROGS = HO.Models.FROGS;
 
   /* ---------------- saved progress ---------------- */
   const rec = () => { const g = FF.Profile.game(ID, { stages: {} }); if (!g.stages) g.stages = {}; return g; };
@@ -34,7 +34,7 @@
   let screen = 'title', stage = HO.stage(rec().last) || HO.STAGES[0], city = stage.city, game = new HO.Game({ stage: HO.stage('lift-lock') }), overlay = null, bot = null, shownFlies = 0, resultAt = 0, hinted = false;
   let taps = [], held = 0, speed = 1, sway = {};
   const setScreen = (name) => {
-    screen = name; for (const k of ['title', 'select', 'intro', 'result']) show('#s-' + k, k === name); show('#hud', name === 'play'); padShown(); held = 0; taps = [];
+    screen = name; for (const k of ['title', 'select', 'travel', 'intro', 'result']) show('#s-' + k, k === name); show('#hud', name === 'play'); padShown(); held = 0; taps = [];
     world.panel = name === 'select' || (name === 'title' && W > H); world.showFrog = name !== 'select' && name !== 'title'; if (name !== 'play') ambience(null);
   };
   const padShown = () => show('#pad', S.pad && screen === 'play' && !overlay);
@@ -60,19 +60,40 @@
   function pick(s) { stage = s; city = s.city; world.build(s); game = new HO.Game({ stage: s, offset: 300 }); world.view('orbit'); drawSelect(); }
   function toSelect() { under = null; if (overlay) { show(overlay, false); overlay = null; } bot = null; setScreen('select'); pick(stage); audio.playMusic('menu'); }
   $('#tabs').onclick = (e) => { const b = e.target.closest('[data-city]'); if (b) { audio.sfx('ui'); pick(HO.STAGES.find((s) => s.city === b.dataset.city)); } };
-  $('#stages').onclick = (e) => { const b = e.target.closest('[data-stage]'); if (!b) return; const s = HO.stage(b.dataset.stage); if (s === stage) return start(); audio.sfx('ui'); pick(s); const q = $(`[data-stage="${s.id}"]`); if (q) q.focus({ preventScroll: true }); };
+  $('#stages').onclick = (e) => { const b = e.target.closest('[data-stage]'); if (!b) return; const s = HO.stage(b.dataset.stage); if (s === stage) return go(); audio.sfx('ui'); pick(s); const q = $(`[data-stage="${s.id}"]`); if (q) q.focus({ preventScroll: true }); };
   $('#frogs').onclick = (e) => { const b = e.target.closest('[data-frog]'); if (!b) return; const k = b.dataset.frog; if (!unlocked(k)) { audio.sfx('bonk'); $('#frogline').textContent = `${FROGS[k].name}: get ${FROGS[k].stars} stars to unlock.`; return; } S.frog = k; HO.saveSettings(); audio.sfx('ribbit'); drawSelect(); };
 
   /* ---------------- playing ---------------- */
   const touch = matchMedia('(pointer: coarse)').matches;
-  function start(skipIntro) {
+  let wiping = false; // a sheet of paper slides over the picture, `fn` changes what is under it, and the sheet slides on
+  function wipe(fn) { if (wiping) return; wiping = true; const w = $('#wipe'); w.className = 'in'; setTimeout(() => { fn(); requestAnimationFrame(() => requestAnimationFrame(() => { w.className = 'out'; setTimeout(() => { w.className = ''; wiping = false; }, 350); })); }, 300); }
+  function start(skipIntro, from) {
     audio.init(); under = null; if (overlay) { show(overlay, false); overlay = null; } bot = null; world.build(stage); world.particles.length = 0; world.frogStyle = S.frog;
     game = new HO.Game({ stage, speed: HO.SPEEDS[S.speed] || 1, offset: 240 + Math.floor(Math.random() * 200) }); FF.Profile.updateGame(ID, (g) => { g.last = stage.id; g.played = (g.played || 0) + 1; }, { stages: {} });
     $('#in-where').textContent = stage.where; $('#in-name').textContent = stage.name; $('#in-tip').textContent = stage.tip; $('#in-skip').textContent = touch ? 'Tap to start' : 'Press any key to start';
-    audio.playMusic(stage.song); audio.sfx('go'); if (stage.id === 'harbour-light') setTimeout(() => audio.sfx('foghorn'), 700);
-    if (skipIntro) { setScreen('play'); world.view('play'); } else { setScreen('intro'); world.view('intro'); }
-    hinted = false; hud(true);
+    hinted = false; hud(true); if (from) return setOff(from);
+    if (skipIntro) { setScreen('play'); world.view('play'); tune(); } else intro();
   }
+  function tune() { audio.playMusic(stage.song); audio.sfx('go'); if (stage.id === 'harbour-light') setTimeout(() => audio.sfx('foghorn'), 700); }
+  function intro() { setScreen('intro'); world.view('intro'); tune(); }
+
+  /* ---------------- the trip on the map to the next stage ---------------- */
+  const SETOFF = { bus: 'honk', car: 'honk', go: 'train', train: 'train', streetcar: 'streetcar', ferry: 'foghorn', tour: 'toot', plane: 'wings', sail: 'gust', bike: 'ding', skate: 'slide', canoe: 'paddle', horse: 'clop' }, AGAIN = { canoe: ['paddle', 0.75], horse: ['clop', 0.62], skate: ['slide', 0.5], streetcar: ['streetcar', 1.4], bike: ['ding', 1.6] }; // the sound of leaving, and one that repeats on the way
+  let again = 0; const still = matchMedia('(prefers-reduced-motion: reduce)');
+  function setOff(from) {
+    const t = travel.start(from, stage, still.matches), far = !t.local; again = 0; audio.playMusic('travel'); setScreen('travel');
+    $('#tv-from').textContent = far ? t.A.name : from.name; $('#tv-to').textContent = far ? t.B.name : stage.name; $('#tv-how').textContent = t.how; $('#tv-skip').textContent = touch ? 'Tap to skip' : 'Press any key to skip';
+    show('#tv-stamp', false); $('#tv-city').textContent = t.B.name; $('#tv-region').textContent = t.B.region || ''; $('#tv-stamp').style.setProperty('--c', t.B.colour || '');
+  }
+  travel.say = (what) => {
+    const t = travel.trip; if (what === 'hop' || what === 'land') audio.sfx(what); if (what === 'go' && SETOFF[t.by]) { audio.sfx(SETOFF[t.by]); again = travel.t + (AGAIN[t.by] || [0, 99])[1]; } if (what === 'pop') audio.sfx('popup');
+    if (what === 'arrive') { audio.sfx('ribbit'); if (!t.local) { show('#tv-stamp'); audio.sfx('stamp'); shake(0.4); } }
+  };
+  const arrive = () => wipe(() => { travel.stop(); intro(); });
+  const skip = () => { if (screen === 'travel' && travel.t > 0.25) arrive(); };
+  /** Start the chosen stage, with a trip on the map first when the frog comes from somewhere else. */
+  const hopIn = (from) => (from && from !== stage ? (audio.init(), wipe(() => start(false, from))) : start());
+  function go() { const l = HO.stage(rec().last); hopIn(l && l.city !== stage.city ? l : null); } // from the menu: only when it is in another city
   function beginPlay() { setScreen('play'); if (world.viewMode() !== 'play') world.view('play'); if (!rec().hopped) { hinted = true; $('#h-hint').textContent = touch ? 'Tap to hop. Swipe to turn.' : 'Hop with the arrow keys'; } show('#h-hint', hinted); }
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const H0 = {}; const put = (id, v) => { if (H0[id] !== v) { H0[id] = v; $(id).innerHTML = v; } };
@@ -162,6 +183,7 @@
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return; audio.init(); const k = KEYS[e.code];
     if (overlay) { if (e.code === 'Escape' || e.code === 'KeyP') { if (overlay !== '#o-bad') close(); e.preventDefault(); } return; }
+    if (screen === 'travel') { if (!e.repeat && !/^(Shift|Tab)/.test(e.code)) { skip(); e.preventDefault(); } return; }
     if (screen === 'intro') { if (!e.repeat && !/^(Shift|Tab)/.test(e.code)) { beginPlay(); e.preventDefault(); } return; }
     if (screen === 'play') { if (e.code === 'Escape' || e.code === 'KeyP') { pause(); e.preventDefault(); return; } if (k) { e.preventDefault(); if (!e.repeat) { tap(k); held |= k; } } return; }
     if (screen === 'select' && k && !['Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) { e.preventDefault(); const l = HO.STAGES.filter((s) => s.city === city), i = l.indexOf(stage); audio.sfx('ui'); if (k === UP || k === DOWN) pick(l[(i + (k === DOWN ? 1 : l.length - 1)) % l.length]); else { const o = HO.CITIES.findIndex((c) => c.id === city); const c = HO.CITIES[(o + (k === RIGHT ? 1 : HO.CITIES.length - 1)) % HO.CITIES.length].id; pick(HO.STAGES.filter((s) => s.city === c)[i] || stage); } $('#b-go').focus({ preventScroll: true }); }
@@ -172,13 +194,13 @@
   canvas.addEventListener('pointerdown', (e) => { audio.init(); if (screen === 'play' && !overlay) { g0 = { id: e.pointerId, x: e.clientX, y: e.clientY, used: false }; try { canvas.setPointerCapture(e.pointerId); } catch (q) { /* gone */ } } });
   canvas.addEventListener('pointermove', (e) => { if (!g0 || g0.id !== e.pointerId || screen !== 'play') return; const dx = e.clientX - g0.x, dy = e.clientY - g0.y, far = g0.used ? 46 : 24; if (Math.max(Math.abs(dx), Math.abs(dy)) < far) return; tap(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? RIGHT : LEFT) : dy > 0 ? DOWN : UP); g0.x = e.clientX; g0.y = e.clientY; g0.used = true; });
   const lift = (e) => { if (!g0 || g0.id !== e.pointerId) return; if (!g0.used && e.type === 'pointerup' && screen === 'play') tap(UP); g0 = null; }; canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
-  document.addEventListener('pointerdown', (e) => { if (screen === 'intro' && !e.target.closest('button')) { e.stopPropagation(); audio.init(); beginPlay(); } }, true); // stopped here, so the tap that skips the intro is not also a hop
+  document.addEventListener('pointerdown', (e) => { if (screen === 'travel') { e.stopPropagation(); audio.init(); skip(); } else if (screen === 'intro' && !e.target.closest('button')) { e.stopPropagation(); audio.init(); beginPlay(); } }, true); // stopped here, so the tap that skips the intro is not also a hop
   for (const b of document.querySelectorAll('#pad button')) { const k = +b.dataset.k, up = () => { held &= ~k; b.classList.remove('on'); }; b.addEventListener('pointerdown', (e) => { e.preventDefault(); audio.init(); tap(k); held |= k; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (q) { /* gone */ } }); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up); }
 
   /* ---------------- buttons ---------------- */
   const pause = () => { if (screen === 'play' && !overlay && game.phase !== 'won') { ambience(null); open('#o-pause'); } };
   const on = (id, fn) => { $(id).onclick = () => { audio.init(); audio.sfx('ui'); fn(); }; };
-  on('#b-play', toSelect); on('#b-go', () => start()); on('#b-help', () => open('#o-help')); on('#b-set', () => openSet()); on('#z-go', close); on('#z-again', () => start(true)); on('#z-map', toSelect); on('#z-set', () => openSet()); on('#r-map', toSelect); on('#r-again', () => start(true)); on('#r-next', () => { stage = HO.STAGES[HO.STAGES.indexOf(stage) + 1]; city = stage.city; start(); });
+  on('#b-play', toSelect); on('#b-go', go); on('#b-help', () => open('#o-help')); on('#b-set', () => openSet()); on('#z-go', close); on('#z-again', () => start(true)); on('#z-map', toSelect); on('#z-set', () => openSet()); on('#r-map', toSelect); on('#r-again', () => start(true)); on('#r-next', () => { if (wiping) return; const from = stage; stage = HO.STAGES[HO.STAGES.indexOf(stage) + 1]; city = stage.city; hopIn(from); });
   $('#b-pause').addEventListener('pointerdown', (e) => { e.preventDefault(); pause(); }); $('#b-pause').onclick = pause;
   for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => { audio.sfx('ui'); close(); };
   function openSet() { $('#v-music').value = S.music; $('#v-sfx').value = S.sfx; $('#v-pad').checked = S.pad; $('#v-shake').checked = S.shake; seg(); overlay ? openOver('#o-set') : open('#o-set'); }
@@ -200,12 +222,13 @@
       acc = Math.min(acc + ms * speed, STEP * Math.max(6, 6 * speed));
       while (acc >= STEP) {
         acc -= STEP;
-        if (screen === 'play') { game.step(input()); if (game.events.length) events(); if (screen !== 'play') break; } else if (screen !== 'result') { game.moveWorld(); for (const e of game.events) if (e.type === 'burst') world.burst(e.row, e.col); game.events.length = 0; }
+        if (screen === 'play') { game.step(input()); if (game.events.length) events(); if (screen !== 'play') break; } else if (screen !== 'result' && screen !== 'travel') { game.moveWorld(); for (const e of game.events) if (e.type === 'burst') world.burst(e.row, e.col); game.events.length = 0; }
       }
     } else acc = 0;
     if (screen === 'play') { hud(); if (!paused) ambience(true); if (resultAt && now >= resultAt) results(); }
     if (screen === 'intro' && world.viewMode() === 'play') beginPlay();
-    if (!document.hidden) watchSpeed(ms); // before drawing: changing the canvas size wipes it
+    if (!document.hidden && screen !== 'travel') watchSpeed(ms); // before drawing: changing the canvas size wipes it
+    if (screen === 'travel') { travel.frame(Math.min(0.25, ms / 1000) * speed, W / H); const q = AGAIN[travel.trip.by], m = travel.trip.main; if (q && travel.t > again && travel.t < m.t0 + m.T - 0.2 && travel.t > m.t0) { again = travel.t + q[1]; audio.sfx(q[0]); } if (travel.done) arrive(); return; }
     world.frame(game, paused ? 0 : Math.min(0.25, ms / 1000), W / H);
   }
   world.onBang = () => { if (screen === 'play' || screen === 'result' || screen === 'intro') audio.sfx('boom'); };
@@ -215,7 +238,7 @@
   /** For tests and curious people: HO.debug.start('lift-lock'); HO.debug.autopilot(); */
   HO.debug = {
     get state() { return { screen, overlay, stage: stage.id, phase: game.phase, row: game.frog.row, x: game.frog.x, lives: game.lives, lost: game.lost, flies: game.flies.filter((y) => y.got).length, score: game.score, time: game.time / 60, stars: totalStars(), quality, fx: gfx.fx, shadows: gfx.shadows, draws: gfx.stats.draws, music: audio.current, mode: audio.musicMode(), nodes: audio.stats.created }; },
-    get game() { return game; }, world, gfx, audio, start(id, skip = true) { stage = HO.stage(id); city = stage.city; start(skip); if (skip) beginPlay(); }, select(id) { stage = HO.stage(id); city = stage.city; toSelect(); },
+    get game() { return game; }, world, gfx, audio, travel, trip(from, to) { stage = HO.stage(to); city = stage.city; start(false, HO.stage(from)); }, start(id, skip = true) { stage = HO.stage(id); city = stage.city; start(skip); if (skip) beginPlay(); }, select(id) { stage = HO.stage(id); city = stage.city; toSelect(); },
     autopilot() { const s = HO.Bot.solve(game); if (s.ok) bot = new HO.Bot.Player(s.actions); return s.ok; }, set speed(v) { speed = v; }, get speed() { return speed; },
   };
 })();

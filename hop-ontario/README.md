@@ -40,6 +40,21 @@ The buildings are cartoons, not models. The names, dates and facts on the stage 
 the look of the buildings is made up in places. The real Maman does not walk, and nobody rides a
 moving platform on the outside of the CN Tower.
 
+## The trips on the map
+Between two stages the frog travels on a paper map: from landmark to landmark inside a city, or from city to
+city. The camera follows, the route fills in, the next landmark folds up like a pop-up book, and a new city
+gets a passport stamp. "Next stage" always plays a trip. "Hop in" plays one only when the frog was last in
+another city. "Hop it again" never does. Any key or tap skips it.
+
+- `js/map.js` plans a trip: the ride, the route, the timing and what the land looks like (no drawing, tested in Node).
+- `js/map-data.js` is the whole world: coasts, borders, lakes and rivers from Natural Earth (public domain). It has
+  more detail near our own cities. `tools/make-map.js` makes it.
+- `js/travel.js` builds the paper map, the small landmarks (cut out of the big ones) and the camera.
+- Try one from the browser console: `HO.debug.trip('cn-tower', 'dows-lake')`.
+
+The frog's ride comes from `by` in `js/stages.js`. Without it the distance decides: hop, bus, train, or paper plane
+for anything far or over the sea. The distance shown is in a straight line.
+
 ## How it works
 - `js/core.js`, `stages.js`, `game.js`: the rules. 60 steps a second, no drawing, same buttons give the same game.
 - `js/bot.js`: `solve()` finds a perfect run (tests, `HO.debug.autopilot()`); `Casual` plays like a so-so person.
@@ -57,8 +72,12 @@ Without a graphics chip the game starts at the simplest level: the `PLAIN` shade
 without rounded edges, about a fifth of the work. Add `?detail=full` to the address to see everything anyway.
 
 ## Add a stage or a city
-1. Add rows to `HO.STAGES` in `js/stages.js` (the top of that file explains them). A new city also needs a `HO.CITIES` line.
+1. Add rows to `HO.STAGES` in `js/stages.js` (the top of that file explains them), with the real place in `at`.
+   A new city also needs a `HO.CITIES` line, and it can be anywhere in the world. Then run `tools/make-map.js`
+   (its first lines say what to download), so that the map is detailed around it. For rivers and streets on the
+   map inside the city, add it to `TOWN` in `js/map.js`.
 2. Add its building to `landmarks` in `js/models-cities.js`, under the same id, and a song in `js/audio.js`.
+   If its small copy on the map looks wrong, add it to `CUT` in `js/travel.js`.
 3. Run the tests. They prove that the stage can be finished with three stars at every speed.
 
 ## Tests

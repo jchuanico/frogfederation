@@ -1,4 +1,6 @@
-/* Hop Ontario: cities and stages. To add a city, add a CITIES entry and its STAGES.
+/* Hop Ontario: cities and stages. To add a city, add a CITIES entry and its STAGES, then run tools/make-map.js.
+ * `at` is where a place really is: [latitude, longitude]. `by` is how the frog gets there from the place before
+ * (a vehicle from js/map.js), and `via` are points on the way.
  *
  * A stage is a list of rows from the start (south) to the home pads (north). Rows are made with:
  *   safe(look, cells, {cp})      solid ground. `cells` has 15 letters, one per column:
@@ -63,17 +65,19 @@
   const air = (dir, v, pattern, o) => water(dir, v, pattern, Object.assign({ look: 'air' }, o));
   const lock = (part) => ({ t: 'lock', look: 'lock', part });
 
+  // at: [latitude, longitude], which is all the map needs to take the frog there (see js/map.js). Cities can be anywhere
+  // in the world: `region` is what the passport stamp says, and `by` / `via` choose how it arrives from the city before.
   HO.CITIES = [
-    { id: 'peterborough', name: 'Peterborough', line: 'The Electric City, on the Otonabee River', colour: '#f39a2d' },
-    { id: 'whitby', name: 'Whitby', line: 'On the north shore of Lake Ontario', colour: '#2b8fc4' },
-    { id: 'toronto', name: 'Toronto', line: 'The biggest city in Canada', colour: '#d8452f' },
-    { id: 'ottawa', name: 'Ottawa', line: 'The capital of Canada', colour: '#c23a6b' },
+    { id: 'peterborough', name: 'Peterborough', region: 'Ontario, Canada', at: [44.304, -78.319], line: 'The Electric City, on the Otonabee River', colour: '#f39a2d' },
+    { id: 'whitby', name: 'Whitby', region: 'Ontario, Canada', at: [43.879, -78.942], by: 'bus', via: [[44.14, -78.55], [44.0, -78.68]], line: 'On the north shore of Lake Ontario', colour: '#2b8fc4' },
+    { id: 'toronto', name: 'Toronto', region: 'Ontario, Canada', at: [43.65, -79.385], by: 'go', via: [[43.91, -79.05], [43.84, -79.21], [43.745, -79.33]], line: 'The biggest city in Canada', colour: '#d8452f' },
+    { id: 'ottawa', name: 'Ottawa', region: 'Ontario, Canada', at: [45.424, -75.695], by: 'train', via: [[43.93, -79.0], [44.06, -78.2], [44.27, -77.4], [44.44, -76.6], [44.9, -76.02]], line: 'The capital of Canada', colour: '#c23a6b' },
   ];
 
   HO.STAGES = [
     /* ------------------------------ Peterborough ------------------------------ */
     {
-      id: 'market-hall', city: 'peterborough', name: 'Market Hall', where: 'George Street, downtown', sky: 'morning', song: 'reel', par: 32,
+      id: 'market-hall', at: [44.304, -78.3205], city: 'peterborough', name: 'Market Hall', where: 'George Street, downtown', sky: 'morning', song: 'reel', par: 32,
       tip: 'When the clock strikes, all the traffic stops.',
       fact: 'Market Hall opened as a farmers’ market around 1890. Now it is a theatre with a clock tower on top.',
       clock: { period: 780, hold: 210 },
@@ -91,7 +95,7 @@
       ],
     },
     {
-      id: 'riverview-zoo', city: 'peterborough', name: 'Riverview Park & Zoo', where: 'Water Street North', sky: 'noon', song: 'reel', par: 28,
+      id: 'riverview-zoo', at: [44.342, -78.3075], by: 'canoe', city: 'peterborough', name: 'Riverview Park & Zoo', where: 'Water Street North', sky: 'noon', song: 'reel', par: 28,
       tip: 'Ding ding! Look out for the little train.',
       fact: 'Riverview is a free zoo with a miniature train and a disc golf course.',
       rows: [
@@ -110,7 +114,7 @@
       ],
     },
     {
-      id: 'hunter-bridge', city: 'peterborough', name: 'Hunter Street Bridge', where: 'Crossing the Otonabee River', sky: 'autumn', song: 'reel', par: 32,
+      id: 'hunter-bridge', at: [44.3066, -78.3135], by: 'canoe', city: 'peterborough', name: 'Hunter Street Bridge', where: 'Crossing the Otonabee River', sky: 'autumn', song: 'reel', par: 32,
       tip: 'The river only flows one way. Hop upstream before it sweeps you off!',
       fact: 'When the bridge was built around 1920, its main concrete arch was the longest in Canada. The big oat mill beside it makes downtown smell like breakfast.',
       rows: [
@@ -127,7 +131,7 @@
       ],
     },
     {
-      id: 'little-lake', city: 'peterborough', name: 'Little Lake', where: 'Around the Centennial Fountain', sky: 'sunset', song: 'lake', par: 30,
+      id: 'little-lake', at: [44.2965, -78.3095], by: 'canoe', city: 'peterborough', name: 'Little Lake', where: 'Around the Centennial Fountain', sky: 'sunset', song: 'lake', par: 30,
       tip: 'Sit on the fountain and wait for the whoosh. It is a shortcut!',
       fact: 'The Centennial Fountain shoots water about 75 metres up. The Canadian Canoe Museum moved to the shore of Little Lake in 2024.',
       rows: [
@@ -144,7 +148,7 @@
       ],
     },
     {
-      id: 'lift-lock', city: 'peterborough', name: 'The Lift Lock', where: 'Lock 21, Trent–Severn Waterway', sky: 'clear', song: 'finale', par: 46,
+      id: 'lift-lock', at: [44.3079, -78.3007], by: 'canoe', city: 'peterborough', name: 'The Lift Lock', where: 'Lock 21, Trent–Severn Waterway', sky: 'clear', song: 'finale', par: 46,
       tip: 'Hop in a chamber when it is at the bottom, then ride it to the top.',
       fact: 'Opened in 1904, it lifts boats 65 feet (almost 20 metres). Two chambers balance each other: when one goes up, the other comes down.',
       lock: { row: 10, hold: 200, move: 170 },
@@ -164,7 +168,7 @@
     },
     /* --------------------------------- Whitby --------------------------------- */
     {
-      id: 'four-corners', city: 'whitby', name: 'Four Corners', where: 'Brock and Dundas, downtown', sky: 'snow', song: 'surf', par: 34,
+      id: 'four-corners', at: [43.879, -78.942], city: 'whitby', name: 'Four Corners', where: 'Brock and Dundas, downtown', sky: 'snow', song: 'surf', par: 34,
       tip: 'Watch the lights. Cars stop on red.',
       fact: 'Downtown Whitby grew up around Brock and Dundas, where Peter Perry opened a general store. Many shops were rebuilt after a great fire in the 1870s.',
       lights: { period: 560 },
@@ -182,7 +186,7 @@
       ],
     },
     {
-      id: 'trafalgar-castle', city: 'whitby', name: 'Trafalgar Castle', where: 'Reynolds Street', sky: 'spring', song: 'surf', par: 38,
+      id: 'trafalgar-castle', at: [43.876, -78.9355], by: 'hop', city: 'whitby', name: 'Trafalgar Castle', where: 'Reynolds Street', sky: 'spring', song: 'surf', par: 38,
       tip: 'Find the gaps in the hedges, and mind the giant soccer balls.',
       fact: 'A real castle in Whitby! Sheriff Nelson Reynolds built it from 1859 to 1862. It has been a school since 1874.',
       rows: [
@@ -197,7 +201,7 @@
       ],
     },
     {
-      id: 'the-401', city: 'whitby', name: 'The 401 & GO Station', where: 'Highway 401 to Iroquois Park', sky: 'dawn', song: 'highway', par: 32,
+      id: 'the-401', at: [43.8648, -78.9385], by: 'car', city: 'whitby', name: 'The 401 & GO Station', where: 'Highway 401 to Iroquois Park', sky: 'dawn', song: 'highway', par: 32,
       tip: 'When the bells ring, a train is coming. Stay off the tracks!',
       fact: 'The Station Gallery beside Iroquois Park is Whitby’s old 1903 Grand Trunk train station. It was moved, whole, and turned into an art gallery.',
       rows: [
@@ -216,7 +220,7 @@
       ],
     },
     {
-      id: 'lynde-shores', city: 'whitby', name: 'Lynde Shores', where: 'Lynde Creek Marsh', sky: 'mist', song: 'lake', par: 34,
+      id: 'lynde-shores', at: [43.849, -78.968], by: 'bike', city: 'whitby', name: 'Lynde Shores', where: 'Lynde Creek Marsh', sky: 'mist', song: 'lake', par: 34,
       tip: 'Lily pads sink if you sit on them. If a heron’s shadow finds you, move!',
       fact: 'Lynde Shores has a boardwalk over the marsh. Ducks, herons and other birds rest there on long trips.',
       rows: [
@@ -235,7 +239,7 @@
       ],
     },
     {
-      id: 'harbour-light', city: 'whitby', name: 'Harbour Light', where: 'Port Whitby, Lake Ontario', sky: 'night', song: 'night', par: 32,
+      id: 'harbour-light', at: [43.85, -78.9285], by: 'sail', via: [[43.8432, -78.9640], [43.8425, -78.9470], [43.8462, -78.9300]], city: 'whitby', name: 'Harbour Light', where: 'Port Whitby, Lake Ontario', sky: 'night', song: 'night', par: 32,
       tip: 'When foam rises on the stones, a big wave is next.',
       fact: 'A wooden lighthouse stood on Whitby’s west pier for about a century, until 1958.',
       rows: [
@@ -255,7 +259,7 @@
     },
     /* -------------------------------- Toronto --------------------------------- */
     {
-      id: 'kensington-market', city: 'toronto', name: 'Kensington Market', where: 'Spadina Avenue and Augusta Avenue', sky: 'noon', song: 'market', par: 30,
+      id: 'kensington-market', at: [43.6547, -79.4005], city: 'toronto', name: 'Kensington Market', where: 'Spadina Avenue and Augusta Avenue', sky: 'noon', song: 'market', par: 30,
       tip: 'Raccoons sit, wiggle, then dash. Hop past while they sit!',
       fact: 'People from all over the world have opened shops here, and it is a National Historic Site. Toronto’s nickname is the raccoon capital of the world.',
       rows: [
@@ -272,7 +276,7 @@
       ],
     },
     {
-      id: 'union-station', city: 'toronto', name: 'Union Station', where: 'Front Street, between Bay and York', sky: 'morning', song: 'station', par: 30,
+      id: 'union-station', at: [43.6453, -79.3806], by: 'streetcar', via: [[43.6475, -79.3965], [43.6402, -79.3935], [43.6402, -79.3830]], city: 'toronto', name: 'Union Station', where: 'Front Street, between Bay and York', sky: 'morning', song: 'station', par: 30,
       tip: 'When the train stops, hop straight through its open doors.',
       fact: 'The Prince of Wales opened Union Station in August 1927. The ceiling of its Great Hall is 27 metres up.',
       rows: [
@@ -290,7 +294,7 @@
       ],
     },
     {
-      id: 'toronto-islands', city: 'toronto', name: 'Toronto Islands', where: 'Across the harbour by ferry', sky: 'clear', song: 'islands', par: 40,
+      id: 'toronto-islands', at: [43.6165, -79.379], by: 'ferry', via: [[43.6385, -79.3755], [43.6320, -79.3735], [43.6268, -79.3755]], city: 'toronto', name: 'Toronto Islands', where: 'Across the harbour by ferry', sky: 'clear', song: 'islands', par: 40,
       tip: 'The ferry sails back and forth. Hop on at one dock, off at the other.',
       fact: 'A storm in 1858 cut the islands off from the city. Now you get there by boat, and there are no cars. The stone lighthouse is from 1808.',
       rows: [
@@ -308,7 +312,7 @@
       ],
     },
     {
-      id: 'casa-loma', city: 'toronto', name: 'Casa Loma', where: 'Austin Terrace', sky: 'autumn', song: 'castle', par: 40,
+      id: 'casa-loma', at: [43.678, -79.4094], by: 'plane', city: 'toronto', name: 'Casa Loma', where: 'Austin Terrace', sky: 'autumn', song: 'castle', par: 40,
       tip: 'The wall has no gate. Try the secret doors!',
       fact: 'Sir Henry Pellatt built this castle from 1911 to 1914. It has 98 rooms, two secret passages and a 240-metre tunnel to the stables.',
       passages: [[[5, 3], [7, 1]], [[5, 7], [11, 7]], [[5, 11], [7, 11]], [[7, 13], [11, 13]], [[17, 2], [19, 12]], [[17, 12], [19, 2]], [[17, 7], [21, 7]]],
@@ -329,7 +333,7 @@
       ],
     },
     {
-      id: 'cn-tower', city: 'toronto', name: 'The CN Tower', where: 'Front Street West, and 356 metres up', sky: 'neon', song: 'tower', par: 44,
+      id: 'cn-tower', at: [43.6426, -79.3871], by: 'streetcar', via: [[43.6670, -79.4035], [43.6540, -79.3985], [43.6455, -79.3950]], city: 'toronto', name: 'The CN Tower', where: 'Front Street West, and 356 metres up', sky: 'neon', song: 'tower', par: 44,
       tip: 'When the wind blows, hide right behind a planter.',
       fact: 'The CN Tower opened in 1976 and is 553 metres tall. In summer, people in harnesses walk around the outside edge, 356 metres up!',
       lock: { row: 8, hold: 190, move: 210, lift: 7, kind: 'elevator' },
@@ -349,7 +353,7 @@
     },
     /* --------------------------------- Ottawa --------------------------------- */
     {
-      id: 'dows-lake', city: 'ottawa', name: 'Dows Lake Tulips', where: 'Commissioners Park', sky: 'spring', song: 'tulips', par: 50,
+      id: 'dows-lake', at: [45.3955, -75.7005], city: 'ottawa', name: 'Dows Lake Tulips', where: 'Commissioners Park', sky: 'spring', song: 'tulips', par: 50,
       tip: 'Pedal boats go where you steer. Press left and right!',
       fact: 'After the war, Princess Juliana of the Netherlands sent 100,000 tulip bulbs to say thank you. Now over 300,000 tulips bloom here in May.',
       rows: [
@@ -365,7 +369,7 @@
       ],
     },
     {
-      id: 'rideau-locks', city: 'ottawa', name: 'Rideau Canal Locks', where: 'Ottawa Locks, beside the Château Laurier', sky: 'clear', song: 'locks', par: 46,
+      id: 'rideau-locks', at: [45.4258, -75.6965], by: 'tour', city: 'ottawa', name: 'Rideau Canal Locks', where: 'Ottawa Locks, beside the Château Laurier', sky: 'clear', song: 'locks', par: 46,
       tip: 'Cross on the lock gates while they are shut. They shake before they open!',
       fact: 'Eight locks climb 24 metres here, like a staircase for boats. The crew still cranks the gates open by hand.',
       rows: [
@@ -385,7 +389,7 @@
       ],
     },
     {
-      id: 'skateway', city: 'ottawa', name: 'Rideau Canal Skateway', where: 'From Dows Lake to downtown', sky: 'frost', song: 'skate', par: 40,
+      id: 'skateway', at: [45.4075, -75.6865], by: 'skate', city: 'ottawa', name: 'Rideau Canal Skateway', where: 'From Dows Lake to downtown', sky: 'frost', song: 'skate', par: 40,
       tip: 'Ice is slippery! You slide until you reach snow or bump into something.',
       fact: 'The Skateway is 7.8 km long. Guinness World Records calls it the largest naturally frozen ice rink in the world.',
       rows: [
@@ -403,7 +407,7 @@
       ],
     },
     {
-      id: 'maman', city: 'ottawa', name: 'Maman the Spider', where: 'National Gallery of Canada, Sussex Drive', sky: 'dusk', song: 'spider', par: 38,
+      id: 'maman', at: [45.4295, -75.6985], by: 'horse', city: 'ottawa', name: 'Maman the Spider', where: 'National Gallery of Canada, Sussex Drive', sky: 'dusk', song: 'spider', par: 38,
       tip: 'A shadow on the ground means a giant foot is coming down.',
       fact: 'Maman is a bronze spider about 9 metres tall, made by Louise Bourgeois. She carries marble eggs. (The real one does not walk!)',
       rows: [
@@ -419,7 +423,7 @@
       ],
     },
     {
-      id: 'parliament-hill', city: 'ottawa', name: 'Parliament Hill', where: 'Wellington Street', sky: 'gala', song: 'parade', par: 36,
+      id: 'parliament-hill', at: [45.4248, -75.7], by: 'hop', city: 'ottawa', name: 'Parliament Hill', where: 'Wellington Street', sky: 'gala', song: 'parade', par: 36,
       tip: 'The guards march, halt, and march back. Slip through when they halt!',
       fact: 'The Peace Tower is 92 metres tall and holds 53 bells. In summer, guards in red coats and tall bearskin hats parade on the lawn.',
       lights: { period: 520 },

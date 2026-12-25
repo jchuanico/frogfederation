@@ -223,7 +223,8 @@ void main(){ vec4 t=texture(uTex,vUV); if(t.a<.4) discard; vec3 b=lin(t.rgb/max(
   const FS_AO = `#version 300 es
 precision highp float; in vec2 vP; out vec4 o; uniform vec2 uTan, uPx; ${DEPTH}
 vec3 at(vec2 uv){ float z=eyeZ(uv); return vec3((uv*2.-1.)*uTan*z,-z); }
-void main(){ vec2 uv=vP*.5+.5; vec3 P=at(uv); if(-P.z>90.){ o=vec4(1.); return; } vec3 r=at(uv+vec2(uPx.x,0.))-P, l=P-at(uv-vec2(uPx.x,0.)), u=at(uv+vec2(0.,uPx.y))-P, d=P-at(uv-vec2(0.,uPx.y));
+// starts from the middle of a dot: on the border between two, rounding drew a faint line across the picture
+void main(){ vec2 uv=(floor((vP*.5+.5)/uPx-.25)+.5)*uPx; vec3 P=at(uv); if(-P.z>90.){ o=vec4(1.); return; } vec3 r=at(uv+vec2(uPx.x,0.))-P, l=P-at(uv-vec2(uPx.x,0.)), u=at(uv+vec2(0.,uPx.y))-P, d=P-at(uv-vec2(0.,uPx.y));
  vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(u.z)<abs(d.z)?u:d)); float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283, s=0., R=.75;
  vec2 k=R/(uTan*-P.z)*.5; for(int i=0;i<12;i++){ float f=(float(i)+.5)/12., t=a+float(i)*2.39996; vec3 q=at(uv+vec2(cos(t),sin(t))*k*f)-P; float v=dot(q,q), c=dot(q,n)-.012*-P.z*.1; float w=max(R*R-v,0.); s+=w*w*w*max(c,0.)/(v+.02); }
  o=vec4(clamp(1.-s*5./(12.*pow(R,6.))*.62,0.,1.)); }`;
@@ -321,7 +322,8 @@ void main(){ vec2 uv=vP*.5+.5; vec3 c=texture(uScene,uv).rgb; float z=eyeZ(uv); 
       const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const bufs = [buffer(new Float32Array(p), 0, 3), buffer(new Float32Array(f), 1, 4)]; gl.bindVertexArray(null);
       return { vao, n: p.length / 3, bufs };
     }
-    /** signs: [{text, x,y,z, w,h, yaw, bg, fg, font, glow, round}]: words painted on a canvas, then put in the world. */
+    /** signs: [{text, x,y,z, w,h, yaw, bg, fg, font, glow, round, flat, rim}]: words painted on a canvas, then put in the world.
+     *  flat: lying on the ground, like the names on a map, with x and z in the middle. rim: a coloured edge around the letters. */
     function signMesh(signs) {
       if (!signs.length) return null;
       const c = document.createElement('canvas'), S = 1024, rows = signs.length > 8 ? 16 : 8, H = S / rows; c.width = c.height = S; const x = c.getContext('2d');
@@ -333,9 +335,11 @@ void main(){ vec2 uv=vP*.5+.5; vec3 c=texture(uScene,uv).rgb; float z=eyeZ(uv); 
         const lines = s.text.split('\n'); x.fillStyle = s.fg || '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = h / lines.length * 0.72;
         const font = (q) => { x.font = `${s.font || '800'} ${q}px "Lilita One", Nunito, "Arial Rounded MT Bold", Arial, sans-serif`; }; font(fs);
         const wide = Math.max(...lines.map((l) => x.measureText(l).width)); if (wide > w * 0.88) { fs *= w * 0.88 / wide; font(fs); }
+        if (s.rim) { x.strokeStyle = s.rim; x.lineWidth = fs * 0.26; x.lineJoin = 'round'; lines.forEach((l, j) => x.strokeText(l, w / 2, h * (j + 0.53) / lines.length)); }
         lines.forEach((l, j) => x.fillText(l, w / 2, h * (j + 0.53) / lines.length)); x.restore();
         const u0 = (cx + 2) / S, v0 = (cy + 2) / S, u1 = (cx + 2 + w) / S, v1 = (cy + 2 + h) / S, a = s.yaw || 0, C = Math.cos(a), Q = Math.sin(a), hw = s.w / 2;
         const L = [s.x - C * hw, s.z + Q * hw], R = [s.x + C * hw, s.z - Q * hw], q = [[L, s.y, u0, v1], [R, s.y, u1, v1], [R, s.y + s.h, u1, v0], [L, s.y + s.h, u0, v0]];
+        if (s.flat) { [[-hw, 0.5], [hw, 0.5], [hw, -0.5], [-hw, -0.5]].forEach((o, j) => { q[j][0] = [s.x + o[0], s.z + o[1] * s.h]; q[j][1] = s.y; }); for (const j of [0, 1, 2, 0, 2, 3]) { p.push(q[j][0][0], q[j][1], q[j][0][1]); uv.push(q[j][2], q[j][3]); n.push(0, 1, 0, s.glow || 0); } return; }
         for (const j of [0, 1, 2, 0, 2, 3]) { p.push(q[j][0][0], q[j][1], q[j][0][1]); uv.push(q[j][2], q[j][3]); n.push(Q, 0, C, s.glow || 0); }
       });
       const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const bufs = [buffer(new Float32Array(p), 0, 3), buffer(new Float32Array(uv), 1, 2), buffer(new Float32Array(n), 2, 4)]; gl.bindVertexArray(null);

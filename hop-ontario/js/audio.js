@@ -121,12 +121,16 @@
       { inst: 'brass', chords: MARCH, arp: '....x...x...x...', oct: 3, vol: 0.32 }, { inst: 'bass', chords: MARCH, bassPat: 'x.......o.......', vol: 1.1 },
       { drums: { k: ['x.......x.......'], s: ['x..xx.x.x..xx.xx', 'x..xx.x.x.xxxxxx'], c: ['x...............', '................', '................', '................'], timp: ['................', '................', '................', '........x...x.x.'] }, vol: 0.7 },
       { inst: 'horn', seq: '-:128 Eb4:8 G4:8 D4:8 F4:8 C4:8 F4:8 G4:16 Eb4:8 G4:8 F4:8 G4:8 Eb4:8 F4:8 D4:16', vol: 1 }, { inst: 'strings', chords: MARCH, arp: 'x.xxx.xxx.xxx.xx', oct: 3, root: true, vol: 0.6 }] },
+    travel: { bpm: 138, live: [0, 2, 3], tracks: [ // off we go: for the trips on the map
+      { inst: 'whistle', seq: 'D5:2 E5:2 G5:4 B5:4 G5:2 A5:2 B5:4 D6:4 B5:8 C6:4 B5:2 A5:2 G5:4 E5:4 A5:12 -:4 D5:2 E5:2 G5:4 B5:4 G5:2 A5:2 B5:4 D6:4 E6:8 D6:4 C6:2 B5:2 A5:4 F#5:4 G5:12 -:4' },
+      { inst: 'squeeze', chords: 'G:16 Em:16 C:16 D:16 G:16 Em:16 D:16 G:16', arp: '..x...x...x...x.', oct: 4 }, { inst: 'bass', chords: 'G:16 Em:16 C:16 D:16 G:16 Em:16 D:16 G:16', bassPat: 'x...o...x...o.x.' },
+      { drums: { k: ['x.......x.......'], s: ['....x.......x..x'], h: ['x.xxx.xxx.xxx.xx'], c: ['x...............', '................', '................', '................'] }, vol: 0.8 }, { inst: 'mallet', chords: 'G:16 Em:16 C:16 D:16 G:16 Em:16 D:16 G:16', arp: 'x..x..x...x.x...', oct: 5, vol: 0.4 }] },
     win: { bpm: 132, loop: false, tracks: [{ inst: 'fiddle', seq: 'D5:2 F#5:2 A5:2 D6:2 A5:2 D6:2 F#6:12', vol: 1.2 }, { inst: 'brass', seq: 'D4:4 F#4:4 A4:4 D5:12' }, { inst: 'pad', chords: 'D:8 G:4 D:16', oct: 4 }, { inst: 'bass', chords: 'D:8 G:4 D:16', bassPat: 'x...x...x.......' }, { drums: { k: ['x...x...x.......'], s: ['..x...x.x.......'], c: ['........x.......'] } }] },
     over: { bpm: 96, loop: false, tracks: [{ inst: 'horn', seq: 'E4:4 D4:4 C4:4 B3:12' }, { inst: 'pluck', chords: 'Am:8 E:16', arp: 'x.x.x.x.x.......', oct: 4 }] },
   };
 
   // Evens out the loudness, so no stage is a shout or a whisper. Measured with tools/loudness.js.
-  const MIX = { menu: 1.1, reel: 0.85, lake: 1.5, finale: 0.36, surf: 0.8, highway: 0.68, night: 0.8, win: 1, over: 2.4, market: 0.93, station: 1.1, islands: 1.28, castle: 1.25, tower: 0.82, tulips: 1.8, locks: 1.12, skate: 1.4, spider: 1.15, parade: 1.12 };
+  const MIX = { menu: 1.1, reel: 0.85, lake: 1.5, finale: 0.36, surf: 0.8, highway: 0.68, night: 0.8, win: 1, over: 2.4, market: 0.93, station: 1.1, islands: 1.28, castle: 1.25, tower: 0.82, tulips: 1.8, locks: 1.12, skate: 1.4, spider: 1.15, parade: 1.12, travel: 1 };
   for (const k in SONGS) for (const t of SONGS[k].tracks) t.vol = (t.vol === undefined ? 1 : t.vol) * MIX[k];
 
   const R = Math.random;
@@ -178,6 +182,10 @@
     clank(a) { for (const f of [410, 640, 930]) a.tone({ f: f * (0.97 + R() * 0.06), dur: 0.02, type: 'triangle', g: 0.07, r: 0.2 }); a.noise({ dur: 0.02, g: 0.12, f: 1700, r: 0.06 }); },
     streetcar(a) { for (const o of [0, 0.22]) bell(a, 1175, a.now + o, 0.12, 0.35); },
     boom(a) { a.tone({ f: 88, slide: 40, slideT: 0.2, dur: 0.12, type: 'sine', g: 0.22, r: 0.3 }); a.noise({ dur: 0.05, g: 0.12, f: 900, fEnd: 300, r: 0.5, rev: 0.5 }); for (let i = 0; i < 6; i++) a.noise({ t: a.now + 0.2 + R() * 0.7, dur: 0.01, g: 0.04, f: 5200, ft: 'highpass', r: 0.04 }); },
+    popup(a) { a.noise({ dur: 0.06, g: 0.22, f: 900, fEnd: 3600, ft: 'bandpass', q: 0.9, r: 0.2 }); a.tone({ f: 190, slide: 760, slideT: 0.13, dur: 0.1, type: 'triangle', g: 0.24, r: 0.1 }); [72, 76, 79, 84].forEach((m, i) => bell(a, a.mtof(m), a.now + 0.12 + i * 0.05, 0.13, 0.5)); },
+    stamp(a) { a.tone({ f: 130, slide: 52, slideT: 0.08, dur: 0.07, type: 'triangle', g: 0.55, r: 0.12 }); a.noise({ dur: 0.02, g: 0.3, f: 700, r: 0.08 }); },
+    wings(a) { a.noise({ dur: 0.9, a: 0.35, g: 0.3, f: 500, fEnd: 2600, ft: 'bandpass', q: 0.8, r: 0.9, rev: 0.3 }); a.tone({ f: 330, slide: 990, slideT: 0.9, dur: 0.8, a: 0.2, type: 'sine', g: 0.07, r: 0.4, vib: 8 }); },
+    clop(a) { for (const [d, f] of [[0, 900], [0.13, 700], [0.3, 960], [0.43, 740]]) { a.tone({ t: a.now + d, f, slide: f * 0.6, slideT: 0.03, dur: 0.02, type: 'triangle', g: 0.16, r: 0.05 }); a.noise({ t: a.now + d, dur: 0.01, g: 0.07, f: 1600, r: 0.03 }); } },
     foghorn(a) { for (const f of [98, 147]) a.tone({ f, dur: 1.4, a: 0.25, type: 'sawtooth', g: 0.12, r: 0.6, filter: 420, rev: 0.7 }); },
   };
   const LOOPS = { traffic: { noise: true, g: 0.0001, filter: 340 }, river: { noise: true, g: 0.0001, filter: 1300, filterType: 'bandpass', q: 0.5 }, motor: { type: 'sawtooth', f: 52, g: 0.0001, filter: 200 }, wind: { noise: true, g: 0.0001, filter: 620, filterType: 'bandpass', q: 1.1 } };

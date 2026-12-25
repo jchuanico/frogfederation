@@ -211,6 +211,12 @@ npx http-server -p 8123 -s -c-1 .     # then open http://localhost:8123/<game>/
   (`hop-ontario/js/bot.js`) finds blocked goals and starts inside a prop that nobody noticed by eye.
 * **Upright phones**: a game played with taps and swipes can fill the whole window instead of the
   1280×720 box. Test 390×780, 844×390 and 960×540, and keep the main button outside the scrolling part.
+* **Real maps**: Natural Earth data (public domain) comes through npm (`world-atlas`) and conda. Plan routes in a
+  file without drawing, so that rule tests can check them: boats stay on water, nothing jumps, names do not overlap
+  (`hop-ontario/js/map.js`). Test far places too: a country on the other side of the world gets torn open by the
+  projection and can cover the whole map.
+* **Cut scenes**: keep them under 10 seconds, let any key or tap skip them, and never show one before a retry.
+  Hold the camera still for people who ask for less motion.
 * **Loudness**: measure each song (`hop-ontario/tools/loudness.js`). By ear in one stage, a song 10 dB too
   loud is easy to miss.
 * **Detail in steps**: give the renderer levels and let the game step down when frames are slow, and
