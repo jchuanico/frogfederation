@@ -81,7 +81,7 @@
   const SETOFF = { bus: 'honk', car: 'honk', go: 'train', train: 'train', streetcar: 'streetcar', ferry: 'foghorn', tour: 'toot', plane: 'wings', sail: 'gust', bike: 'ding', skate: 'slide', canoe: 'paddle', horse: 'clop' }, AGAIN = { canoe: ['paddle', 0.75], horse: ['clop', 0.62], skate: ['slide', 0.5], streetcar: ['streetcar', 1.4], bike: ['ding', 1.6] }; // the sound of leaving, and one that repeats on the way
   let again = 0; const still = matchMedia('(prefers-reduced-motion: reduce)');
   function setOff(from) {
-    const t = travel.start(from, stage, still.matches), far = !t.local; again = 0; audio.playMusic('travel'); setScreen('travel');
+    const t = travel.start(from, stage, still.matches), far = !t.local; again = 0; since = performance.now(); hurry = false; audio.playMusic('travel'); setScreen('travel');
     $('#tv-from').textContent = far ? t.A.name : from.name; $('#tv-to').textContent = far ? t.B.name : stage.name; $('#tv-how').textContent = t.how; $('#tv-skip').textContent = touch ? 'Tap to skip' : 'Press any key to skip';
     show('#tv-stamp', false); $('#tv-city').textContent = t.B.name; $('#tv-region').textContent = t.B.region || ''; $('#tv-stamp').style.setProperty('--c', t.B.colour || '');
   }
@@ -90,7 +90,7 @@
     if (what === 'arrive') { audio.sfx('ribbit'); if (!t.local) { show('#tv-stamp'); audio.sfx('stamp'); shake(0.4); } }
   };
   const arrive = () => wipe(() => { travel.stop(); intro(); });
-  const skip = () => { if (screen === 'travel' && travel.t > 0.25) arrive(); };
+  let since = 0, hurry = false; const skip = () => { if (performance.now() - since > 250) hurry = true; }; // remembered, in case the paper is still sliding away. The wait is for double clicks on "Next stage"
   /** Start the chosen stage, with a trip on the map first when the frog comes from somewhere else. */
   const hopIn = (from) => (from && from !== stage ? (audio.init(), wipe(() => start(false, from))) : start());
   function go() { const l = HO.stage(rec().last); hopIn(l && l.city !== stage.city ? l : null); } // from the menu: only when it is in another city
@@ -228,7 +228,7 @@
     if (screen === 'play') { hud(); if (!paused) ambience(true); if (resultAt && now >= resultAt) results(); }
     if (screen === 'intro' && world.viewMode() === 'play') beginPlay();
     if (!document.hidden && screen !== 'travel') watchSpeed(ms); // before drawing: changing the canvas size wipes it
-    if (screen === 'travel') { travel.frame(Math.min(0.25, ms / 1000) * speed, W / H); const q = AGAIN[travel.trip.by], m = travel.trip.main; if (q && travel.t > again && travel.t < m.t0 + m.T - 0.2 && travel.t > m.t0) { again = travel.t + q[1]; audio.sfx(q[0]); } if (travel.done) arrive(); return; }
+    if (screen === 'travel') { travel.frame(Math.min(0.25, ms / 1000) * speed, W / H); const q = AGAIN[travel.trip.by], m = travel.trip.main; if (q && travel.t > again && travel.t < m.t0 + m.T - 0.2 && travel.t > m.t0) { again = travel.t + q[1]; audio.sfx(q[0]); } if (travel.done || hurry) arrive(); return; }
     world.frame(game, paused ? 0 : Math.min(0.25, ms / 1000), W / H);
   }
   world.onBang = () => { if (screen === 'play' || screen === 'result' || screen === 'intro') audio.sfx('boom'); };
