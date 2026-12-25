@@ -41,6 +41,13 @@
 
 <section id="s-intro" class="screen" hidden><div class="ticket"><p id="in-where"></p><h2 id="in-name"></h2><p id="in-tip"></p></div><p class="skip" id="in-skip"></p></section>
 
+<section id="s-travel" class="screen" hidden>
+  <div class="bar t"><h2><span id="tv-from"></span><i aria-hidden="true"></i><span class="sr">to</span> <span id="tv-to"></span></h2></div>
+  <div class="stamp" id="tv-stamp" hidden><b id="tv-city"></b><span id="tv-region"></span></div>
+  <div class="bar b"><p id="tv-how"></p><p id="tv-skip"></p></div>
+</section>
+<div id="wipe" aria-hidden="true"></div>
+
 <section id="hud" hidden>
   <div class="left"><span id="h-lives" class="chip" aria-label="Frogs left"></span><span id="h-flies" class="chip" aria-label="Golden flies"></span></div>
   <div class="mid"><span id="h-time" class="chip"></span></div>
@@ -90,11 +97,14 @@
 <script src="js/stages.js"></script>
 <script src="js/game.js"></script>
 <script src="js/bot.js"></script>
+<script src="js/map-data.js"></script>
+<script src="js/map.js"></script>
 <script src="js/build.js"></script>
 <script src="js/gl.js"></script>
 <script src="js/models.js"></script>
 <script src="js/models-cities.js"></script>
 <script src="js/world.js"></script>
+<script src="js/travel.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/main.js"></script>
 </body>
