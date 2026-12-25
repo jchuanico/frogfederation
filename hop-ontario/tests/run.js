@@ -164,9 +164,42 @@ test('points: flies, new rows, frogs left and a quick finish', () => {
   const g = make([safe('.......F.......')]); const e = hop(g, UP); eq(has(e, 'fly').n, 1, 'fly'); eq(g.score, 110, 'fly and a row'); hop(g, UP); eq(g.phase, 'won', 'home'); ok(g.stars.every(Boolean), 'three stars'); eq(g.score, 120 + 500 + g.timeBonus + 500, 'total');
 });
 test('a slow finish still wins, without the time star', () => { const g = make([safe()]); hop(g, UP); run(g, 60 * 31); hop(g, UP); eq(g.phase, 'won', 'home'); eq(g.stars[2], false, 'time star'); });
+
+/* ---------------- the trips on the map ---------------- */
+const M = HO.Map, AWAY = { paris: ['Paris', 48.858, 2.294, 'France'], tokyo: ['Tokyo', 35.68, 139.7, 'Japan'], vancouver: ['Vancouver', 49.26, -123.1, 'Canada'], sydney: ['Sydney', -33.87, 151.0, 'Australia'], lima: ['Lima', -12.0, -76.9, 'Peru'] };
+const far = (id) => ({ id, name: AWAY[id][0], city: id, at: [AWAY[id][1], AWAY[id][2]] });
+const abroad = (fn) => { const n = HO.CITIES.length; for (const id in AWAY) HO.CITIES.push({ id, name: AWAY[id][0], at: [AWAY[id][1], AWAY[id][2]] }); try { fn(); } finally { HO.CITIES.length = n; } };
+const legs = HO.STAGES.slice(1).map((s, i) => [HO.STAGES[i], s]);
+/** Plays a trip through and checks that the frog never jumps, always moves on, and ends in front of the next landmark. */
+const ride = (t) => {
+  const name = `${t.from.id} to ${t.to.id}`, fast = t.legs.reduce((m, l) => Math.max(m, l.line.len / l.T), 0); let p = M.pose(t, 0), u = 0; const near = (q, s) => Math.hypot(q.x - s[0], q.z - s[1]); ok(near(p, t.a) < 0.3, `${name}: starts ${near(p, t.a).toFixed(2)} from the landmark`);
+  for (let s = 1 / 60; s <= t.time; s += 1 / 60) { const q = M.pose(t, s); for (const k of ['x', 'y', 'z', 'dir', 'u']) ok(Number.isFinite(q[k]), `${name}: ${k} at ${s.toFixed(2)} s`); const d = Math.hypot(q.x - p.x, q.z - p.z); ok(d < 0.2 + fast / 60 * 3, `${name}: jumps ${d.toFixed(2)} at ${s.toFixed(2)} s`); ok(q.u >= u - 1e-6, `${name}: goes back at ${s.toFixed(2)} s`); u = q.u; p = q; }
+  ok(near(p, t.b) < 0.3, `${name}: ends ${near(p, t.b).toFixed(2)} from the landmark`); ok(t.pop > t.main.t0 && t.pop < t.arrive, name + ': the landmark pops up on the way'); ok(t.arrive < t.time, name + ': time to look around');
+};
+test('map: it was made for every city we have (if not: node hop-ontario/tools/make-map.js)', () => { eq(HO.MAP.cities.join(), HO.CITIES.map((c) => c.id).join(), 'cities'); });
+test('map: every stage has its real place, close to its city', () => {
+  for (const c of HO.CITIES) { ok(c.region && /^#[0-9a-f]{6}$/.test(c.colour), c.id + ' region and colour'); ok(!c.by || M.RIDES[c.by], c.id + ' ride'); }
+  for (const s of HO.STAGES) { const d = M.km(s.at, HO.CITIES.find((c) => c.id === s.city).at); ok(d < 15, `${s.id} is ${d.toFixed(0)} km from ${s.city}`); ok(!s.by || M.RIDES[s.by], s.id + ' ride'); }
+  eq(Math.round(M.km([45.4215, -75.6972], [48.8566, 2.3522]) / 50) * 50, 5650, 'Ottawa to Paris, km');
+});
+test('map: every trip from stage to stage is smooth, short and ends in the right place', () => { for (const [a, b] of legs) { const t = M.plan(a, b); ride(t); eq(t.local, a.city === b.city, t.how); ok(t.time > 3.5 && t.time < 10, `${a.id} to ${b.id} takes ${t.time.toFixed(1)} s`); ok(/ \d[\d,.]*\s(km|metres) as the frog hops\.$/.test(t.how), t.how); } });
+test('map: boats stay on the water, and names do not cover each other or the landmarks', () => {
+  for (const [a, b] of legs) {
+    const t = M.plan(a, b), T = M.terrain(t), l = t.main.line; ok(T.strips.length > 0 && T.strips.length < 30000, `${b.id}: ${T.strips.length} strips`);
+    if (M.RIDES[t.by].wet) { let dry = 0; for (const p of l) if (T.at(p[0], p[1]) >= 0) dry++; ok(dry / l.length < 0.06, `${a.id} to ${b.id}: the ${t.by} is on land for ${dry} of ${l.length} points`); }
+    const shown = T.names.filter((n) => n.text); eq(shown.filter((n) => n.kind === 'stop').length, 2, b.id + ' both ends have a name'); ok(shown.length <= 32, 'no more names than fit in one picture');
+    for (const n of shown) for (const m of T.names) if (n !== m && n.kind !== 'stop') ok(Math.abs(n.x - m.x) >= (n.w + m.w) / 2 - 0.01 || Math.abs(n.z - m.z) >= (n.h + m.h) / 2 - 0.01, `${b.id}: ${n.text} covers ${m.text || 'a landmark'}`);
+  }
+});
+test('map: cities in other countries work without any new map', () => abroad(() => {
+  for (const [a, b] of [['ottawa', 'paris'], ['paris', 'tokyo'], ['vancouver', 'tokyo'], ['tokyo', 'sydney'], ['sydney', 'lima'], ['lima', 'ottawa'], ['toronto', 'vancouver']]) {
+    const s = (id) => (AWAY[id] ? far(id) : HO.STAGES.find((q) => q.city === id)), t = M.plan(s(a), s(b)), T = M.terrain(t); ride(t); eq(t.by, 'plane', `${a} to ${b}`); ok(t.time < 11, 'time'); ok(T.strips.length < 60000, `${a} to ${b}: ${T.strips.length} strips`);
+    for (const id of [a, b]) if (AWAY[id]) { const p = t.put([AWAY[id][1], AWAY[id][2]]), c = T.at(p[0], p[1]); eq(c >= 0 && HO.MAP.lands[c][0], AWAY[id][3], id + ' is in'); }
+  }
+}));
 test('page: every script is loaded once, in order, and no dev leftovers', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'), js = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
-  eq(js.map((f) => path.basename(f, '.js')).join(' '), 'ff-profile ff-audio core stages game bot build gl models models-cities world audio main', 'scripts'); for (const f of js) { const p = path.join(__dirname, '..', f); ok(fs.existsSync(p), f); ok(!/console\.log|debugger/.test(fs.readFileSync(p, 'utf8')), f + ' has console.log'); }
+  eq(js.map((f) => path.basename(f, '.js')).join(' '), 'ff-profile ff-audio core stages game bot map-data map build gl models models-cities world travel audio main', 'scripts'); for (const f of js) { const p = path.join(__dirname, '..', f); ok(fs.existsSync(p), f); ok(!/console\.log|debugger/.test(fs.readFileSync(p, 'utf8')), f + ' has console.log'); }
 });
 
 const only = process.argv[2]; let bad = 0, n = 0;
