@@ -446,6 +446,7 @@
       stepParticles(dt); weather();
       gfx.render(cam, env, scene, time);
     };
+    w.model = get; w.frogs = M; w.stepParticles = stepParticles; // for the cut scenes in travel.js
     w.env = () => env; w.info = () => info; w.time = () => time;
     return w;
   }
