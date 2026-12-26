@@ -11,7 +11,7 @@
     place(m) { this.at = m || null; return this; }
     v(p, n, o, ao = 1, c = null) { const d = this.d; if (this.at) { p = M.at(this.at, p); n = V.norm(M.dir(this.at, n)); } c = c || o.c || GREY; d.pos.push(p[0], p[1], p[2]); d.nor.push(n[0], n[1], n[2]); d.col.push(c[0], c[1], c[2], c[3] || 0); d.mat.push(o.m ?? 0, o.rough ?? 0.7, o.metal ?? 0, ao); return d.pos.length / 3 - 1; }
     /** Four corners, seen with a, b, c, d going round clockwise from outside in this left-handed world. */
-    quad(a, b, c, d, o, ao = [1, 1, 1, 1], n = null) { n = n || V.norm(V.cross(V.sub(b, a), V.sub(d, a))); const i = [a, b, c, d].map((p, k) => this.v(p, n, o, ao[k])); this.d.idx.push(i[0], i[1], i[2], i[0], i[2], i[3]); return this; }
+    quad(a, b, c, d, o, ao = [1, 1, 1, 1], n = null) { n = n || V.norm(V.cross(V.sub(c, a), V.sub(d, b))); const i = [a, b, c, d].map((p, k) => this.v(p, n, o, ao[k])); this.d.idx.push(i[0], i[1], i[2], i[0], i[2], i[3]); return this; }
     box(x, y, z, w, h, d, o = {}) {
       const a = w / 2, b = d / 2, t = o.taper ?? 1, A = a * t, B = b * t, low = o.ao ?? 0.6, P = (sx, sy, sz) => [x + (sy ? A : a) * sx, y + h * sy, z + (sy ? B : b) * sz], c = [low, 1, 1, low], q = (n, p) => this.quad(...p, o, c, t === 1 ? n : V.norm(V.add(n, [0, (1 - t) * a / h, 0])));
       if (!o.noFront) q([0, 0, -1], [P(-1, 0, -1), P(-1, 1, -1), P(1, 1, -1), P(1, 0, -1)]); q([0, 0, 1], [P(1, 0, 1), P(1, 1, 1), P(-1, 1, 1), P(-1, 0, 1)]); q([-1, 0, 0], [P(-1, 0, 1), P(-1, 1, 1), P(-1, 1, -1), P(-1, 0, -1)]); q([1, 0, 0], [P(1, 0, -1), P(1, 1, -1), P(1, 1, 1), P(1, 0, 1)]);

@@ -216,7 +216,7 @@ void main(){ o0 = vec4(g(vec2(0.)) * .25 + (g(vec2(-1.)) + g(vec2(1.)) + g(vec2(
   /* the last look: glow, colour, blur at the edge of the eye when time slows or something hits */
   const TONE = `${HEAD}in vec2 vU; uniform sampler2D uColor, uBloom; uniform vec4 uLook; uniform vec4 uGrade; uniform vec3 uHurt; uniform float uTime; out vec4 o0; // uLook: exposure, glow, colour split, zoom blur
 void main(){ vec2 q = vU - .5; float r2 = dot(q, q); vec3 c; if (uLook.w > .001) { c = vec3(0.); float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); for (int i = 0; i < 10; i++) c += min(texture(uColor, vU - q * uLook.w * r2 * (float(i) + j) * .07).rgb, vec3(12.)); c /= 10.; } else c = texture(uColor, vU).rgb;
-  if (uLook.z > .0005) { vec2 o = q * uLook.z * (.3 + r2 * 1.6); c.r = texture(uColor, vU + o).r; c.b = texture(uColor, vU - o).b; }
+  if (uLook.z > .0005 && uLook.w <= .001) { vec2 o = q * uLook.z * (.3 + r2 * 1.6); c.r = texture(uColor, vU + o).r; c.b = texture(uColor, vU - o).b; }
   vec3 b = texture(uBloom, vU).rgb; c += b * uLook.y; c *= uLook.x; c *= 1. - r2 * .75; c += uHurt * smoothstep(.12, .5, r2);
   c = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777) * c; vec3 a = c * (c + .0245786) - .000090537, d = c * (.983729 * c + .4329510) + .238081; c = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * (a / d);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2)); float l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, 1.12); c = mix(c, c * mix(uGrade.rgb, vec3(1.), l) * 1.06, uGrade.a); o0 = vec4(c, dot(c, vec3(.299, .587, .114))); }`;
