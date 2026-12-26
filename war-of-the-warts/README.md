@@ -33,8 +33,8 @@ see-through, shoot its tongue), Bloater (blows up its friends), Bogbrute (throws
 ## Controls
 | | Mouse | Keyboard | Controller | Phone |
 |---|---|---|---|---|
-| Aim | move | arrows or WASD | stick | touch |
-| Fire | left button | Space | A or right trigger | hold the touch |
+| Aim | move | arrows or WASD | stick | slide a thumb anywhere |
+| Fire | left button | Space | A or right trigger | hold Fire (it can slide too) |
 | Bubble | right button | Shift, E or Q | left trigger | Bubble |
 | Reload | R | R | X | Reload |
 | Bomb | G or middle button | G or B | B | Bomb |

@@ -63,13 +63,13 @@
   <div id="h-line" hidden><svg viewBox="0 0 64 64" aria-hidden="true"></svg><div><b></b><p></p></div></div>
   <div id="h-hp" role="img"><i></i><i></i><i></i><i></i></div>
   <div class="gun" id="gn0"></div><div class="gun two" id="gn1"></div>
-  <div id="pad"><button id="p-guard">Bubble</button><button id="p-bomb">Bomb</button><button id="p-fury">Fury</button><button id="p-reload">Reload</button></div>
+  <div id="pad"><button id="p-guard">Bubble</button><button id="p-bomb">Bomb</button><button id="p-fury">Fury</button><button id="p-reload">Reload</button><button id="p-fire">Fire</button></div>
 </div>
 
 <section class="screen mid" id="o-pause" hidden><div class="box"><h2>Paused</h2><div class="col"><button class="btn big" id="b-resume">Keep playing</button><button class="btn alt" id="b-again">Start this mission again</button><button class="btn alt" id="b-set2">Settings</button><button class="btn alt" id="b-quit">Leave the mission</button></div></div></section>
 <section class="screen mid" id="o-set" hidden><div class="box"><h2>Settings</h2>
   <label>Music <input type="range" id="r-music" min="0" max="1" step="0.05"></label><label>Sounds <input type="range" id="r-sfx" min="0" max="1" step="0.05"></label>
-  <label class="tick"><input type="checkbox" id="r-shake"> Shake the picture</label><label class="tick"><input type="checkbox" id="r-assist"> Help me aim</label>
+  <label id="l-aim">Aim speed <input type="range" id="r-aim" min="0.5" max="2" step="0.1"></label><label class="tick"><input type="checkbox" id="r-shake"> Shake the picture</label><label class="tick"><input type="checkbox" id="r-assist"> Help me aim</label>
   <dl id="keys"></dl><button class="btn" id="b-done">Done</button></div></section>
 <section class="screen mid" id="o-cont" hidden><div class="box plain"><h2>Popped!</h2><p id="k-num" aria-live="polite">9</p><p>The Federation needs you back on your feet.</p><div class="row"><button class="btn big" id="b-cont">Continue</button><button class="btn alt" id="b-give">Give up</button></div></div></section>
 
