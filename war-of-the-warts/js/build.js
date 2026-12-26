@@ -1,0 +1,36 @@
+/* War of the Warts: a workbench for hard things: houses, cars, towers, signs, rock. Everything becomes one mesh.
+ *   const b = new WW.Build(); b.box(x, y, z, w, h, d, { c, m }); b.tube(...); gfx.mesh(b.done())
+ * y is the bottom of a thing. Colours are [red, green, blue, glow]. */
+'use strict';
+(function (WW) {
+  const { V, M } = WW, { PI, sin, cos, max } = Math, GREY = [0.5, 0.5, 0.5, 0];
+  const FONT = { A: 'ehhvhhh', B: 'uhhuhhu', C: 'ehggghe', D: 'uhhhhhu', E: 'vgguggv', F: 'vgguggg', G: 'ehgnhhf', H: 'hhhvhhh', I: 'e44444e', J: '72222ic', K: 'hikokih', L: 'ggggggv', M: 'hrllhhh', N: 'hhpljhh', O: 'ehhhhhe', P: 'uhhuggg', Q: 'ehhhlid', R: 'uhhukih', S: 'fgge11u', T: 'v444444', U: 'hhhhhhe', V: 'hhhhha4', W: 'hhhllra', X: 'hha4ahh', Y: 'hha4444', Z: 'v1248gv', 0: 'ehjlphe', 1: '4c4444e', 2: 'eh1248v', 3: 'v2421he', 4: '26aiv22', 5: 'vgu11he', 6: '68guhhe', 7: 'v124888', 8: 'ehhehhe', 9: 'ehhf12c' };
+  class Build {
+    constructor() { this.d = { pos: [], nor: [], col: [], mat: [], idx: [] }; this.at = null; }
+    /** Everything after this is placed here. Give nothing to go back. */
+    place(m) { this.at = m || null; return this; }
+    v(p, n, o, ao = 1, c = null) { const d = this.d; if (this.at) { p = M.at(this.at, p); n = V.norm(M.dir(this.at, n)); } c = c || o.c || GREY; d.pos.push(p[0], p[1], p[2]); d.nor.push(n[0], n[1], n[2]); d.col.push(c[0], c[1], c[2], c[3] || 0); d.mat.push(o.m ?? 0, o.rough ?? 0.7, o.metal ?? 0, ao); return d.pos.length / 3 - 1; }
+    /** Four corners, seen with a, b, c, d going round clockwise from outside in this left-handed world. */
+    quad(a, b, c, d, o, ao = [1, 1, 1, 1], n = null) { n = n || V.norm(V.cross(V.sub(c, a), V.sub(d, b))); const i = [a, b, c, d].map((p, k) => this.v(p, n, o, ao[k])); this.d.idx.push(i[0], i[1], i[2], i[0], i[2], i[3]); return this; }
+    box(x, y, z, w, h, d, o = {}) {
+      const a = w / 2, b = d / 2, t = o.taper ?? 1, A = a * t, B = b * t, low = o.ao ?? 0.6, P = (sx, sy, sz) => [x + (sy ? A : a) * sx, y + h * sy, z + (sy ? B : b) * sz], c = [low, 1, 1, low], q = (n, p) => this.quad(...p, o, c, t === 1 ? n : V.norm(V.add(n, [0, (1 - t) * a / h, 0])));
+      if (!o.noFront) q([0, 0, -1], [P(-1, 0, -1), P(-1, 1, -1), P(1, 1, -1), P(1, 0, -1)]); q([0, 0, 1], [P(1, 0, 1), P(1, 1, 1), P(-1, 1, 1), P(-1, 0, 1)]); q([-1, 0, 0], [P(-1, 0, 1), P(-1, 1, 1), P(-1, 1, -1), P(-1, 0, -1)]); q([1, 0, 0], [P(1, 0, -1), P(1, 1, -1), P(1, 1, 1), P(1, 0, 1)]);
+      this.quad(P(-1, 1, -1), P(-1, 1, 1), P(1, 1, 1), P(1, 1, -1), o.top ? { ...o, ...o.top } : o, undefined, [0, 1, 0]); if (o.under) this.quad(P(-1, 0, 1), P(-1, 0, -1), P(1, 0, -1), P(1, 0, 1), o, undefined, [0, -1, 0]); return this;
+    }
+    /** A box with soft corners, cut to a side view: pts are [z, y] around the outline. For cars. */
+    slab(x, w, pts, o = {}) { const n = pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / n, cz = pts.reduce((s, p) => s + p[0], 0) / n; for (const sd of [-1, 1]) { const k = o.lean ?? 0.9, c = this.v([x + sd * w / 2, cy, cz], [sd, 0, 0], o), r = pts.map((p) => this.v([x + sd * w / 2 * (p[1] > cy ? k : 1), p[1], p[0]], V.norm([sd, p[1] > cy ? 0.25 : 0, 0]), o)); for (let i = 0; i < n; i++) { const j = (i + 1) % n; if (sd > 0) this.d.idx.push(c, r[j], r[i]); else this.d.idx.push(c, r[i], r[j]); } } for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n], k = o.lean ?? 0.9, a = w / 2 * (p[1] > cy ? k : 1), b = w / 2 * (q[1] > cy ? k : 1); this.quad([x - a, p[1], p[0]], [x - b, q[1], q[0]], [x + b, q[1], q[0]], [x + a, p[1], p[0]], o); } return this; }
+    /** Round things: rings are [height, radius] from the bottom up. */
+    lathe(x, y, z, rings, n = 16, o = {}) {
+      const at = (r, j, dy) => { const a = j / n * PI * 2; return [x + sin(a) * r, y + dy, z + cos(a) * r * (o.squash ?? 1)]; }; const cols = o.cols; for (let i = 0; i < rings.length - 1; i++) { const [h0, r0] = rings[i], [h1, r1] = rings[i + 1], l = Math.hypot(h1 - h0, r1 - r0) || 1, ny = (r0 - r1) / l, nr = (h1 - h0) / l, q = cols ? { ...o, ...cols[i] } : o, f = this.d.pos.length / 3; for (let j = 0; j <= n; j++) { const a = j / n * PI * 2, N = [sin(a) * nr, ny, cos(a) * nr]; this.v(at(r0, j, h0), N, q, i ? 1 : o.ao ?? 0.7); this.v(at(r1, j, h1), N, q); } for (let j = 0; j < n; j++) { const a = f + j * 2; this.d.idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } } return this;
+    }
+    tube(a, b, r, o = {}, n = 8) { const keep = this.at, m = M.along(a, b); const l = V.dist(a, b), t = [m[0], m[2] / l, -m[1], m[3], m[4], m[6] / l, -m[5], m[7], m[8], m[10] / l, -m[9], m[11]]; this.at = keep ? M.mul(keep, t) : t; this.lathe(0, 0, 0, [[0, 0.001], [0, r], [l, r * (o.end ?? 1)], [l, 0.001]], n, { ao: 1, ...o }); this.at = keep; return this; }
+    ball(x, y, z, r, o = {}, n = 12) { const R = []; for (let i = 0; i <= n / 2; i++) { const a = i / (n / 2) * PI; R.push([-cos(a) * r * (o.high ?? 1), max(0.001, sin(a) * r)]); } const f = this.d.pos.length / 3; this.lathe(x, y, z, R, n, { ao: 1, ...o }); if (!this.at) for (let i = f; i < this.d.pos.length / 3; i++) { const N = V.norm([this.d.pos[i * 3] - x, (this.d.pos[i * 3 + 1] - y) / (o.high ?? 1) ** 2, this.d.pos[i * 3 + 2] - z]); this.d.nor.splice(i * 3, 3, ...N); } return this; }
+    /** A sheet over a grid: f(u, v) gives a place for u and v from 0 to 1. */
+    sheet(nu, nv, f, o = {}, flip = false, col = null) { const s = this.d.pos.length / 3, e = 0.35; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const u = i / nu, v = j / nv, p = f(u, v), a = V.sub(f(u + e / nu, v), f(u - e / nu, v)), b = V.sub(f(u, v + e / nv), f(u, v - e / nv)), N = V.mul(V.norm(V.cross(b, a)), flip ? -1 : 1); this.v(p, N, o, p[3] ?? 1, col ? col(u, v, p) : null); } for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = s + i * (nv + 1) + j, b = a + nv + 1; if (flip) this.d.idx.push(a, b, a + 1, a + 1, b, b + 1); else this.d.idx.push(a, a + 1, b, a + 1, b + 1, b); } return this; }
+    gable(x, y, z, w, h, d, o = {}) { const a = w / 2, b = d / 2; this.quad([x - a, y, z + b], [x, y + h, z + b], [x, y + h, z - b], [x - a, y, z - b], o); this.quad([x + a, y, z - b], [x, y + h, z - b], [x, y + h, z + b], [x + a, y, z + b], o); this.quad([x - a, y, z - b], [x, y + h, z - b], [x, y + h, z - b], [x + a, y, z - b], o, undefined, [0, 0, -1]); this.quad([x + a, y, z + b], [x, y + h, z + b], [x, y + h, z + b], [x - a, y, z + b], o, undefined, [0, 0, 1]); return this; }
+    /** Words in small squares, facing back towards -z (or +z). size is the height of a letter. */
+    words(text, x, y, z, size, o = {}, back = false) { const p = size / 7, W = (text.length * 6 - 1) * p; [...text].forEach((ch, i) => { const g = FONT[ch]; if (!g) return; for (let r = 0; r < 7; r++) { const bits = parseInt(g[r], 32); for (let c = 0; c < 5; c++) { if (!(bits >> (4 - c) & 1)) continue; let e = c; while (e < 4 && bits >> (3 - e) & 1) e++; const f = back ? -1 : 1, x0 = x + f * (-W / 2 + (i * 6 + c) * p), x1 = x + f * (-W / 2 + (i * 6 + e + 1) * p), y0 = y + (6 - r) * p, y1 = y0 + p, q = [[x0, y0, z], [x0, y1, z], [x1, y1, z], [x1, y0, z]]; this.quad(...q, o, undefined, [0, 0, -f]); c = e; } } }); return this; }
+    done() { return this.d; }
+  }
+  WW.Build = Build;
+})(globalThis.WW);
