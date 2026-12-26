@@ -41,7 +41,7 @@
       const b = this.B; if (!b) return; this.beatT += DT; const t = this.beatT; while (this.lines.length && this.lines[0][0] <= t) { const l = this.lines.shift(); this.say('line', { who: l[1], text: l[2] }); }
       while (this.queue.length && this.queue[0].at <= t && this.monsters.length < 16) this.enter(this.queue.shift());
       const there = this.def.cruise || (b.boss && b.ride) || this.s >= this.goal - 0.05, alive = this.monsters.some((m) => !m.dead && !m.K.boss && m.must !== false);
-      if (b.boss) { if (!this.boss && !b.met && there && t > (b.wait || 0)) { b.met = this; this.summon(b); } if (this.boss && this.boss.dead && this.boss.k > 4.5) { this.boss = null; b.met = null; this.next(); } return; }
+      if (b.boss) { if (!this.boss && there && t > (b.wait || 0)) this.summon(b); if (this.boss && this.boss.dead && this.boss.k > 4.5) { this.boss = null; this.next(); } return; }
       if (there && !this.queue.length && !this.lines.length && t >= (b.time || 0) && (b.pass || !alive)) { this.stillT += DT; if (this.stillT > (b.rest ?? 0.6)) this.next(); }
     }
 
@@ -89,7 +89,7 @@
     /** A blow reaches you. The bubble stops it; raised at the last moment, it sends shots back. */
     impact(dmg, o = {}) {
       const g = this.players.find((p) => p.up > 0 && p.energy > 0);
-      if (g) { const fresh = g.up <= 15; if (!fresh) g.energy = max(0, g.energy - dmg * 0.7); if (fresh) { g.parry++; g.energy = min(100, g.energy + 12); this.addFury(g, 12); this.points(g, 60); } this.say('block', { fresh, p: o.p || this.pos, player: g.i }); if (g.energy <= 0) this.say('drained', { player: g.i });
+      if (g) { this.by = g.i; const fresh = g.up <= 15; if (!fresh) g.energy = max(0, g.energy - dmg * 0.7); if (fresh) { g.parry++; g.energy = min(100, g.energy + 12); this.addFury(g, 12); this.points(g, 60); } this.say('block', { fresh, p: o.p || this.pos, player: g.i }); if (g.energy <= 0) { g.locked = true; this.say('drained', { player: g.i }); }
         if (fresh && o.d && o.d.own && !o.d.own.dead) { const d = o.d; d.gone = false; d.back = d.own; d.p1 = d.pos; d.k = 0; d.T = 0.45; d.by = g.i; } return fresh ? 'parry' : 'block'; }
       if (this.done || this.out) return 'none'; const h = dmg * this.level.h * this.mercy * (this.players.length > 1 ? 0.8 : 1); this.hp -= h; this.calm = 0; this.hurts++; for (const p of this.players) if (p.combo && h > 6) { p.combo = floor(p.combo / 2); } this.shake = min(1, this.shake + h / 40); this.say('hurt', { dmg: h, p: o.p, kind: o.d ? o.d.kind : o.kind });
       if (this.hp <= 0) { this.hp = 0; this.out = true; this.say('out'); } return 'hurt';
@@ -144,7 +144,7 @@
     act(p, b) {
       p.x = clamp(b.x ?? p.x, -1.6, 1.6); p.y = clamp(b.y ?? p.y, -1, 1); const hit = (k) => b[k] && !p.was[k], G = GUNS[p.gun]; p.heat = max(0, p.heat - DT * 1.6); if (p.wait > 0) p.wait--; if (p.comboT > 0) { p.comboT -= DT * this.slow; if (p.comboT <= 0) p.combo = 0; }
       if (p.rage > 0) { p.rage -= DT; if (p.rage <= 0) { p.rage = 0; this.say('furyend', { player: p.i }); } } else if (hit('fury') && p.fury >= 100) { p.fury = 0; p.rage = 6.5; p.ammo = G.mag; p.reload = 0; this.say('fury', { player: p.i }); }
-      if (b.guard && p.energy > 4 && !p.locked) { if (!p.up) this.say('guard', { player: p.i }); p.up++; p.energy = max(0, p.energy - 17 * DT); if (p.energy <= 0) p.locked = true; p.down = 0; } else { if (p.up) this.say('unguard', { player: p.i }); p.up = 0; p.down += DT; if (p.down > 0.7) p.energy = min(100, p.energy + 26 * DT); if (!b.guard) p.locked = p.energy < 12; }
+      if (b.guard && p.energy > 0 && !p.locked) { if (!p.up) this.say('guard', { player: p.i }); p.up++; p.energy = max(0, p.energy - 17 * DT); if (p.energy <= 0) { p.locked = true; this.say('drained', { player: p.i }); } p.down = 0; } else { if (p.up) this.say('unguard', { player: p.i }); p.up = 0; p.down += DT; if (p.down > 0.7) p.energy = min(100, p.energy + 26 * DT); if (!b.guard) p.locked = p.energy < 12; }
       if (p.reload > 0) { p.reload--; const u = 1 - p.reload / G.reload; if (hit('reload') && !p.tried && u > 0.08) { p.tried = true; if (u >= 0.42 && u <= 0.62) { p.reload = 0; p.ammo = G.all ? min(G.mag, p.left) : G.mag; p.hot = true; this.points(p, 30); this.say('hotload', { player: p.i }); } else this.say('fumble', { player: p.i }); } else if (!p.reload) { p.ammo = G.all ? min(G.mag, p.left) : G.mag; p.hot = false; this.say('loaded', { player: p.i }); } }
       else if ((hit('reload') && p.ammo < G.mag && !G.all) || (p.ammo <= 0 && !p.up)) { p.reload = G.reload; p.tried = false; p.hot = false; this.say('reload', { player: p.i }); }
       if (hit('bomb') && p.bombs > 0 && !p.up) { p.bombs--; const dir = this.ray(p), h = this.find(dir, 0.05); let t = h ? h.t : 45; if (!h && dir[1] < -0.02) t = min(t, (this.pos[1] - this.ride[7]) / -dir[1]); this.bombs.push({ a: V.add(this.pos, M.dir(this.cam, [p.i ? 0.4 : -0.4, -0.5, 0.6])), m: h && h.m, b: V.mad(this.pos, dir, min(t, 60)), k: 0, T: 0.35 + min(t, 60) / 70, p: p.i, pos: this.pos }); this.say('throw', { player: p.i }); }
