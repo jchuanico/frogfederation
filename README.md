@@ -39,6 +39,10 @@ and real ballistics. Play the computer, a local party, or rated quick matches:
 Hop a frog past 20 landmarks in Peterborough, Whitby, Toronto and Ottawa, in 3D folded paper:
 [`hop-ontario/`](hop-ontario/), https://frogfederation.ca/hop-ontario/
 
+### War of the Warts
+A ride-along arcade shooter: monster frogs invade Ontario, five missions and five giant bosses, for one
+or two players: [`war-of-the-warts/`](war-of-the-warts/), https://frogfederation.ca/war-of-the-warts/
+
 ### Making more games
 [`docs/GAME_DEV_GUIDE.md`](docs/GAME_DEV_GUIDE.md) is the playbook for new Frog Federation games,
 and the `game-dev` Claude Code agent ([`.claude/agents/game-dev.md`](.claude/agents/game-dev.md))
