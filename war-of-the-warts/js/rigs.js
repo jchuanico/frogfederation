@@ -38,7 +38,7 @@
     const t = a.t || 0, br = sin(t * 2.1 / big), c = a.crouch || 0, air = a.air || 0, ch = a.charge || 0, fl = a.flinch || 0, st = a.stride || 0, w = (a.walk || 0), arms = a.arms || 0, sw = a.swing || 0, hy = p.rig.at[1][1];
     p.t('hips', 0, -hy * 0.26 * c + hy * 0.12 * air + hy * 0.012 * br, -fl * 0.18 * big + (a.lunge || 0)); p.r('hips', -0.22 * c + 0.25 * air + (a.lean || 0) + fl * 0.3, 0, st * sin(w * 6.283) * 0.07);
     p.r('chest', 0.02 * br - 0.1 * c + 0.12 * ch + fl * 0.35, st * sin(w * 6.283) * 0.12 + sw * 0.5, 0); p.r('head', 0.16 * c - 0.1 * air - 0.02 * br + 0.22 * ch + fl * 0.35 + (a.nod || 0), (a.look || 0), (a.tilt || 0) + 0.04 * sin(t * 1.3));
-    p.r('jaw', 0.2 - 0.55 * (a.open || 0) - 0.03 * br, 0, 0); // sculpted half open p.s('sac', 1 + 0.05 * br + 0.85 * ch); p.t('sac', 0, -0.03 * ch * big, 0.05 * ch * big);
+    p.r('jaw', 0.2 - 0.55 * (a.open || 0) - 0.03 * br, 0, 0); /* sculpted half open */ p.s('sac', 1 + 0.05 * br + (big > 2 ? 0.34 : 0.85) * ch); p.t('sac', 0, -0.03 * ch * big, 0.05 * ch * big);
     p.rr('thigh', -0.55 * c * 0.5 - 1.15 * air, 0, 0); p.rr('shin', 0.75 * c * 0.4 + 1.7 * air, 0, 0); p.rr('foot', -0.3 * c * 0.4 - 1.2 * air, 0, 0);
     const s1 = sin(w * 6.283), s2 = -s1; p.r('thighL', st * s1 * 0.5); p.r('shinL', st * Math.max(0, -s1) * -0.4); p.r('thighR', st * s2 * 0.5); p.r('shinR', st * Math.max(0, -s2) * -0.4);
     p.rr('arm', 0.05 * br + 1.9 * arms + 0.5 * air - 0.2 * c, 0, 0.28 * arms + 0.35 * air); p.rr('fore', 0.35 * arms + 0.4 * air + 0.2 * c, 0, 0); p.r('armL', st * s2 * 0.4); p.r('armR', st * s1 * 0.4 + sw * 1.9); p.r('foreR', sw * 0.5);

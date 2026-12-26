@@ -9,7 +9,7 @@
   const both = (joint, p, ...r) => [[joint + 'L', p, ...r], [joint + 'R', flip(p), ...r]];
   /** The usual places on a frog's body. */
   const frogHits = (A, k, sac = 'weak') => [['chest', [0, A.chest[1] - 0.15 * k, A.chest[2]], 0.62 * k, 'body'], ['hips', A.hips, 0.52 * k, 'body'], ['head', [0, A.neck[1] + 0.12 * k, A.neck[2] + 0.3 * k], A.headSize * 0.95, 'head'], ['sac', A.sac, A.sacSize * 1.15, sac, 'sac'], ...both('fore', A.elbow, 0.24 * k, 'body'), ...both('shin', A.knee, 0.3 * k, 'body')];
-  const kind = (name, o) => ({ name, scale: 1, detail: 1, speed: 1, score: 100, pose: (p, a) => frogPose(p, a, o.big || 1), extra: [], ...o, rig: new Rig([...(o.A ? frogBones(o.A) : []), ...(o.bones || [])]) });
+  const kind = (name, o) => ({ name, scale: o.boss ? 1 : o.mini ? 1.15 : 1.42, detail: 1, speed: 1, score: 100, pose: (p, a) => frogPose(p, a, o.big || 1), extra: [], ...o, rig: new Rig([...(o.A ? frogBones(o.A) : []), ...(o.bones || [])]) });
   const wingBones = (k, y, z) => ['L', 'R'].flatMap((s) => { const f = s === 'L' ? 1 : -1; return [['wing' + s, 'chest', [0.3 * k * f, y, z]], ['tip' + s, 'wing' + s, [1.5 * k * f, y + 0.25 * k, z - 0.1 * k]]]; });
   const flap = (p, a, w = 1) => { const t = a.wing || 0, up = sin(t), g = 1 - (a.fold || 0); p.rr('wing', 0.1 * g, 0.75 * (a.fold || 0) * w, (0.75 * up + 0.15) * g * w); p.rr('tip', 0, 0.3 * (a.fold || 0) * w, 0.55 * sin(t - 1.1) * g * w); };
 
