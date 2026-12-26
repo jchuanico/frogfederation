@@ -102,7 +102,7 @@ void dissolve(inout Surf s){ if (vFx.z <= 0.) return; float n = nz(vO * .55 * vF
   const LIT = (o) => `${HEAD}${COMMON}${SURFACE}
 #define SH ${o.shadow}
 #define NL ${o.lights}
-uniform vec4 uLP[NL]; uniform vec3 uLC[NL]; uniform int uLN; uniform vec3 uRim;
+uniform vec4 uLP[NL]; uniform vec3 uLC[NL]; uniform int uLN; uniform vec3 uRim; uniform vec3 uFill;
 uniform vec4 uS[6]; uniform sampler2DShadow uShadow;
 layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
 float tap(vec3 q){ return texture(uShadow, q); }
@@ -123,7 +123,7 @@ void main(){
   for (int i = 0; i < uLN && i < NL; i++) { vec3 L = uLP[i].xyz - vW; float d2 = dot(L, L), q = d2 * uLP[i].w; if (q > 1.) continue; float fall = (1. - q) * (1. - q) / (d2 + .6); L *= inversesqrt(d2 + 1e-4); float n = dot(s.n, L), w = max(n, 0.) + s.soft * .18; if (w > 0.) c += uLC[i] * fall * (dif * w * .32 + min(glint(s, V, L, f0), 10.) * max(n, 0.)); }
   vec3 R = reflect(-V, s.n), amb = mix(uGround, mix(uHorizon, uZenith, .5), s.n.y * .5 + .5) * 1.15 + .012; c += dif * amb * s.ao;
   vec3 env = mix(air(normalize(R + vec3(0., .02, 0.))), amb, clamp(s.r * 1.3, 0., 1.)); vec3 fr = f0 + (max(vec3(1. - s.r), f0) - f0) * pow(1. - nv, 5.); c += env * fr * mix(1., s.ao, .8);
-  c += uRim * pow(1. - nv, 3.) * s.soft * s.ao * (.5 + .5 * s.n.y + .3) * (.35 + dif * 3.); c += s.e;
+  c += uRim * pow(1. - nv, 3.) * s.soft * s.ao * (.5 + .5 * s.n.y + .3) * (.35 + dif * 3.); c += dif * uFill * (.35 + .65 * nv) * s.soft * s.ao * (.6 + .4 * s.n.y); c += s.e;
 #ifdef FOG
   float f = fogAt(vW, dist); c = mix(c, uFog + uSun * .03 * pow(max(dot(-V, uSunDir), 0.), 5.), f);
 #endif
@@ -132,7 +132,7 @@ void main(){
 
   /* the plain picture: one light, no steps after it */
   const PLAIN = `${HEAD}${COMMON}
-in vec3 vW, vN, vO; flat in vec4 vTint, vFx; in vec4 vCol, vMat; flat in float vId; uniform vec4 uLP[8]; uniform vec3 uLC[8]; uniform int uLN; uniform vec3 uRim; out vec4 o0;
+in vec3 vW, vN, vO; flat in vec4 vTint, vFx; in vec4 vCol, vMat; flat in float vId; uniform vec4 uLP[8]; uniform vec3 uLC[8]; uniform int uLN; uniform vec3 uRim; uniform vec3 uFill; out vec4 o0;
 void main(){ vec3 to = uEye - vW, N = normalize(vN); float dist = length(to); vec3 V = to / dist; vec3 a = vCol.rgb * vTint.rgb; a *= a; int id = int(vMat.x + .5); float ao = vMat.w, g = 1.; vec3 e = id == 4 || id == 8 || id == 14 ? vec3(0.) : a * vCol.a * vTint.a * 7.;
   if (id == 4 && abs(N.y) < .6) { vec3 T = normalize(vec3(N.z, 0., -N.x)); bool gl = vCol.a > .5; vec2 q = vec2(dot(vW, T), vW.y - uAir.y) / (gl ? vec2(1.7, 3.4) : vec2(2.7, 3.5)), f = abs(fract(q) - .5), i = floor(q); float w = step(max(f.x, f.y), gl ? .45 : .28); float on = step(.6, h21(i + floor(vId * 97.))); a = mix(a, vec3(.02, .03, .04), w); e += w * on * vec3(1., .72, .4) * .55 * vTint.a; }
   else if (id == 11) { vec2 p = vec2(vMat.w, vMat.y) * 2. - 1.; float z = vMat.z * 2. - 1.; float ir = step(length(p), .72) * step(0., z), sl = step(abs(p.x), .12) * step(abs(p.y), .6); e = a * ir * (1. - sl) * 3.; a *= .1; ao = 1.; }
@@ -142,7 +142,7 @@ void main(){ vec3 to = uEye - vW, N = normalize(vN); float dist = length(to); ve
   if (vFx.z > 0.) { float d = nz(vO * .55 * vFx.w + vId).w - (.2 + vFx.z * .6); if (d < 0.) discard; e += step(d, .05) * vec3(.6, 3., .5); }
   vec3 c = a * (uSun * max(dot(N, uSunDir), 0.) * .32 + (mix(uGround, mix(uHorizon, uZenith, .5), N.y * .5 + .5) * 1.3 + .03) * ao); vec3 H = normalize(V + uSunDir); c += uSun * pow(max(dot(N, H), 0.), 40.) * (1. - vMat.y) * .12;
   for (int i = 0; i < uLN && i < 8; i++) { vec3 L = uLP[i].xyz - vW; float d2 = dot(L, L), q = d2 * uLP[i].w; if (q > 1.) continue; c += uLC[i] * a * max(dot(N, L * inversesqrt(d2)), 0.) * (1. - q) * (1. - q) / (d2 + .6) * .4; }
-  if (id == 1 || id == 10 || id == 12) c += uRim * pow(1. - max(dot(N, V), 0.), 3.) * .4;
+  if (id == 1 || id == 10 || id == 12) c += uRim * pow(1. - max(dot(N, V), 0.), 3.) * .4 + a * uFill * .7;
   c += e + vFx.y * .5; c = mix(c, uFog, fogAt(vW, dist)); c *= .9; c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); o0 = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.); }`;
 
   const QUAD = `${HEAD}out vec2 vU; void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; vU = p; gl_Position = vec4(p * 2. - 1., 1., 1.); }`;
@@ -171,7 +171,7 @@ void main(){ float z = lin(vU); vec3 rd = ray(vU), P = uEye + rd * z; vec4 g = t
     if (g.w > .012 && g.z < .5) { vec3 R = normalize(reflect(D, N)); float t = .25 + .02 * z, s = t * (.6 + .8 * dith), hit = 0.; vec2 hu = vec2(0.); for (int i = 0; i < ${o.steps}; i++) { vec3 q = P + N * .03 + R * s; vec3 u = toScr(q); if (u.z < .1 || u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) break; float zz = lin(u.xy), dz = u.z - zz; if (dz > 0. && dz < t * 1.6 + .25) { hit = 1.; hu = u.xy; float back = t * .5; for (int j = 0; j < 4; j++) { s -= sign(dz) * back; back *= .5; u = toScr(P + N * .03 + R * s); dz = u.z - lin(u.xy); hu = u.xy; } break; } t *= ${o.grow}; s += t; }
       if (hit > 0.) { vec2 e = smoothstep(vec2(0.), vec2(.1), hu) * smoothstep(vec2(1.), vec2(.9), hu); mir = min(texture(uColor, hu).rgb, vec3(9.)) * min(g.w * 1.6, 1.) * e.x * e.y * (1. - g.z * 1.8); } } }
   vec3 sc = vec3(0.); float far = min(dist, 220.);
-  for (int i = 0; i < uLN && i < 16; i++) { vec3 q = uEye - uLP[i].xyz; float b = dot(q, D), c = dot(q, q) - b * b, h = sqrt(max(c, .05)), a = (atan((far + b) / h) - atan(b / h)) / h; sc += uLC[i] * a * .0032 * smoothstep(1., .0, c * uLP[i].w); }
+  for (int i = 0; i < uLN && i < 16; i++) { vec3 q = uEye - uLP[i].xyz; float b = dot(q, D), c = dot(q, q) - b * b, h = sqrt(max(c, .05)), a = (atan((far + b) / h) - atan(b / h)) / h; sc += uLC[i] * a * .0032 * smoothstep(1., .0, c * uLP[i].w); } sc /= 1. + .8 * max(sc.r, max(sc.g, sc.b));
 #if ${o.shaft} > 0
   float L = min(dist, 70.), sum = 0.; for (int i = 0; i < ${o.shaft}; i++) { vec4 p = vec4(uEye + D * L * (float(i) + dith) / float(${o.shaft}), 1.); float v = 1.; vec3 q = vec3(dot(uS[3], p), dot(uS[4], p), dot(uS[5], p)); if (all(lessThan(abs(q - .5), vec3(.49)))) v = texture(uShadow, vec3((q.x + 1.) * .5, q.y, q.z - .001)); sum += v * exp(-max(0., p.y - uAir.y) * uAir.z); }
   float ph = .12 + .9 * pow(max(dot(D, uSunDir), 0.), 7.); sc += uSun * sum / float(${o.shaft}) * L * uShaft * ph;
@@ -215,8 +215,8 @@ void main(){ o0 = vec4(g(vec2(0.)) * .25 + (g(vec2(-1.)) + g(vec2(1.)) + g(vec2(
   const UP = `${HEAD}in vec2 vU; uniform sampler2D uT; uniform float uAmt; out vec4 o0; void main(){ vec2 t = 1. / vec2(textureSize(uT, 0)); vec3 c = texture(uT, vU).rgb * .25; for (int i = 0; i < 4; i++) { float s = i < 2 ? 1. : -1.; c += texture(uT, vU + t * vec2(s, (i & 1) == 0 ? 1. : -1.)).rgb * .1175; c += texture(uT, vU + t * ((i & 1) == 0 ? vec2(s * 1.4, 0.) : vec2(0., s * 1.4))).rgb * .07; } o0 = vec4(c * uAmt, 1.); }`;
   /* the last look: glow, colour, blur at the edge of the eye when time slows or something hits */
   const TONE = `${HEAD}in vec2 vU; uniform sampler2D uColor, uBloom; uniform vec4 uLook; uniform vec4 uGrade; uniform vec3 uHurt; uniform float uTime; out vec4 o0; // uLook: exposure, glow, colour split, zoom blur
-void main(){ vec2 q = vU - .5; float r2 = dot(q, q); vec3 c; if (uLook.w > .001) { c = vec3(0.); for (int i = 0; i < 6; i++) c += texture(uColor, vU - q * uLook.w * r2 * float(i) * .16).rgb; c /= 6.; } else c = texture(uColor, vU).rgb;
-  if (uLook.z > .0005) { vec2 o = q * uLook.z * (.3 + r2 * 3.); c.r = texture(uColor, vU + o).r; c.b = texture(uColor, vU - o).b; }
+void main(){ vec2 q = vU - .5; float r2 = dot(q, q); vec3 c; if (uLook.w > .001) { c = vec3(0.); float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); for (int i = 0; i < 10; i++) c += min(texture(uColor, vU - q * uLook.w * r2 * (float(i) + j) * .07).rgb, vec3(12.)); c /= 10.; } else c = texture(uColor, vU).rgb;
+  if (uLook.z > .0005) { vec2 o = q * uLook.z * (.3 + r2 * 1.6); c.r = texture(uColor, vU + o).r; c.b = texture(uColor, vU - o).b; }
   vec3 b = texture(uBloom, vU).rgb; c += b * uLook.y; c *= uLook.x; c *= 1. - r2 * .75; c += uHurt * smoothstep(.12, .5, r2);
   c = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777) * c; vec3 a = c * (c + .0245786) - .000090537, d = c * (.983729 * c + .4329510) + .238081; c = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * (a / d);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2)); float l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, 1.12); c = mix(c, c * mix(uGrade.rgb, vec3(1.), l) * 1.06, uGrade.a); o0 = vec4(c, dot(c, vec3(.299, .587, .114))); }`;
