@@ -57,7 +57,7 @@ globalThis.WW = globalThis.WW || {};
     yaw(s) { const a = this.at(this.loop ? s - 1.5 : max(0, s - 1.5)), b = this.at(this.loop ? s + 1.5 : min(this.length, s + 1.5)); return atan2(b[0] - a[0], b[2] - a[2]); }
   }
 
-  const KEY = 'ww.settings.v1', DEFAULTS = { music: 0.7, sfx: 1, shake: true, level: 'normal', assist: true };
+  const KEY = 'ww.settings.v1', DEFAULTS = { music: 0.7, sfx: 1, shake: true, level: 'normal', assist: true, aim: 1 };
   let kept = {}; try { kept = JSON.parse(globalThis.localStorage.getItem(KEY)) || {}; } catch (e) { /* none, or storage is off */ }
   const settings = Object.assign({}, DEFAULTS, kept);
   const saveSettings = () => { try { globalThis.localStorage.setItem(KEY, JSON.stringify(settings)); } catch (e) { /* only for this visit */ } };
