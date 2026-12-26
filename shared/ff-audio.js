@@ -302,6 +302,7 @@
       const OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext;
       if (!OAC || !ctx || !SONGS[name]) return null;
       const song = getSong(name), sd = 60 / song.bpm / 4, len = song.length * sd, tail = 2.5;
+      if (opts.chunk) return renderInPieces(name, song, sd, len);
       const loopN = Math.round(len * RATE), totalN = Math.ceil((len + tail) * RATE);
       let off;
       try { off = new OAC(2, totalN, RATE); } catch (e) { return null; }
@@ -329,6 +330,29 @@
       const p = new Promise((res) => { off.oncomplete = (e) => res(e.renderedBuffer); const r = off.startRendering(); if (r && r.then) r.then(res, () => res(null)); });
       rendering[name] = p.then((b) => (b ? done(b) : null));
       return rendering[name];
+    }
+    /** The same song, made a few seconds at a time (opts.chunk steps each). Songs with many notes are done much sooner,
+     *  and a page that is left while a song is being made does not have to wait for the whole of it. */
+    function renderInPieces(name, song, sd, len) {
+      const OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext, loopN = Math.round(len * RATE), over = 5, fade = Math.round(RATE * 0.3);
+      const out = ctx.createBuffer(2, song.loop ? loopN : loopN + Math.round(2.5 * RATE), RATE), L = [out.getChannelData(0), out.getChannelData(1)], N = out.length;
+      const piece = (from) => {
+        const to = Math.min(song.length, from + opts.chunk), off = new OAC(2, Math.ceil(((to - from) * sd + over) * RATE), RATE), at = Math.round(from * sd * RATE), t0 = at / RATE;
+        const bus = off.createGain(); bus.connect(off.destination);
+        const rev = off.createConvolver(); rev.buffer = makeIR(off);
+        const rs = off.createGain(); rs.gain.value = 0.22; rs.connect(rev); rev.connect(off.destination);
+        const nb = off.createBuffer(1, off.sampleRate * 2, off.sampleRate); nb.getChannelData(0).set(noiseBuf.getChannelData(0).subarray(0, nb.length));
+        g.ctx = off; g.music = bus; g.sfx = bus; g.rev = rs; g.noise = nb;
+        try { for (let st = from; st < to; st++) { const evs = song.events[st]; if (evs) for (const e of evs) e(api, 0.01 + stepTime(song, st, sd) - t0, sd); } }
+        finally { live(); g.noise = null; }
+        return new Promise((res, no) => { off.oncomplete = (e) => res(e.renderedBuffer); const r = off.startRendering(); if (r && r.then) r.then(res, no); }).then((buf) => {
+          const n = buf.length; for (let c = 0; c < 2; c++) { const src = buf.getChannelData(c), dst = L[c]; for (let i = 0; i < n; i++) { let k = at + i; if (k >= N) { if (!song.loop) break; k %= N; } dst[k] += n - i < fade ? src[i] * (n - i) / fade : src[i]; } }
+          return to < song.length ? piece(to) : out;
+        });
+      };
+      const finish = (buf) => { delete rendering[name]; if (buf) { rendered[name] = buf; if (curName === name && !bufSrc) switchToBuffer(name); } return buf; };
+      let first; try { first = piece(0); } catch (e) { return null; }
+      return (rendering[name] = first.then(finish, () => finish(null)));
     }
     function prerenderAll() {
       const order = [curName].concat(opts.prerender || Object.keys(SONGS)).filter((n, i, a) => n && SONGS[n] && a.indexOf(n) === i);
