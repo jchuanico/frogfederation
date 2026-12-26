@@ -12,7 +12,7 @@
     constructor(id, o = {}) {
       this.def = WW.MISSIONS.find((m) => m.id === id); this.level = WW.LEVELS[o.level || 'normal']; this.rnd = rng((o.seed || 1) * 7919); this.tick = 0; this.time = 0; this.events = []; this.ids = 1; this.done = null; this.assist = (o.assist === false ? 0 : 1) * this.level.assist * (o.touch ? 1.7 : 1);
       this.players = Array.from({ length: o.players || 1 }, (_, i) => ({ i, x: i ? 0.3 : 0, y: 0, gun: 'rifle', ammo: GUNS.rifle.mag, left: 0, wait: 0, reload: 0, hot: false, tried: false, heat: 0, energy: 100, up: 0, down: 99, bombs: 3, fury: 0, rage: 0, combo: 0, comboT: 0, best: 0, score: 0, shots: 0, hits: 0, pops: 0, weak: 0, parry: 0, last: -99, streak: 0, was: {} }));
-      this.hp = this.hpMax = 100; this.calm = 0; this.continues = 0; this.out = false; this.monsters = []; this.shots = []; this.crates = []; this.bombs = []; this.boss = null; this.slow = 1; this.kills = 0; this.hurts = 0;
+      this.hp = this.hpMax = 100; this.calm = 0; this.continues = 0; this.mercy = 1; this.out = false; this.monsters = []; this.shots = []; this.crates = []; this.bombs = []; this.boss = null; this.slow = 1; this.kills = 0; this.hurts = 0;
       this.paths = {}; for (const k in this.def.paths) this.paths[k] = this.def.paths[k].at ? this.def.paths[k] : new WW.Path(this.def.paths[k].p, this.def.paths[k].loop);
       this.path = Object.keys(this.paths)[0]; this.s = 0; this.v = 0; this.yaw = 0; this.pitch = 0; this.eye = this.def.eye || 2.1; this.fov = this.def.fov || 0.44; this.shake = 0; this.beat = -1; this.queue = []; this.place(); this.next();
     }
@@ -91,11 +91,11 @@
       const g = this.players.find((p) => p.up > 0 && p.energy > 0);
       if (g) { const fresh = g.up <= 15; if (!fresh) g.energy = max(0, g.energy - dmg * 0.7); if (fresh) { g.parry++; g.energy = min(100, g.energy + 12); this.addFury(g, 12); this.points(g, 60); } this.say('block', { fresh, p: o.p || this.pos, player: g.i }); if (g.energy <= 0) this.say('drained', { player: g.i });
         if (fresh && o.d && o.d.own && !o.d.own.dead) { const d = o.d; d.gone = false; d.back = d.own; d.p1 = d.pos; d.k = 0; d.T = 0.45; d.by = g.i; } return fresh ? 'parry' : 'block'; }
-      if (this.done || this.out) return 'none'; const h = dmg * this.level.h * (this.players.length > 1 ? 0.8 : 1); this.hp -= h; this.calm = 0; this.hurts++; for (const p of this.players) if (p.combo && h > 6) { p.combo = floor(p.combo / 2); } this.shake = min(1, this.shake + h / 40); this.say('hurt', { dmg: h, p: o.p, kind: o.d ? o.d.kind : o.kind });
+      if (this.done || this.out) return 'none'; const h = dmg * this.level.h * this.mercy * (this.players.length > 1 ? 0.8 : 1); this.hp -= h; this.calm = 0; this.hurts++; for (const p of this.players) if (p.combo && h > 6) { p.combo = floor(p.combo / 2); } this.shake = min(1, this.shake + h / 40); this.say('hurt', { dmg: h, p: o.p, kind: o.d ? o.d.kind : o.kind });
       if (this.hp <= 0) { this.hp = 0; this.out = true; this.say('out'); } return 'hurt';
     }
     /** An arcade continue: everything near you is thrown back. */
-    carryOn() { if (!this.out) return; this.out = false; this.hp = this.hpMax; this.continues++; this.shots = []; for (const m of this.monsters) if (!m.dead) { m.stun = 1.2; if (!m.K.boss) this.harm(m, 60, 'body', null, null, 'blast'); } for (const p of this.players) { p.bombs = max(p.bombs, 3); p.energy = 100; p.score = floor(p.score * 0.8); } this.say('back'); }
+    carryOn() { if (!this.out) return; this.out = false; this.hp = this.hpMax; this.continues++; this.mercy = max(0.5, this.mercy * 0.87); this.shots = []; for (const m of this.monsters) if (!m.dead) { m.stun = 1.2; if (!m.K.boss) this.harm(m, 60, 'body', null, null, 'blast'); } for (const p of this.players) { p.bombs = max(p.bombs, 3); p.energy = 100; p.score = floor(p.score * 0.8); } this.say('back'); }
 
     /* ---------------- hurting monsters ---------------- */
     points(p, n) { p.score += Math.round(n * this.multi(p)); }

@@ -13,7 +13,7 @@
   const ORBIT = 64, HIGH = 160, circle = Array.from({ length: 24 }, (_, i) => { const a = -(45 + i * 15) * WW.TAU / 360; return [ORBIT * sin(a), HIGH, ORBIT * WW.cos(a)]; });
 
   WW.MISSIONS = [
-    { id: 'first-night', name: 'First Night', place: 'Peterborough', boss: 'gulper', theme: 'town', par: 9000, eye: 2.2,
+    { id: 'first-night', name: 'First Night', place: 'Peterborough', boss: 'gulper', theme: 'town', par: 45000, eye: 2.2,
       brief: ['Green fire falls on Peterborough. It is not rain. It is frogs, and they are hungry.', 'Ride down George Street and hold the line at Little Lake.'],
       paths: { street: { p: [[0, 0, 0], [0, 0, 60], [0, 0, 120], [0, 0, 180], [3, 0, 232], [18, 0, 272], [46, 0, 300], [80, 0, 312]] } },
       beats: [
@@ -29,7 +29,7 @@
         { boss: 'gulper', z: 37, y: -5.2, music: 'boss', wait: 0.4, look: [6, 13] },
         { music: 'hush', look: [6, 6], time: 7, say: [[0.6, SH, 'You popped Old Gulper! Peterborough is ours again!'], [4, L, 'Look at the pods. They all came from the same way. Down the 401.']] },
       ] },
-    { id: 'the-chase', name: 'The Chase', place: 'Highway 401', boss: 'rumblehop', theme: 'highway', par: 14000, eye: 2.7, cruise: 27, look: [180, 2],
+    { id: 'the-chase', name: 'The Chase', place: 'Highway 401', boss: 'rumblehop', theme: 'highway', par: 45000, eye: 2.7, cruise: 27, look: [180, 2],
       brief: ['oink of Windsor stole a beacon from a crashed pod. It calls the monsters, and they want it back.', 'Get it to Toronto. You are in the back of the truck, looking the wrong way. Good.'],
       paths: { road: endless(13, 260) },
       beats: [
@@ -44,7 +44,7 @@
         { v: 33, boss: 'rumblehop', z: 34, y: 0, how: 'run', music: 'boss', look: [180, 9], dips: 1 },
         { v: 22, music: 'hush', look: [180, 5], time: 7, say: [[0.6, OI, 'It blew a tire! Do frogs have tires?'], [3.8, L, 'The beacon just pointed at the CN Tower. Get in the air. Now.']] },
       ] },
-    { id: 'tower-under-attack', name: 'Tower Under Attack', place: 'Toronto', boss: 'skytongue', theme: 'city', par: 17000, eye: 1, sky: true, look: [0, -3],
+    { id: 'tower-under-attack', name: 'Tower Under Attack', place: 'Toronto', boss: 'skytongue', theme: 'city', par: 38000, eye: 1, sky: true, look: [0, -3],
       brief: ['The Murk is turning the CN Tower into a giant call for help. Their help, not ours.', 'Fly through downtown Toronto and knock Skytongue off the tower.'],
       paths: { flight: { p: [[-560, 26, -450], [-420, 27, -352], [-290, 34, -250], [-130, 46, -200], [40, 58, -182], [190, 72, -122], [276, 90, 20], [262, 108, 160], [160, 126, 246], [64, 142, 178], [10, 154, 92], [-45.3, 160, 45.3]] }, orbit: { p: circle, loop: true } },
       beats: [
@@ -58,7 +58,7 @@
         { path: 'orbit', s: 0, to: 9e5, v: 7, boss: 'skytongue', z: 33, y: -4, how: 'fly', ride: true, look: [-90, 3], music: 'boss' },
         { path: 'orbit', go: 60, v: 7, look: [-90, 2], music: 'hush', time: 7.5, say: [[0.6, GO, 'It let go! The tower is free!'], [3.4, MO, 'monkeyoink here. The beacon has a map in it. The front door is under Niagara Falls.']] },
       ] },
-    { id: 'thunder-gate', name: 'The Thunder Gate', place: 'Niagara Falls', boss: 'triple', theme: 'falls', par: 19000, eye: 3.2,
+    { id: 'thunder-gate', name: 'The Thunder Gate', place: 'Niagara Falls', boss: 'triple', theme: 'falls', par: 42000, eye: 3.2,
       brief: ['Behind Niagara Falls there is a gate. Every monster on Earth came through it.', 'Take the boat in. Try not to look up. Three heads will be looking down.'],
       paths: { river: { p: [[-14, 0, -150], [-10, 0, -90], [-2, 0, -30], [4, 0, 30], [2, 0, 90], [0, 0, 150], [0, 0, 200], [0, 0, 240]] } },
       beats: [
@@ -72,7 +72,7 @@
         { boss: 'triple', z: 45, y: -3, music: 'boss', look: [0, 13], wait: 0.3 },
         { music: 'hush', look: [0, 9], time: 8, say: [[0.6, MO, 'Three heads, zero wins. The gate is open!'], [3.6, L, 'Then we go up. All the way up. To their pond.']] },
       ] },
-    { id: 'the-mother-pond', name: 'The Mother Pond', place: 'Above Ontario', boss: 'emperor', theme: 'hive', par: 24000, eye: 2.2, look: [0, 1],
+    { id: 'the-mother-pond', name: 'The Mother Pond', place: 'Above Ontario', boss: 'emperor', theme: 'hive', par: 70000, eye: 2.2, look: [0, 1],
       brief: ['The gate opens inside their mothership. It is a pond the size of a city, and it is nearly dry.', 'Find Emperor Wart. End the invasion.'],
       paths: { hive: { p: [[0, 0, 0], [0, 3, 50], [14, 8, 100], [44, 10, 142], [88, 6, 164], [134, 0, 160], [172, -5, 136], [214, -7, 124], [262, -4, 140], [300, 0, 178], [318, 0, 226], [320, 0, 268]] } },
       beats: [

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#07110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>War of the Warts | Frog Federation</title>
+<meta name="description" content="War of the Warts is a free arcade shooter. Monster frogs are invading Ontario. Ride through Peterborough, the 401, Toronto and Niagara Falls and pop five giant bosses.">
+<link rel="canonical" href="https://frogfederation.ca/war-of-the-warts/">
+<meta property="og:title" content="War of the Warts | Frog Federation"><meta property="og:description" content="Monster frogs are invading Ontario. Five rides, five giant bosses, one paper frog who can aim.">
+<meta property="og:url" content="https://frogfederation.ca/war-of-the-warts/"><meta property="og:image" content="https://frogfederation.ca/war-of-the-warts/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/frog.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Bowlby+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<div id="poster" aria-hidden="true"><i></i><i></i></div>
+<canvas id="game" aria-label="War of the Warts"></canvas>
+<div id="shade"></div>
+
+<section class="screen" id="s-title">
+  <h1 class="logo"><span>War of the</span> <b>Warts</b></h1>
+  <p class="tag">Monster frogs are invading Ontario. You are a paper frog with very good aim.</p>
+  <button class="btn big" id="b-play">Play</button>
+  <p class="fine"><a href="../games/">More Frog Federation games</a></p>
+</section>
+
+<section class="screen" id="s-select" hidden>
+  <header><button class="link" id="b-title">Back</button><h2>Missions</h2><span id="t-stars"></span></header>
+  <ol id="missions"></ol>
+  <div id="card">
+    <p class="where" id="c-place"></p>
+    <h3 id="c-name"></h3>
+    <div id="c-brief"></div>
+    <p class="best" id="c-best"></p>
+    <div class="row">
+      <div class="seg" id="g-level" role="group" aria-label="How hard"></div>
+      <div class="seg" id="g-players" role="group" aria-label="Players"><button data-n="1">1 player</button><button data-n="2">2 players</button></div>
+    </div>
+    <div class="row"><button class="btn big" id="b-go">Go</button><button class="btn alt" id="b-set">Settings</button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-load" hidden>
+  <div class="in"><p class="where" id="l-place"></p><h2 id="l-name"></h2><div id="l-brief"></div><div class="bar" id="l-bar"><i></i></div></div>
+  <ul id="l-keys"></ul>
+</section>
+
+<div id="hud" hidden>
+  <div id="splats"></div>
+  <i class="lb t"></i><i class="lb b"></i>
+  <div class="sight" id="sg0"></div><div class="sight two" id="sg1"></div>
+  <div id="h-top"><div id="h-score"></div><div id="h-multi"><b></b><i></i></div></div>
+  <button id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
+  <div id="h-boss" hidden><span></span><div><i class="late"></i><i class="now"></i></div></div>
+  <div id="h-warn"></div>
+  <div id="h-card"><p></p><h2></h2></div>
+  <div id="medals"></div>
+  <div id="h-tip" hidden></div>
+  <div id="h-line" hidden><svg viewBox="0 0 64 64" aria-hidden="true"></svg><div><b></b><p></p></div></div>
+  <div id="h-hp" role="img"><i></i><i></i><i></i><i></i></div>
+  <div class="gun" id="gn0"></div><div class="gun two" id="gn1"></div>
+  <div id="pad"><button id="p-guard">Bubble</button><button id="p-bomb">Bomb</button><button id="p-fury">Fury</button><button id="p-reload">Reload</button></div>
+</div>
+
+<section class="screen mid" id="o-pause" hidden><div class="box"><h2>Paused</h2><div class="col"><button class="btn big" id="b-resume">Keep playing</button><button class="btn alt" id="b-again">Start this mission again</button><button class="btn alt" id="b-set2">Settings</button><button class="btn alt" id="b-quit">Leave the mission</button></div></div></section>
+<section class="screen mid" id="o-set" hidden><div class="box"><h2>Settings</h2>
+  <label>Music <input type="range" id="r-music" min="0" max="1" step="0.05"></label><label>Sounds <input type="range" id="r-sfx" min="0" max="1" step="0.05"></label>
+  <label class="tick"><input type="checkbox" id="r-shake"> Shake the picture</label><label class="tick"><input type="checkbox" id="r-assist"> Help me aim</label>
+  <dl id="keys"></dl><button class="btn" id="b-done">Done</button></div></section>
+<section class="screen mid" id="o-cont" hidden><div class="box plain"><h2>Popped!</h2><p id="k-num" aria-live="polite">9</p><p>The Federation needs you back on your feet.</p><div class="row"><button class="btn big" id="b-cont">Continue</button><button class="btn alt" id="b-give">Give up</button></div></div></section>
+
+<section class="screen" id="s-result" hidden><div class="in">
+  <p class="where" id="r-where"></p><h2 id="r-title"></h2>
+  <ul id="r-stars"></ul>
+  <dl id="r-stats"></dl>
+  <div class="row"><button class="btn big" id="b-next">Next mission</button><button class="btn alt" id="b-replay">Play again</button><button class="btn alt" id="b-list">Missions</button></div>
+</div></section>
+
+<section class="screen" id="s-end" hidden><div class="in"><p id="e-text"></p><button class="btn big" id="b-end">Next</button></div></section>
+
+<div id="rotate"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="48" rx="4" fill="none" stroke="currentColor" stroke-width="4"/><path d="M8 40a26 26 0 0 0 16 18M56 24A26 26 0 0 0 40 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><p>Turn your phone sideways to play.</p></div>
+<section class="screen mid" id="o-bad" hidden><div class="box"><h2 id="bad-t">This game needs 3D graphics</h2><p id="bad-p">Your browser could not start WebGL 2. Try the newest Chrome, Edge, Firefox or Safari.</p><a class="btn" href="../games/">Other games</a></div></section>
+<noscript><p style="position:fixed;inset:0;z-index:20;background:#07110f;color:#f3ecd8;padding:40px;font:20px sans-serif">This game needs JavaScript.</p></noscript>
+
+<script src="../shared/ff-profile.js"></script><script src="../shared/ff-audio.js"></script>
+<script src="js/core.js"></script><script src="js/work.js"></script><script src="js/sculpt.js"></script><script src="js/shaders.js"></script><script src="js/gl.js"></script><script src="js/rigs.js"></script><script src="js/kinds.js"></script><script src="js/bodies.js"></script><script src="js/game.js"></script><script src="js/minds.js"></script><script src="js/missions.js"></script><script src="js/bot.js"></script><script src="js/build.js"></script><script src="js/places.js"></script><script src="js/arms.js"></script><script src="js/fx.js"></script><script src="js/stage.js"></script><script src="js/dsp.js"></script><script src="js/sound.js"></script><script src="js/hud.js"></script><script src="js/input.js"></script><script src="js/main.js"></script>
+</body>
+</html>

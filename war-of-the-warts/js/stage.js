@@ -18,13 +18,14 @@
     reset() { this.fx.clear(); this.guns1 = [0, 1].map(() => ({ kick: 0, dip: 1, turn: 0, show: 'rifle', swayX: 0, swayY: 0, flash: 0, roll: 0, hold: 0 })); this.jolt = 0; this.white = 0; this.hurt = 0; this.zoom = 0; this.bubble = [0, 0]; this.pops = 0; this.bangT = 0; this.last = null; }
     ride(name) { return this.rides[name] || (this.rides[name] = this.g3.mesh(WW.Arms.RIDES[name]().done())); }
     kinds(def) { const s = new Set(); for (const b of def.beats) { for (const w of b.wave || []) if (w.kind) s.add(w.kind); if (b.boss) s.add(b.boss); } const add = JSON.stringify([...s]); if (/gulper|emperor|podship/.test(add)) s.add('nibbler'); if (/rumblehop|skytongue|emperor/.test(add)) s.add('skeeter'); if (/triple/.test(add)) s.add('spitter'); if (/emperor/.test(add)) s.add('bloater'); return [...s]; }
-    /** Makes everything a mission needs, a piece at a time, so the page stays alive. tell(0 to 1). */
-    async load(def, tell = () => {}, stop = () => false) {
-      const list = this.kinds(def).filter((k) => !this.bodies[k]), n = list.length + 1; let i = 0; for (const k in this.bodies) if (WW.KINDS[k].boss && !this.kinds(def).includes(k)) { this.g3.free(this.bodies[k]); delete this.bodies[k]; } // giants are big
+    /** Makes everything a mission needs, a piece at a time, so the page stays alive. tell(0 to 1). kinds: only these monsters. */
+    async load(def, tell = () => {}, stop = () => false, kinds = this.kinds(def)) {
+      for (const k in this.bodies) if (WW.KINDS[k].boss && !kinds.includes(k)) { this.g3.free(this.bodies[k]); delete this.bodies[k]; } // giants are big
+      const list = kinds.filter((k) => !this.bodies[k]), n = list.length + 1; let i = 0; const made = list.map((k) => WW.Work.do({ body: k, low: WW.lowModels }).then((d) => { if (!this.bodies[k]) this.bodies[k] = this.g3.mesh(d); tell(++i / n); }));
       if (!this.scene || this.scene.theme !== def.theme) { if (this.scene) this.scene.free(); this.scene = null; await wait(); const p = Object.values(def.paths)[0]; this.scene = WW.Places.make(this.g3, def, p.at ? p : new WW.Path(p.p, p.loop)); this.scene.theme = def.theme; } tell(++i / n);
-      for (const k of list) { await wait(); if (stop()) return false; this.body(k); tell(++i / n); } await wait(); return true;
+      await Promise.all(made); return !stop();
     }
-    body(k) { return this.bodies[k] || (this.bodies[k] = this.g3.mesh(WW.Bodies.make(k))); }
+    body(k) { return this.bodies[k]; }
 
     /* ---------------- things that happen ---------------- */
     on(e, g) {
@@ -87,7 +88,7 @@
     monster(g, m, t, dt) {
       const G = this.g3, F = this.fx, K1 = m.K, big = K1.big || 1, a = m.a; g.joints(m); const w = m.world, c = [w[3], w[7] + 1.2 * big, w[11]]; let melt = 0; if (m.dead) melt = K1.boss ? step(3.2, 6.4, m.k) : clamp(0.12 + m.k * 1.05); else if (a.cloak) melt = a.cloak * 0.82; if (melt >= 0.99) return; if (m.ping) m.ping = max(0, m.ping - dt * 5);
       const wind = m.busy || (K1.boss && m.st === 'atk'), hot = 1 + 1.7 * max(a.charge || 0, K1.boss && m.open.size && m.st === 'atk' ? 0.4 + 0.3 * sin(t * 11) : 0) + (m.st === 'stagger' ? 1.2 : 0), hue = K1.glow;
-      if (G.seen(c[0], c[1], c[2], K1.boss ? 34 : 4 * big)) { m.skin = m.pose.skin(m.skin); G.drawBent(this.body(m.kind), w, m.skin, [1, 1, 1, hot], (m.flash || 0) * (K1.boss ? 0.1 : 0.34), melt, K1.detail); if (m.seat && !m.dead) { const s = big * (m.kind === 'nibbler' ? 0.62 : 1); G.draw(m.seat === 'pad' ? this.pad : this.disc, M.mul(w, M.make(0, m.seat === 'pad' ? 0 : -0.1, 0, m.id, 0, 0, s))); if (m.seat === 'disc') { const p = M.at(w, [0, -0.6, 0]); G.spark(p[0], p[1], p[2], 1.1 * s, 0.5, 1.6, 0.4, 0.8, 0); } } }
+      if (G.seen(c[0], c[1], c[2], K1.boss ? 34 : 4 * big)) { m.skin = m.pose.skin(m.skin); if (this.body(m.kind)) G.drawBent(this.body(m.kind), w, m.skin, [1, 1, 1, hot], (m.flash || 0) * (K1.boss ? 0.1 : 0.34), melt, K1.detail); if (m.seat && !m.dead) { const s = big * (m.kind === 'nibbler' ? 0.62 : 1); G.draw(m.seat === 'pad' ? this.pad : this.disc, M.mul(w, M.make(0, m.seat === 'pad' ? 0 : -0.1, 0, m.id, 0, 0, s))); if (m.seat === 'disc') { const p = M.at(w, [0, -0.6, 0]); G.spark(p[0], p[1], p[2], 1.1 * s, 0.5, 1.6, 0.4, 0.8, 0); } } }
       if (m.dead) { if (K1.boss) this.bigEnd(g, m, dt); return; }
       if (m.st === 'enter' && m.how === 'drop') { const p = [w[3], w[7] + 0.5, w[11]]; for (let i = 0; i < 2; i++) F.add(Fx.FIRE, V.add(p, [random() - 0.5, random(), random() - 0.5]), [0, 6, 0], { c: [0.9, 3, 0.8], s0: 0.8, s1: 0.2, life: 0.5 }); G.light(p[0], p[1], p[2], 18, [10, 34, 8]); G.spark(p[0], p[1], p[2], 2.4, 0.8, 2.6, 0.7, 1, 0); } else if (m.how === 'fly' && m.st === 'enter' && random() < 0.4) F.add(Fx.GLOW, c, [0, 0, 0], { c: V.mul(hue, 1.2), s0: 0.4, s1: 0.05, life: 0.4 });
       if (m.guard > 0) { const u = m.guard / m.guardMax; G.draw(this.ball, M.mul(w, M.make(0, 1.35, 0.6, 0, 0, 0, 1.35)), [lerp(1, 0.25, u), lerp(0.35, 0.65, u), lerp(0.2, 1, u), 0.7], [0, (m.ping || 0) * 0.28, 0, 1], true); }
@@ -113,7 +114,7 @@
       if (m.k >= 3.6 && !m.last) { m.last = true; const p = g.spot(m, 'sac'); this.white = 1; this.zoom = 1; this.jolt = 1; F.blast(p, 20, m.K.glow); F.ring(p, 46, V.mul(m.K.glow, 1.4), 1.3); F.slime(p, 160, [0.35, 0.85, 0.2], 26, 0.34, 2.2); F.sparks(p, 80, V.mul(m.K.glow, 9), 34, 1.4); if (this.bang) this.bang(p, true); }
     }
     shot(g, d, t) {
-      const G = this.g3, F = this.fx, p = d.pos, h = d.back ? [1, 0.85, 0.35] : d.hue, r = d.r * (d.kind === 'heavy' ? 1.1 : 1), far = V.dist(p, g.pos), k = clamp((far - 0.8) / 5, 0.04, 1); if (d.kind === 'car') { G.draw(this.cars[d.id % 3], M.make(p[0], p[1], p[2], t * 2 + d.id, t * 3.1 + d.id, t * 1.3)); if (random() < 0.8) F.add(Fx.FIRE, p, F.drift, { c: [3, 1.7, 0.7], s0: 0.9, s1: 0.3, life: 0.5 }); if (random() < 0.4) F.puff(p, 1, 0.8, [0.2, 0.2, 0.2], 0.4, 1); G.light(p[0], p[1], p[2], 14, [18, 8, 2]); G.spark(p[0], p[1], p[2], 2.3, 2, 0.8, 0.3, 0.5 + 0.3 * sin(t * 14), 4); return; }
+      const G = this.g3, F = this.fx, p = d.pos, h = d.back ? [1, 0.85, 0.35] : d.hue, far = V.dist(p, g.pos), r = d.r * (d.kind === 'heavy' ? 1.1 : 1) * clamp(far / 11, 0.22, 1), k = clamp((far - 0.8) / 5, 0.04, 1); if (d.kind === 'car') { G.draw(this.cars[d.id % 3], M.make(p[0], p[1], p[2], t * 2 + d.id, t * 3.1 + d.id, t * 1.3)); if (random() < 0.8) F.add(Fx.FIRE, p, F.drift, { c: [3, 1.7, 0.7], s0: 0.9, s1: 0.3, life: 0.5 }); if (random() < 0.4) F.puff(p, 1, 0.8, [0.2, 0.2, 0.2], 0.4, 1); G.light(p[0], p[1], p[2], 14, [18, 8, 2]); G.spark(p[0], p[1], p[2], 2.3, 2, 0.8, 0.3, 0.5 + 0.3 * sin(t * 14), 4); return; }
       if (d.kind === 'dart') { const v = V.norm(V.sub(g.pos, p)), a = V.mad(p, v, -0.8); F.bar(G, a, V.mad(p, v, 0.3), r * 0.6, V.mul(h, 7), 1); G.spark(p[0], p[1], p[2], r * 3, h[0] * 2, h[1] * 2, h[2] * 2, 1, 0); } else { G.draw(this.ball, M.make(p[0], p[1], p[2], t * 3 + d.id, t * 2, 0, r * (1 + 0.08 * sin(t * 20 + d.id))), [...h, 1.25 * k], [2, 0, 0, 1], true); G.spark(p[0], p[1], p[2], r * 3.4, h[0] * 1.2, h[1] * 1.2, h[2] * 1.2, 0.8 * k, 0); if (d.kind === 'heavy') G.spark(p[0], p[1], p[2], r * 2, h[0] * 2, h[1] * 2, h[2] * 2, 0.7, 4, t * 3); }
       G.light(p[0], p[1], p[2], 6 + r * 9, V.mul(h, (9 + r * 14) * k)); if (far > 3 && random() < 0.7) F.add(Fx.GLOW, V.add(p, V.mul(F.ball(), r * 0.5)), F.drift, { c: V.mul(h, 1.6), s0: r * 1.2, s1: 0.02, life: 0.35 });
     }
