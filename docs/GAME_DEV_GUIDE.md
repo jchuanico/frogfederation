@@ -230,6 +230,21 @@ npx http-server -p 8123 -s -c-1 .     # then open http://localhost:8123/<game>/
 * **A tap that closes a screen** must not also act on the screen behind it. Stop the event.
 * **Camera moves use real time**, not the clamped frame time, or they crawl on slow computers.
 
+* **Monsters without a modelling program**: `war-of-the-warts/js/sculpt.js` adds up soft shapes along a skeleton and
+  turns them into a skin (about a second each). Make them in Web Workers (`js/work.js`), and keep a way to do it on
+  the page where workers are not allowed. Put the places you can hit on the same skeleton as the skin.
+* **A realistic look** came from, in order: light in real units with a film curve at the end, wet reflections, fog that
+  takes the colour of the sky, shadows, glow. Dark places need a bright edge light behind the monsters, or they vanish.
+* **Realistic sounds** are layers: a click, a body, a tail, and an echo made for the place. The first tries were
+  nearly all deep rumble, which phones cannot play. Measure how much is under 200 Hz.
+* **Bosses**: a wind-up with a glowing place, the blow, a rest. Enough hits on the glow stop the blow. Say so on the
+  screen the first time. A test should win every fight and also leave in the middle of one and come back.
+* **Data must not remember**: a mission's list of waves once kept a note that the boss had come, so the second visit
+  had no boss. Keep what happens in the game object, never in the shared data.
+* **Pictures for checking must run like the game**: skipping the drawing between two moments hid the gun and kept
+  every flash at its brightest. Draw the last half second for real before taking a picture.
+* **Surfaces with two corners in the same place** need a direction from the diagonals, or they come out white.
+
 ## 11. How Tank Dynamics was built (worked example)
 
 The original request: *"a multiplayer tank game like GunBound. Different skill/skin tanks take

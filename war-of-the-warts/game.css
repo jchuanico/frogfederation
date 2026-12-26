@@ -49,7 +49,7 @@ a{color:inherit}
 #missions b{font:400 21px/1.1 var(--show)}#missions em{font:400 30px/1 var(--show);opacity:.55;grid-row:span 2;font-style:normal}#missions small{grid-column:2;font-size:17px;opacity:.85}#missions .stars{grid-row:1/span 2;grid-column:3}
 #missions button:disabled{opacity:.45;cursor:default}
 .stars{display:inline-flex;gap:4px}.stars i{width:19px;height:19px;background:currentColor;opacity:.25;clip-path:polygon(50% 0,63% 36%,100% 36%,70% 58%,82% 96%,50% 73%,18% 96%,30% 58%,0 36%,37% 36%)}.stars i.on{opacity:1;background:var(--ember)}
-#card{align-self:end;display:grid;gap:14px;max-width:660px;padding:4px;overflow:auto;max-height:100%;touch-action:pan-y}
+#card{align-self:end;display:flex;flex-direction:column;align-items:flex-start;gap:14px;max-width:660px;padding:4px;min-height:0;max-height:100%}#card>*{flex:none}#card #c-brief{flex:0 1 auto;min-height:0;overflow:auto;touch-action:pan-y}
 #card h3{font-size:clamp(38px,5.4vw,78px)}
 #c-brief,#l-brief{display:grid;gap:6px;font-size:23px;max-width:30em;text-shadow:0 1px 3px #000}
 .best{color:var(--bone);opacity:.85}
@@ -126,6 +126,9 @@ input[type=range]{accent-color:var(--lime);width:100%;height:30px;touch-action:p
 
 @media (max-height:560px){.screen{padding-top:max(12px,var(--st));padding-bottom:max(12px,var(--sb))}#s-title{gap:12px}.logo b{font-size:clamp(82px,34vh,180px)}.logo span{font-size:clamp(28px,11vh,60px)}#s-title .btn{min-height:56px;font-size:26px}.fine a{padding:4px 0}
  #s-select{gap:8px 26px;grid-template-columns:minmax(250px,310px) 1fr}#s-select header h2{font-size:22px}#missions{gap:5px}#missions button{min-height:50px;padding:4px 10px}#missions b{font-size:16px}#missions em{font-size:21px}#missions small{font-size:15px}.stars i{width:15px;height:15px}#card{gap:8px}#card h3{font-size:32px}#c-brief,#l-brief{font-size:18px;gap:3px}.btn.big{min-height:48px;font-size:21px}.where{font-size:18px}
+ #o-set .box{width:min(720px,100%);grid-template-columns:1fr 1fr;gap:6px 30px;align-content:start}#o-set h2,#b-done{grid-column:1/-1}#o-set label{grid-column:1}#keys{grid-column:2;grid-row:2/span 4;font-size:17px}
  #s-result .in{gap:10px}#s-result h2,#s-load h2{font-size:38px}#r-stars{gap:3px;font-size:19px}#r-stars .stars i{width:22px;height:22px}#r-stats dd{font-size:23px}#r-stats dt{font-size:16px}#s-load{gap:14px}#l-keys{font-size:17px}#h-warn{font-size:21px}#h-score{font-size:24px}#h-line p{font-size:18px}#h-line svg{width:50px;height:50px}#h-tip{font-size:20px;bottom:25%}#medals span{font-size:20px}.box{gap:10px;padding:16px 22px}.box h2{font-size:26px}}
+@media (max-height:560px){[data-screen=select] #shade{background:linear-gradient(#07110fb0,#07110fb0)}}
+@media (max-height:380px),(max-height:560px) and (max-width:760px){#s-select{grid-template-columns:minmax(200px,230px) 1fr}#card{gap:7px}#card h3{font-size:28px}#c-brief{font-size:17px;line-height:1.25}#card .best{display:none}#missions b{font-size:14px}#missions .stars i{width:13px;height:13px}#card .row{gap:8px}.seg button{padding:4px 9px;font-size:16px;min-height:44px}.box label{min-height:34px}}
 @media (max-width:760px) and (orientation:portrait){#s-select{grid-template:auto auto 1fr/1fr;gap:12px}#missions{grid-row:3}#card{align-self:start}#c-brief{font-size:19px}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;transition-duration:.01s!important}#medals span,#splats svg{animation-duration:1.2s!important}}
