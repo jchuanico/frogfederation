@@ -20,11 +20,12 @@
   /** Echo: [seconds, how loud, how dull]. */
   const ECHO = { street: [1.1, 0.2, 3400], open: [1.7, 0.12, 2200], gorge: [2.8, 0.24, 2600], cave: [3.4, 0.34, 1900] };
 
-  WW.SONGS = SONGS;
+  const MIX = { chase: 0.5, march: 0.36, hush: 1.6, hive: 0.58, boss: 0.33, win: 1.1, final: 0.33 }; for (const n in SONGS) for (const t of SONGS[n].tracks) t.vol = (t.vol ?? 1) * (MIX[n] ?? 1); // tools/loudness.js
+  WW.SONGS = SONGS; WW.INSTRUMENTS = instruments;
   WW.createSound = function () {
     const music = FF.Audio.create({ songs: SONGS, sfx: {}, instruments, prerender: ['menu'], volumes: () => ({ music: WW.settings.music * duck, sfx: 1 }) }); let duck = 1, want = 1, ctx = null, out = null, wet = null, conv = null, bus = null; const bank = {}, live = new Set(), last = {}, loops = {}, stats = { played: 0, dropped: 0 }; let changed = 0, beat = 0;
     const S = { stats, music, bank, loops, ready: false };
-    S.init = () => { music.init(); ctx = music.context; if (!ctx || out) return; out = ctx.createGain(); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 9; lim.attack.value = 0.002; lim.release.value = 0.14; bus = ctx.createGain(); bus.connect(lim); wet = ctx.createGain(); conv = ctx.createConvolver(); wet.connect(conv); conv.connect(bus); lim.connect(out); out.connect(ctx.destination); S.apply(); S.place('street'); };
+    S.init = () => { music.init(); ctx = music.context; if (!ctx || out) return; out = ctx.createGain(); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 9; lim.attack.value = 0.002; lim.release.value = 0.14; bus = ctx.createGain(); bus.connect(lim); wet = ctx.createGain(); conv = ctx.createConvolver(); wet.connect(conv); conv.connect(bus); const soft = ctx.createWaveShaper(), c = new Float32Array(1025); for (let i = 0; i < 1025; i++) c[i] = Math.tanh((i / 512 - 1) * 1.5) * 0.82; soft.curve = c; lim.connect(soft); soft.connect(out); S.out = out; out.connect(ctx.destination); S.apply(); S.place('street'); };
     S.apply = () => { if (out) out.gain.value = WW.settings.sfx * 0.9; music.applyVolumes(); };
     /** Works out all the sounds. */
     S.load = (tell = () => {}) => S.loading || (S.loading = (async () => { const D = WW.Dsp, all = D.names.flatMap((n) => { bank[n] = []; return Array.from({ length: D.SOUNDS[n].n }, (_, i) => ({ sound: n, i })); }); let k = 0; await Promise.all(all.map((j) => WW.Work.do(j).then((x) => { bank[j.sound].push(x); tell(++k / all.length); }))); S.ready = true; })());
