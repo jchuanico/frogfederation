@@ -1,0 +1,38 @@
+name: War of the Warts tests
+
+on:
+  push:
+    paths: ['war-of-the-warts/**', 'shared/ff-profile.js', 'shared/ff-audio.js', '.github/workflows/war-of-the-warts-tests.yml']
+  pull_request:
+    paths: ['war-of-the-warts/**', 'shared/ff-profile.js', 'shared/ff-audio.js', '.github/workflows/war-of-the-warts-tests.yml']
+
+jobs:
+  rules:
+    name: Rules and play-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node war-of-the-warts/tests/run.js
+      - run: node war-of-the-warts/tools/playtest.js --check
+
+  browser:
+    name: Browser (screens, drawing, sound, phone), part ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm i --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - run: node war-of-the-warts/tests/browser.js ${{ matrix.part }}
