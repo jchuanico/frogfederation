@@ -245,6 +245,10 @@ npx http-server -p 8123 -s -c-1 .     # then open http://localhost:8123/<game>/
   every flash at its brightest. Draw the last half second for real before taking a picture.
 * **Surfaces with two corners in the same place** need a direction from the diagonals, or they come out white.
 
+* **Aiming on a phone**: do not aim where the finger is, the hand hides the target. Move the sights by as much as the
+  thumb slides, like a mouse, with a separate Fire button that can slide too (`war-of-the-warts/js/input.js`). Slow
+  slides are exact, quick ones go far, and the sights stick a little to a target. Add an aim speed setting.
+
 ## 11. How Tank Dynamics was built (worked example)
 
 The original request: *"a multiplayer tank game like GunBound. Different skill/skin tanks take

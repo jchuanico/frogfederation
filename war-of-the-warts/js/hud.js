@@ -14,7 +14,7 @@
     const H = {}, hp = $('#h-hp'), bars = [...hp.children], sights = [$('#sg0'), $('#sg1')], guns = [$('#gn0'), $('#gn1')], multi = $('#h-multi'), boss = $('#h-boss'), warn = $('#h-warn'), tip = $('#h-tip'), line = $('#h-line'), card = $('#h-card'), medals = $('#medals'), splats = $('#splats'); let shown = 0, lineT = 0, tipT = 0, warnT = 0, tipDone = null, card1 = null;
     sights.forEach((s) => { s.innerHTML = SIGHT; s.hand = s.querySelector('.hand'); s.hit = s.querySelector('.hit'); s.arms = s.querySelector('.arms'); }); guns.forEach((e) => { e.innerHTML = GUN; for (const k of ['f1', 'n', 'a', 'b', 'e', 'f']) e[k] = e.querySelector('.' + k); e.e1 = e.e.firstChild; e.f2 = e.f.firstChild; });
     const again = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
-    H.reset = (g) => { const two = g.players.length > 1; shown = 0; lineT = tipT = warnT = 0; card1 = null; line.hidden = tip.hidden = boss.hidden = true; warn.classList.remove('on'); card.classList.remove('on'); medals.textContent = splats.textContent = ''; $('#hud').classList.toggle('two-up', two); guns.forEach((e) => e.classList.toggle('duo', two)); put(sights[1], 'display', two ? '' : 'none'); };
+    H.reset = (g) => { $('#p-fire').classList.add('new'); const two = g.players.length > 1; shown = 0; lineT = tipT = warnT = 0; card1 = null; line.hidden = tip.hidden = boss.hidden = true; warn.classList.remove('on'); card.classList.remove('on'); medals.textContent = splats.textContent = ''; $('#hud').classList.toggle('two-up', two); guns.forEach((e) => e.classList.toggle('duo', two)); put(sights[1], 'display', two ? '' : 'none'); };
     H.medal = (text, i, two) => { const s = document.createElement('span'); s.textContent = text; if (two) s.style.color = i ? 'var(--ember)' : ''; medals.append(s); while (medals.children.length > 3) medals.firstChild.remove(); setTimeout(() => s.remove(), 1300); };
     H.warn = (text) => { warn.textContent = text; warnT = 2.4; again(warn, 'on'); };
     H.tip = (text, done) => { tip.textContent = text; tip.hidden = !text; tipT = 7; tipDone = done; };
@@ -32,7 +32,7 @@
         case 'throw': H.did('bomb'); break;
         case 'take': H.did('crate'); H.medal({ heal: 'Patched up', bomb: 'Two more bombs' }[e.gives] || WW.GUNS[e.gives].name, e.player, two); break;
         case 'hotload': H.did('reload'); H.medal('Hot reload', e.player, two); break;
-        case 'fire': H.did('fire'); break;
+        case 'fire': H.did('fire'); if (!e.player) $('#p-fire').classList.remove('new'); break;
         case 'hit': case 'pop': if (e.player >= 0) { const h = sights[e.player].hit; h.classList.toggle('weak', e.sort === 'weak'); again(h, 'go'); } break;
         case 'hurt': again(hp, 'ouch'); if (e.kind === 'orb' || e.kind === 'heavy' || e.kind === 'bite' || e.dmg > 14) H.splat(e.kind === 'bite' ? [1, 0.3, 0.4] : [0.45, 0.85, 0.15]); break;
         case 'guardbreak': H.medal('Shield down', 0, false); break;
