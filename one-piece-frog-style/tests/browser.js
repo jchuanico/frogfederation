@@ -125,10 +125,10 @@ const INSTRUMENT = () => {
     const pb = await page.locator('#pause-btn').boundingBox();
     check(pb && pb.x > vp.width * 0.8 && pb.y < vp.height * 0.2, `pause button isn't in the top-right corner (${pb && pb.x.toFixed(0)},${pb && pb.y.toFixed(0)})`);
     check(pb && pb.width <= 48 && pb.height <= 40, 'pause button is too big to be discreet');
-    await page.touchscreen.tap(pb.x + pb.width / 2, pb.y + pb.height / 2); await sleep(250);
-    check(await page.evaluate(() => OP.debug.Fight.paused === true), 'tapping pause did not pause');
-    await page.touchscreen.tap(pb.x + pb.width / 2, pb.y + pb.height / 2); await sleep(250);
-    check(await page.evaluate(() => OP.debug.Fight.paused === false), 'tapping pause again did not resume');
+    await page.touchscreen.tap(pb.x + pb.width / 2, pb.y + pb.height / 2);
+    check(await waitFor(page, () => OP.debug.Fight.paused === true, 5000), 'tapping pause did not pause'); await sleep(250);
+    await page.touchscreen.tap(pb.x + pb.width / 2, pb.y + pb.height / 2);
+    check(await waitFor(page, () => OP.debug.Fight.paused === false, 5000), 'tapping pause again did not resume'); await sleep(250);
     // mash every action button: the page must stay at 1x and the buttons must stay on screen
     for (const sel of ['.b-l', '.b-h', '.b-s', '.b-x', '.b-a', '.b-t']) {
       const bx = await page.locator('#touch ' + sel).boundingBox();
