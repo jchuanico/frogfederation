@@ -49,6 +49,20 @@
         } },
       ],
     },
+    // "Big Machine" — slow, stomping and huge, for the five boss machines
+    boss: {
+      bpm: 138, live: [0, 1, 6],
+      tracks: [
+        { inst: 'brass', seq: 'C5:6 C5:2 Eb5:4 D5:4 C5:12 G4:4 Ab4:6 Ab4:2 C5:4 Bb4:4 G4:16 F4:6 F4:2 Ab4:4 C5:4 F5:8 Eb5:4 D5:4 B4:6 D5:2 G5:8 G5:16 ' +
+          'Eb5:6 D5:2 C5:4 G5:4 Ab5:12 G5:4 F5:6 Eb5:2 D5:4 F5:4 Eb5:16 C5:4 Eb5:4 Ab5:8 G5:6 F5:2 Eb5:4 D5:4 C5:6 D5:2 B4:8 C5:12 -:4', vol: 0.95 },
+        { inst: 'guitar', chords: 'C5:32 Ab5:16 C5:16 F5:32 G5:32 C5:16 Ab5:16 Bb5:16 C5:16 Ab5:16 Eb5:16 G5:16 C5:16', arp: 'xxx.xxx.xxx.x.x.', oct: 2, root: true, vol: 0.95 },
+        { inst: 'strings', chords: 'Cm:32 Ab:16 Cm:16 Fm:32 G:32 Cm:16 Ab:16 Bb:16 Cm:16 Ab:16 Eb:16 G:16 Cm:16', arp: 'x.xxx.xxx.xxx.xx', oct: 4, root: true, vol: 0.7 },
+        { inst: 'choir', chords: 'Cm:32 Ab:16 Cm:16 Fm:32 G:32 Cm:16 Ab:16 Bb:16 Cm:16 Ab:16 Eb:16 G:16 Cm:16', oct: 4, vol: 0.7 },
+        { inst: 'bass', chords: 'Cm:32 Ab:16 Cm:16 Fm:32 G:32 Cm:16 Ab:16 Bb:16 Cm:16 Ab:16 Eb:16 G:16 Cm:16', bassPat: 'x.x...x.x.x...x.' },
+        { drums: { k: ['x.....x.x.......', 'x.....x.x...x...'], s: ['....x.......x...'], h: ['x.x.x.x.x.x.x.x.'], anvil: ['x.......x.......', '....x.......x...'],
+          taiko: ['x..x..x.x..x..x.', 'x..x..x.x.xxxxxx'], c: ['x...............', '................', '................', '................'], timp: ['................', '................', '................', 'x...x...x.x.xxxx'] } },
+      ],
+    },
     // matchmaking: calm, curious pulse
     lobby: {
       bpm: 104,
@@ -153,7 +167,7 @@
   TD.Audio = (typeof FF !== 'undefined' && FF.Audio) ? FF.Audio.create({
     songs: SONGS, sfx: SFX, loops: LOOPS,
     volumes: () => ({ music: TD.settings.music, sfx: TD.settings.sfx }),
-    prerender: ['battle', 'battle2', 'menu', 'victory', 'defeat', 'lobby'], // battle music first: it's the one that must never stutter
+    prerender: ['battle', 'battle2', 'boss', 'menu', 'victory', 'defeat', 'lobby'], // battle music first: it's the one that must never stutter
   }) : null;
   TD.SONGS = SONGS;
 })(globalThis.TD);

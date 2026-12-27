@@ -200,7 +200,7 @@
         if (F && m.frame >= F.frame && !F.done) { slow = 0.22; cam.aim(lerp(x, F.x, 0.55), lerp(y, F.y, 0.6) + 1, 17, dir * 0.42, 0.05, 7); } else cam.aim(clamp(x + dir * (6 + 5 * falling), 0, 160), clamp(lerp(y, top, 0.32 + 0.12 * falling) + 1, 9, 74), clamp(27 + up * 24 - falling * 3 + far * 1.4, 26, 74), dir * (0.2 + 0.12 * falling), 0.06 + 0.05 * falling, 5);
       } else if (m.phase === 'settle' || (this.hold && this.hold.t < 0.5 && m.phase !== 'aim')) { const h = this.hold; if (h && h.t < 2.6) cam.aim(h.x, max(8, h.y + 2), 25, cam.g.yaw * 0.9, 0.1, 3); if (F && F.done && F.done < 0.35) slow = 0.3; }
       else if (t) {
-        const boss = m.tanks.find((q) => q.alive && q.parts), h = t.parts ? 30 : t.charging ? 23 : 25, near = boss && !t.parts && abs(boss.x - t.x) < 44; cam.aim(near ? (t.x + boss.x) / 2 : t.x + t.facing * h * cam.aspect * 0.23, near ? max(t.y, boss.y) + 8 : t.y + (t.parts ? 7 : 5), near ? max(26, (abs(boss.x - t.x) + 20) / cam.aspect) : h, t.facing * 0.05, 0.1, t.charging ? 5 : 3);
+        const boss = m.tanks.find((q) => q.alive && q.parts), h = t.parts ? 30 : t.charging ? 23 : 25, near = boss && !t.parts && abs(boss.x - t.x) < 44; cam.aim(near ? (t.x + boss.x) / 2 : t.x + t.facing * h * cam.aspect * 0.23, near ? max(t.y, boss.y) + 8 : t.y + (t.parts ? 7 : 5) - (TD.touch ? h * 0.05 : 0), near ? max(26, (abs(boss.x - t.x) + 20) / cam.aspect) : h, t.facing * 0.05, 0.1, t.charging ? 5 : 3);
         if (v.on) cam.aim(v.x, clamp(v.y, 6, 60), v.h, 0, 0.09, 12);
       }
       if (!o.overview && !this.ko) { const g = cam.g, half = g.h * cam.aspect / 2; g.x = half > 84 ? 80 : clamp(g.x, half - 16, 176 - half); } this.slow = o.online ? 1 : slow;
@@ -217,7 +217,7 @@
     drawTank(t, id = t.id, flash = 0) {
       const { gfx: G, store: S } = this, f = this.fxOf(t.i), at = this.tankAt(t), time = this.time + t.i * 1.7, rig = Mo.rig(id), P = f.pose && f.pose.rig === rig ? f.pose : (f.pose = rig.pose()), skin = S.get(id + '.skin'); if (!skin) return; const s = f.turn, frozen = t.frozen && t.alive, ko = !t.alive;
       let mood = ko ? 'ko' : f.hurt > 0 ? 'hurt' : f.scared > 0 ? 'scared' : t.charging ? 'charge' : f.happy > 0 || (this.m.phase === 'over' && t.team === this.m.winner) ? 'happy' : 'idle';
-      const see = V.sub(M.into(at, f.see || [t.x, t.y, -10]), [0, 2.6, 0]), turn = 0.62 * s, gx = clamp(atan2(see[0], max(0.5, see[2] + 2)) - turn, -1, 1), gy = clamp(atan2(see[1], hypot(see[0], see[2])), -0.9, 0.9); P.clear(); Mo.face(P, { t: frozen ? 0.4 : time, mood, power: t.power / 100, kick: f.recoil, look: [gx, gy], side: s, turn: 0.62, blink: f.blink > 0 ? sin(min(1, f.blink) * PI) : 0, croak: id === 'froggo' ? 0.5 * max(0, sin(time * 0.9) - 0.75) * 4 * max(0, sin(time * 13)) : 0 }); P.solve(); f.joints = P.skin(f.joints);
+      const see = V.sub(M.into(at, f.see || [t.x, t.y, -10]), [0, 2.6, 0]), turn = 0.62 * s, gx = clamp(atan2(see[0], max(0.5, see[2] + 2)) - turn, -1, 1), gy = clamp(atan2(see[1], hypot(see[0], see[2])), -0.9, 0.9); P.clear(); Mo.face(P, { id, t: frozen ? 0.4 : time, mood, power: t.power / 100, kick: f.recoil, look: [gx, gy], side: s, turn: 0.62, blink: f.blink > 0 ? sin(min(1, f.blink) * PI) : 0, croak: id === 'froggo' ? 0.5 * max(0, sin(time * 0.9) - 0.75) * 4 * max(0, sin(time * 13)) : 0 }); P.solve(); f.joints = P.skin(f.joints);
       const tint = ko ? [0.2, 0.19, 0.19, 0.2] : frozen ? [0.62, 0.86, 1.12, 1] : TINT1, fl = max(flash, f.flash), PF = [0, fl, 0, 1.6]; G.draw(S.get(id + '.hull'), at, tint, PF); G.drawBent(skin, at, f.joints, tint, fl, 0, 1.7); G.drawBent(S.get(id + '.eyes'), at, f.joints, ko ? [0.45, 0.45, 0.45, 0.2] : TINT1, fl, 0, 1);
       const g = this.gunAt(t, at), k = f.recoil ** 2 * 0.55, swell = t.charging ? 1 + 0.12 * t.power / 100 * (0.7 + 0.3 * sin(time * 50)) : 1; G.draw(S.get(id + '.gun'), M.along(V.mad(g.p, g.d, -k), V.mad(g.p, g.d, BIG - k), swell * BIG), tint, PF);
       if (t.charging) { const p = V.mad(g.p, g.d, 2.1 * BIG), q = t.power / 100, c = hot(t.def.weapons[t.weapon].color, 2 + 5 * q); G.spark(p[0], p[1], p[2], 0.3 + 0.8 * q + 0.1 * sin(time * 40), c[0], c[1], c[2], 0.8, GLOW); G.light(p[0], p[1], p[2] - 0.5, 6, V.mul(c, 4 * q)); }
@@ -258,7 +258,7 @@
       const h = hot(w.color, 1); G.light(a[0], a[1], a[2] - 0.8, 9 * k, h, 26); G.spark(a[0], a[1], a[2], 1.1 * k, h[0] * 0.9, h[1] * 0.9, h[2] * 0.9, 0.55, GLOW); const y = this.m.terrain.top(clamp(a[0], 1, 159)); if (a[1] - y < 26 && y > this.m.water) G.spark(a[0], y + 0.12, 0, 1.4 * k, h[0] * 0.3, h[1] * 0.3, h[2] * 0.3, 0.5 * (1 - (a[1] - y) / 26), RING, 0, 0, 0.3, 0, 0, 0, 1);
     }
     /** Where a place is on the HUD: x, y in HUD units (720 high), and how big a metre is there. */
-    X(x, y, z = 0) { const p = this.gfx.place([x, y, z]); return [p[0] * 720 * this.cam.aspect, p[1] * 720, 720 / (2 * SLOPE * max(1, p[2]))]; }
+    X(x, y, z = 0) { const p = this.gfx.place([x, y, z]), H = this.hudH || 720; return [p[0] * H * this.cam.aspect, p[1] * H, H / (2 * SLOPE * max(1, p[2]))]; }
   }
   TD.WorldRenderer = WorldRenderer; TD.WorldCamera = Camera;
 })(globalThis.TD);

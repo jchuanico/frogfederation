@@ -9,7 +9,7 @@
 'use strict';
 (function (TD) {
   const WW = globalThis.WW; if (!WW || !WW.Sculpt) return;
-  const { V, M } = WW, { sin, cos, min, max, PI, abs } = Math, TAU = PI * 2;
+  const { V, M } = WW, { sin, cos, min, max, PI, abs, sqrt } = Math, TAU = PI * 2;
   const P0 = (c, o) => ({ c, m: 0, rough: 0.42, k: 0.14, ...o });
   const WHITE = [1, 1, 0.97, 0], BLACK = [0.07, 0.06, 0.07, 0], RED = [0.42, 0.06, 0.1, 0.02], TONGUE = [0.95, 0.42, 0.45, 0], BRASS = { c: [1, 0.78, 0.25, 0], rough: 0.25, metal: 0.7 }, STEEL = { c: [0.44, 0.47, 0.52, 0], rough: 0.25, metal: 0.85 }, DARK = { c: [0.03, 0.03, 0.035, 0], rough: 0.8 };
 
@@ -29,16 +29,16 @@
 
   /* ---------------- skeletons ---------------- */
   const both = (n, up, p) => [[n + 'L', up, p], [n + 'R', up, [-p[0], p[1], p[2]]]];
-  const bones = (o) => [['root', null, [0, 0, 0]], ['body', 'root', [0, 1.3, 0]], ['head', 'body', o.neck], ['jaw', 'head', o.jaw], ['puff', 'body', o.puff || [0, 1.9, 0.5]], ['tail', 'body', o.tail || [0, 1.3, -0.9]], ['tip', 'tail', o.tip || [0, 1.9, -1.8]], ...both('eye', 'head', o.eye), ...both('lid', 'head', o.eye), ...both('brow', 'head', o.brow || V.add(o.eye, [0, o.r * 1.1, 0])), ...both('arm', 'body', o.arm || [0.55, 1.95, 0.1])];
+  const bones = (o) => [['root', null, [0, 0, 0]], ['body', 'root', [0, 1.3, 0]], ['head', 'body', o.neck], ['jaw', 'head', o.jaw], ...['mline', 'msmall', 'mbig'].map((n) => [n, 'head', [0, o.neck[1] + 0.2, 0]]), ['puff', 'body', o.puff || [0, 1.9, 0.5]], ['tail', 'body', o.tail || [0, 1.3, -0.9]], ['tip', 'tail', o.tip || [0, 1.9, -1.8]], ...both('eye', 'head', o.eye), ...both('lid', 'head', o.eye), ...both('brow', 'head', o.brow || V.add(o.eye, [0, o.r * 1.1, 0])), ...both('arm', 'body', o.arm || [0.55, 1.95, 0.1])];
 
   /** Two eyes with moving pupils, lids and brows. */
-  function eyes(rig, o) {
-    const b = new Bits(rig), r = o.r;
+  function eyes(rig, o, b = new Bits(rig)) {
+    const r = o.r;
     for (const [S, s] of [['L', 1], ['R', -1]]) {
-      const p = [o.eye[0] * s, o.eye[1], o.eye[2]], out = V.norm([s * (o.out ?? 0.3), o.lift ?? 0.02, 1]); b.ball('head', p, r, o.white || WHITE, { n: 11, rough: 0.12, size: o.size });
-      b.dome('eye' + S, p, r * 1.03, out, 0.72, o.iris || [0.1, 0.07, 0.05, 0], { n: 7, rough: 0.05, size: o.size }); if (o.ring) b.dome('eye' + S, p, r * 1.015, out, 0.9, o.ring, { n: 7, rough: 0.08, size: o.size });
-      b.dome('eye' + S, V.add(p, [-0.1 * r, 0.16 * r, 0.06 * r]), r * 1.0, V.norm([out[0] - 0.2, out[1] + 0.42, 1]), 0.24, [1, 1, 1, 0.4], { n: 4, size: o.size });
-      b.dome('lid' + S, p, r * 1.1, [0, 0.82, -0.57], 1.5, o.lid, { n: 8, rough: 0.36, size: o.size });
+      const p = [o.eye[0] * s, o.eye[1], o.eye[2]], out = V.norm([s * (o.out ?? 0.3), o.lift ?? 0.02, 1]); b.ball('head', p, r, o.white || WHITE, { n: 13, rough: 0.12, size: o.size });
+      b.dome('eye' + S, p, r * 1.03, out, 0.72, o.iris || [0.1, 0.07, 0.05, 0], { n: 14, rough: 0.05, size: o.size }); if (o.ring) b.dome('eye' + S, p, r * 1.015, out, 0.9, o.ring, { n: 14, rough: 0.08, size: o.size });
+      b.dome('eye' + S, V.add(p, [-0.1 * r, 0.16 * r, 0.06 * r]), r * 1.0, V.norm([out[0] - 0.2, out[1] + 0.42, 1]), 0.24, [1, 1, 1, 0.4], { n: 8, size: o.size });
+      b.dome('lid' + S, p, r * 1.1, [0, 0.82, -0.57], 1.5, o.lid, { n: 12, rough: 0.36, size: o.size });
       if (o.browC) b.bar('brow' + S, Array.from({ length: 9 }, (_, i) => { const u = i / 8 - 0.5; return [p[0] + u * r * 1.75, p[1] + r * (1.14 + 0.2 * (1 - 4 * u * u)), p[2] + r * (0.72 - 0.5 * u * u)]; }), r * 0.17, o.browC);
     }
     return b.d;
@@ -52,22 +52,36 @@
   const fender = (b, c, d) => { for (const x of [-1, 1]) { b.box(x * 0.92, 1.0, 0, 0.62, 0.09, 2.75, { c, rough: 0.34, under: true }); b.box(x * 0.92, 0.86, 1.36, 0.62, 0.2, 0.09, { c: d, rough: 0.4, under: true }); b.box(x * 0.92, 0.86, -1.36, 0.62, 0.2, 0.09, { c: d, rough: 0.4, under: true }); } };
   const lamp = (b, x, y, z, c = [1, 0.95, 0.7, 0.3]) => { b.tube([x, y, z - 0.12], [x, y, z + 0.06], 0.17, STEEL, 12); b.ball(x, y, z + 0.05, 0.13, { c }, 10); };
   /** A cannon from the hinge at 0 along +z. parts: [from, to, thickness, look] */
-  const cannon = (b, parts, bore = 0.13) => { for (const [a, e, r, o] of parts) b.tube([0, 0, a], [0, 0, e], r, o, 18); const end = parts[parts.length - 1][1]; b.tube([0, 0, end - 0.02], [0, 0, end + 0.012], bore, DARK, 14); };
+  const cannon = (b, parts, bore = 0.13) => { for (const [a, e, r, o] of parts) b.tube([0, 0, a], [0, 0, e], r, o, 24); const end = parts[parts.length - 1][1]; b.tube([0, 0, end - 0.02], [0, 0, end + 0.012], bore, DARK, 20); };
 
-  /** A smiling mouth: hollows along a curve that goes up at the ends. w half the width, h half the height, d how far in, up how much it smiles */
-  const smile = (s, y, z, w, h, d, up, o) => { for (let i = -3; i <= 3; i++) { const u = i / 3; s.cut('jaw', u * w * 0.8, y + up * u * u, z - 0.16 * u * u, w * 0.26, h * (1 - 0.35 * u * u), d, { k: 0.04, c: RED, ...o }); } };
+  /** The mouth lies on the clay like a sticker: a smiling line, a small open mouth and a big laughing one, each on its own joint.
+   *  o: y height, w half the width, h how far it opens, up how much it smiles, teeth. skin: the clay it lies on. */
+  function mouth(b, skin, o) {
+    const surf = (x, y) => { let z = 2.4; for (let i = 0; i < 60 && z > 0; i++) { const d = skin.dist(x, y, z); if (d < 0.002) break; z -= max(d * 0.6, 0.003); } return z; }, top = (u, k) => o.y + o.up * u * u * k, low = (u, k) => top(u, k) - o.h * k * (1 - abs(u) ** 2.6) ** 0.6, d = b.d;
+    /** A patch between two curves; f(u) gives [y1, y2] and lift is how far it stands off. */
+    const patch = (bone, w, nu, nv, f, lift, col, rough, puff = 0) => { const q = b.rig.id[bone], first = d.pos.length / 3; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const u = (i / nu * 2 - 1) * 0.999, [y1, y2] = f(u), v = j / nv, x = u * w, y = y1 + (y2 - y1) * v, z = surf(x, y), e = 0.03, N = V.norm([surf(x - e, y) - surf(x + e, y), surf(x, y - e) - surf(x, y + e), 2 * e]), c = col(u, v), g = lift + puff * sin(v * PI) * (1 - u * u); d.pos.push(x + N[0] * g, y + N[1] * g, z + N[2] * g); d.nor.push(...N); d.col.push(c[0], c[1], c[2], c[3] || 0); d.mat.push(0, rough, 0, 1); d.bone.push(q, 0, 0, 0); d.wei.push(255, 0, 0, 0); }
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = first + i * (nv + 1) + j, e = a + nv + 1; d.idx.push(a, e, a + 1, a + 1, e, e + 1); d.idx.push(a, a + 1, e, a + 1, e + 1, e); } };
+    const line = (bone, w, f, r, n = 18) => b.bar(bone, Array.from({ length: n + 1 }, (_, i) => { const u = i / n * 2 - 1, y = f(u); return [u * w, y, surf(u * w, y) + r * 0.2]; }), r, o.line, 0.5), dark = o.dark || [0.3, 0.03, 0.06, 0];
+    line('mline', o.w, (u) => top(u, 1), 0.026);
+    for (const [bone, k, wk] of [['mbig', 1, 1], ['msmall', 0.5, 0.52]]) {
+      const w = o.w * wk, t = 0.66; patch(bone, w, 26, 7, (u) => [top(u, k), low(u, k)], 0.008, (u, v) => V.mul(dark, 0.55 + 0.7 * v), 0.6);
+      patch(bone, w * t, 14, 5, (u) => { const y = low(u * t, k) + 0.012; return [min(top(u * t, k) - 0.02, y + o.h * k * 0.52 * sqrt(max(0, 1 - u * u))), y]; }, 0.014, () => TONGUE, 0.25, 0.03 * k);
+      if (o.teeth) patch(bone, w * 0.7, 12, 2, (u) => { const y = top(u * 0.7, k); return [y, y - o.h * k * 0.2 * sqrt(max(0, 1 - u ** 4))]; }, 0.018, () => WHITE, 0.15);
+      line(bone, w, (u) => top(u, k), 0.028); line(bone, w, (u) => low(u, k), 0.024, 26);
+    }
+  }
 
   const T = {}; // the tanks
 
   /* ================= Froggo ================= */
   T.froggo = {
     at: { neck: [0, 1.95, -0.05], jaw: [0, 2.08, 0.1], puff: [0, 1.86, 0.55], eye: [0.47, 2.88, 0.3], r: 0.33, arm: [0.55, 1.95, 0.05] },
-    face: { out: 0.2, lid: [0.3, 0.64, 0.2, 0], browC: [0.14, 0.38, 0.14, 0] }, wheel: [0.42, 0.72, 0.3], spark: [0.6, 1, 0.4],
+    face: { out: 0.2, lid: [0.3, 0.64, 0.2, 0], browC: [0.14, 0.38, 0.14, 0] }, mouth: { y: 2.1, w: 0.52, h: 0.31, up: 0.13, line: [0.1, 0.26, 0.1, 0] }, wheel: [0.42, 0.72, 0.3], spark: [0.6, 1, 0.4],
     skin(s) {
       const G = P0([0.35, 0.71, 0.23, 0]), dk = [0.15, 0.41, 0.15, 0], belly = P0([0.88, 0.94, 0.6, 0], { k: 0.08, rough: 0.4 }), h = 2.36;
       s.blob('body', 0, 1.72, -0.05, 0.58, 0.5, 0.52, G); s.blob('body', 0, 1.7, 0.28, 0.42, 0.42, 0.3, belly); s.blob('puff', 0, 1.88, 0.42, 0.42, 0.24, 0.34, belly);
       s.blob('head', 0, h, 0.05, 0.86, 0.54, 0.8, G); s.blob('head', 0, h - 0.06, 0.46, 0.74, 0.36, 0.6, G); s.blob('jaw', 0, h - 0.4, 0.4, 0.68, 0.2, 0.62, belly);
-      smile(s, h - 0.28, 0.76, 0.66, 0.1, 0.56, 0.15); s.blob('jaw', 0, h - 0.29, 0.66, 0.34, 0.07, 0.36, { c: TONGUE, k: 0.04, m: 10 });
+     
       s.both(function () { s.blob('head', 0.46, h + 0.46, 0.16, 0.35, 0.36, 0.34, G); s.blob('head', 0.16, h + 0.12, 1.0, 0.035, 0.028, 0.04, { c: dk, k: 0.03, m: 0 }); s.blob('head', 0.66, h - 0.16, 0.6, 0.13, 0.09, 0.08, P0([0.95, 0.55, 0.42, 0], { k: 0.12 })); s.limb('armL', [0.52, 1.95, 0.05], [0.72, 1.66, 0.66], 0.16, 0.12, G); for (const q of [-0.13, 0, 0.13]) s.limb('armL', [0.72, 1.66, 0.66], [0.72 + q, 1.62, 0.93], 0.075, 0.08, { ...G, k: 0.05 }); });
       const O = P0([0.32, 0.37, 0.2, 0], { k: 0.04, rough: 0.45 }); s.blob('head', 0, h + 0.4, -0.16, 0.62, 0.42, 0.7, O); s.blob('head', 0, h + 0.26, -0.18, 0.7, 0.1, 0.8, { ...O, c: [0.24, 0.29, 0.15, 0], k: 0.03 }); s.blob('head', 0, h + 0.62, 0.42, 0.13, 0.13, 0.08, { c: BRASS.c, m: 0, k: 0.02, metal: 0.6 }); s.limb('head', [0.66, h + 0.2, -0.2], [0.5, h - 0.34, 0.1], 0.04, 0.04, { c: [0.3, 0.2, 0.1, 0], m: 0, k: 0.02 }); s.limb('head', [-0.66, h + 0.2, -0.2], [-0.5, h - 0.34, 0.1], 0.04, 0.04, { c: [0.3, 0.2, 0.1, 0], m: 0, k: 0.02 });
       s.warts('head', 0, h, -0.1, 0.9, 7, 0.04, 0.08, { c: dk, m: 0 }, [0, -0.1, -0.9]);
@@ -79,11 +93,11 @@
   /* ================= Blaze ================= */
   T.blaze = {
     at: { neck: [0, 2.0, -0.05], jaw: [0, 2.12, 0.15], eye: [0.42, 2.72, 0.5], r: 0.29, tail: [0, 1.4, -1.1], tip: [0, 2.1, -2.0], arm: [0.55, 1.95, 0.1] },
-    face: { out: 0.34, lid: [0.86, 0.28, 0.1, 0], iris: [0.3, 0.04, 0.02, 0], ring: [1, 0.72, 0.1, 0.1], browC: [0.5, 0.08, 0.06, 0] }, wheel: [0.85, 0.3, 0.12], spark: [1, 0.6, 0.2],
+    face: { out: 0.34, lid: [0.86, 0.28, 0.1, 0], iris: [0.3, 0.04, 0.02, 0], ring: [1, 0.72, 0.1, 0.1], browC: [0.5, 0.08, 0.06, 0] }, mouth: { y: 2.12, w: 0.38, h: 0.24, up: 0.08, line: [0.45, 0.07, 0.05, 0], teeth: true }, wheel: [0.85, 0.3, 0.12], spark: [1, 0.6, 0.2],
     skin(s) {
       const R = P0([0.93, 0.35, 0.12, 0]), dk = [0.55, 0.09, 0.08, 0], B = P0([1, 0.82, 0.42, 0], { k: 0.07, rough: 0.4 }), h = 2.42, H = { c: [0.97, 0.86, 0.6, 0], tip: [0.62, 0.3, 0.1, 0], n: 9 };
       s.blob('body', 0, 1.8, -0.05, 0.56, 0.52, 0.52, R); s.blob('body', 0, 1.74, 0.26, 0.4, 0.42, 0.32, B); s.blob('puff', 0, 1.95, 0.36, 0.34, 0.2, 0.26, B);
-      s.blob('head', 0, h, 0.0, 0.72, 0.6, 0.7, R); s.blob('head', 0, h - 0.12, 0.62, 0.5, 0.33, 0.52, R); s.blob('jaw', 0, h - 0.44, 0.52, 0.46, 0.16, 0.54, B); smile(s, h - 0.33, 0.88, 0.44, 0.085, 0.48, 0.1, { c: [0.4, 0.05, 0.06, 0.1] }); s.blob('jaw', 0, h - 0.34, 0.76, 0.24, 0.05, 0.32, { c: TONGUE, k: 0.03, m: 10 });
+      s.blob('head', 0, h, 0.0, 0.72, 0.6, 0.7, R); s.blob('head', 0, h - 0.12, 0.62, 0.5, 0.33, 0.52, R); s.blob('jaw', 0, h - 0.44, 0.52, 0.46, 0.16, 0.54, B);
       s.both(function () { s.horn('head', [[0.4, h + 0.42, -0.14], [0.6, h + 0.86, -0.5], [0.62, h + 1.34, -0.52]], 0.16, H); s.blob('head', 0.19, h + 0.06, 1.08, 0.08, 0.07, 0.09, { c: dk, m: 0, k: 0.04 }); s.blob('head', 0.56, h - 0.12, 0.42, 0.12, 0.09, 0.08, P0([1, 0.62, 0.25, 0], { k: 0.12 })); s.horn('head', [[0.36, h - 0.26, 0.98], [0.36, h - 0.44, 1.0]], 0.06, { c: WHITE, n: 7 }); s.horn('head', [[0.6, h + 0.12, -0.2], [0.98, h + 0.2, -0.5], [1.1, h + 0.42, -0.62]], 0.14, { c: [0.93, 0.35, 0.12, 0], tip: [1, 0.72, 0.2, 0.1], n: 8 }); s.limb('armL', [0.5, 1.95, 0.1], [0.7, 1.68, 0.62], 0.15, 0.12, R); for (const q of [-0.12, 0, 0.12]) s.horn('armL', [[0.7 + q * 0.7, 1.68, 0.66], [0.7 + q, 1.6, 0.94]], 0.06, { c: [0.97, 0.88, 0.66, 0], n: 7 });
         s.sheet([{ bone: 'armL', pts: [[0.4, 2.1, -0.3], [0.42, 1.95, -0.32], [0.44, 1.75, -0.34]] }, { bone: 'armL', pts: [[0.95, 2.95, -0.85], [0.95, 2.35, -0.82], [0.9, 1.85, -0.8]] }, { bone: 'armL', pts: [[1.25, 3.05, -1.45], [1.3, 2.5, -1.4], [1.2, 1.95, -1.3]] }, { bone: 'armL', pts: [[1.2, 2.75, -1.95], [1.25, 2.4, -1.85], [1.1, 2.1, -1.7]] }], { c: [0.9, 0.24, 0.1, 0.04], edge: [1, 0.72, 0.2, 0.18], m: 0 }); });
       for (let i = 0; i < 5; i++) s.horn(i < 3 ? 'head' : 'body', [[0, h + 0.56 - i * 0.24, -0.1 - i * 0.16], [0, h + 0.86 - i * 0.28, -0.42 - i * 0.16]], 0.13, { c: dk, tip: [1, 0.7, 0.2, 0.1], n: 7 });
@@ -128,10 +142,10 @@
   /* ================= Nova ================= */
   T.nova = {
     at: { neck: [0, 2.0, -0.1], jaw: [0, 2.16, 0.32], eye: [0.38, 2.66, 0.42], r: 0.27, arm: [0.48, 1.9, 0.25], tail: [0, 1.5, -0.95], tip: [0, 1.7, -1.7] },
-    face: { out: 0.45, iris: [0.22, 0.05, 0.35, 0], ring: [0.8, 0.35, 1, 0.12], lid: [0.72, 0.5, 0.98, 0], browC: [0.42, 0.2, 0.7, 0] }, wheel: [0.95, 0.45, 0.8], spark: [1, 0.8, 1],
+    face: { out: 0.45, iris: [0.22, 0.05, 0.35, 0], ring: [0.8, 0.35, 1, 0.12], lid: [0.72, 0.5, 0.98, 0], browC: [0.42, 0.2, 0.7, 0] }, mouth: { y: 2.12, w: 0.25, h: 0.19, up: 0.07, line: [0.42, 0.2, 0.55, 0], teeth: true }, wheel: [0.95, 0.45, 0.8], spark: [1, 0.8, 1],
     skin(s) {
       const U = P0([0.76, 0.56, 1, 0]), W = P0([0.98, 0.9, 1, 0], { k: 0.1 }), h = 2.42, C = [[1, 0.42, 0.82, 0.03], [1, 0.8, 0.25, 0.03], [0.35, 0.9, 1, 0.03], [0.55, 1, 0.6, 0.03]];
-      s.blob('body', 0, 1.75, -0.08, 0.5, 0.5, 0.5, U); s.limb('body', [0, 1.8, 0], [0, 2.3, 0], 0.38, 0.36, U); s.blob('head', 0, h, 0.02, 0.6, 0.56, 0.58, U); s.blob('head', 0, h - 0.18, 0.52, 0.42, 0.32, 0.42, W); s.blob('jaw', 0, h - 0.4, 0.46, 0.34, 0.12, 0.34, W); smile(s, h - 0.33, 0.78, 0.31, 0.05, 0.28, 0.09);
+      s.blob('body', 0, 1.75, -0.08, 0.5, 0.5, 0.5, U); s.limb('body', [0, 1.8, 0], [0, 2.3, 0], 0.38, 0.36, U); s.blob('head', 0, h, 0.02, 0.6, 0.56, 0.58, U); s.blob('head', 0, h - 0.18, 0.52, 0.42, 0.32, 0.42, W); s.blob('jaw', 0, h - 0.4, 0.46, 0.34, 0.12, 0.34, W);
       s.both(function () { s.blob('head', 0.13, h - 0.06, 0.92, 0.045, 0.035, 0.04, { c: [0.55, 0.3, 0.7, 0], m: 0, k: 0.03 }); s.blob('head', 0.42, h - 0.16, 0.52, 0.12, 0.08, 0.08, P0([1, 0.55, 0.75, 0], { k: 0.1 })); s.horn('head', [[0.32, h + 0.42, -0.1], [0.46, h + 0.72, -0.12], [0.5, h + 0.92, -0.08]], 0.15, { c: [0.76, 0.56, 1, 0], tip: [1, 0.7, 0.9, 0], n: 8 }); s.limb('armL', [0.42, 1.85, 0.2], [0.55, 1.62, 0.66], 0.15, 0.12, U); s.blob('armL', 0.56, 1.6, 0.74, 0.15, 0.12, 0.14, { c: [0.45, 0.2, 0.75, 0], m: 0, k: 0.03, rough: 0.2 }); });
       s.horn('head', [[0, h + 0.44, 0.24], [0, h + 0.95, 0.44], [0, h + 1.45, 0.62]], 0.14, { c: [1, 0.85, 0.4, 0.1], tip: [1, 1, 0.9, 0.7], rough: 0.12, n: 12 });
       for (let i = 0; i < 9; i++) { const a = -0.5 + i * 0.32, y = h + 0.56 - Math.max(0, i - 2) * 0.17, z = 0.3 - i * 0.12, x = 0.14 * sin(i * 2.3); s.blob(i < 6 ? 'head' : 'body', x, y, z, 0.2, 0.22, 0.24, { c: C[i % 4], m: 0, k: 0.06, rough: 0.3, rot: [a, 0, 0] }); s.blob(i < 6 ? 'head' : 'body', x + 0.2 * sin(i), y - 0.08, z - 0.05, 0.16, 0.2, 0.2, { c: C[(i + 1) % 4], m: 0, k: 0.06, rough: 0.3 }); }
@@ -143,12 +157,12 @@
 
   /* ================= Bubbles ================= */
   T.bubbles = {
-    at: { neck: [0, 1.95, 0], jaw: [0, 2.1, 0.45], eye: [0.36, 2.46, 0.62], r: 0.29, arm: [0.6, 1.7, 0.4], tail: [0, 1.6, -0.7], tip: [0, 1.3, -1.3] },
-    face: { out: 0.2, lid: [0.98, 0.44, 0.68, 0], browC: [0.7, 0.16, 0.42, 0] }, wheel: [1, 0.75, 0.2], spark: [0.6, 0.95, 1],
+    at: { neck: [0, 1.95, 0], jaw: [0, 2.1, 0.45], eye: [0.36, 2.46, 0.62], r: 0.29, arm: [0.38, 1.7, 0.34], tail: [0, 1.6, -0.7], tip: [0, 1.3, -1.3] },
+    face: { out: 0.2, lid: [0.98, 0.44, 0.68, 0], browC: [0.7, 0.16, 0.42, 0] }, mouth: { y: 2.1, w: 0.3, h: 0.22, up: 0.09, line: [0.55, 0.12, 0.3, 0] }, wheel: [1, 0.75, 0.2], spark: [0.6, 0.95, 1],
     skin(s) {
       const K = P0([1, 0.5, 0.72, 0], { rough: 0.24 }), B = P0([1, 0.86, 0.92, 0], { rough: 0.3, k: 0.07 }), dk = [0.78, 0.2, 0.46, 0];
-      s.blob('head', 0, 2.72, -0.1, 0.82, 0.84, 0.78, K); s.blob('head', 0, 2.2, 0.2, 0.7, 0.42, 0.58, K); s.blob('jaw', 0, 1.98, 0.42, 0.34, 0.14, 0.34, B); smile(s, 2.05, 0.8, 0.32, 0.07, 0.24, 0.1); s.blob('body', 0, 1.7, 0, 0.66, 0.36, 0.6, K);
-      s.both(function () { s.blob('head', 0.56, 2.16, 0.6, 0.13, 0.09, 0.08, P0([1, 0.36, 0.5, 0], { k: 0.1 })); for (const [i, a] of [[0, 0.35], [1, 1.25], [2, 2.2]]) { const n = i === 0 ? 'armL' : 'body', x = sin(a), z = cos(a), p0 = [x * 0.5, 1.7, z * 0.46], p1 = [x * 0.98, 1.62, z * 0.86], p2 = [x * 1.28, 1.2, z * 1.1], p3 = [x * 1.5, 1.24 + 0.1 * i, z * 1.34]; s.limb(n, p0, p1, 0.21, 0.17, K); s.limb(n, p1, p2, 0.17, 0.12, K); s.limb(n, p2, p3, 0.12, 0.07, K); for (let k = 0; k < 3; k++) { const q = V.lerp(p1, p2, 0.15 + k * 0.4); s.blob(n, q[0] + x * 0.1, q[1] + 0.02, q[2] + z * 0.1, 0.06, 0.06, 0.06, { c: B.c, m: 0, k: 0.02 }); } } s.blob('head', 0.4, 3.2, -0.2, 0.12, 0.1, 0.12, { c: dk, m: 0, k: 0.05 }); });
+      s.blob('head', 0, 2.72, -0.1, 0.82, 0.84, 0.78, K); s.blob('head', 0, 2.2, 0.2, 0.7, 0.42, 0.58, K); s.blob('jaw', 0, 1.98, 0.42, 0.34, 0.14, 0.34, B); s.blob('body', 0, 1.7, 0, 0.66, 0.36, 0.6, K);
+      s.both(function () { s.blob('head', 0.56, 2.16, 0.6, 0.13, 0.09, 0.08, P0([1, 0.36, 0.5, 0], { k: 0.1 })); for (const [i, a] of [[0, 0.72], [1, 1.45], [2, 2.3]]) { const n = i === 0 ? 'armL' : 'body', x = sin(a), z = cos(a), p0 = [x * 0.5, 1.7, z * 0.46], p1 = [x * 0.98, 1.62, z * 0.86], p2 = [x * 1.28, 1.2, z * 1.1], p3 = [x * 1.5, 1.24 + 0.1 * i, z * 1.34]; s.limb(n, p0, p1, 0.21, 0.17, K); s.limb(n, p1, p2, 0.17, 0.12, K); s.limb(n, p2, p3, 0.12, 0.07, K); for (let k = 0; k < 3; k++) { const q = V.lerp(p1, p2, 0.15 + k * 0.4); s.blob(n, q[0] + x * 0.1, q[1] + 0.02, q[2] + z * 0.1, 0.06, 0.06, 0.06, { c: B.c, m: 0, k: 0.02 }); } } s.blob('head', 0.4, 3.2, -0.2, 0.12, 0.1, 0.12, { c: dk, m: 0, k: 0.05 }); });
       s.blob('head', -0.25, 3.36, 0.12, 0.13, 0.08, 0.12, { c: dk, m: 0, k: 0.05 }); s.blob('head', 0.1, 3.44, -0.35, 0.1, 0.07, 0.1, { c: dk, m: 0, k: 0.05 });
       const Y = P0([1, 0.98, 0.95, 0], { k: 0.03, rough: 0.5 }); s.blob('head', 0.22, 3.5, 0.02, 0.44, 0.14, 0.44, { ...Y, rot: [0, 0, -0.25] }); s.blob('head', 0.25, 3.62, 0.02, 0.36, 0.16, 0.36, { ...Y, rot: [0, 0, -0.25] }); s.blob('head', 0.19, 3.42, 0.04, 0.47, 0.06, 0.47, { ...Y, c: [0.15, 0.3, 0.62, 0], rot: [0, 0, -0.25] });
     },
@@ -245,7 +259,7 @@
       if (a === 'shell') return SHELL[b](); if (a === 'thing') return THING[b](); if (a === 'boss') return TD.Bosses3D.make(b);
       const t = T[a], rig = this.rig(a);
       if (b === 'skin') { const s = new WW.Sculpt(rig.names); t.skin(s); return s.mesh(Math.round((t.size || 60) * this.fine)); }
-      if (b === 'eyes') return eyes(rig, { ...t.at, ...t.face });
+      if (b === 'eyes') { const q = new Bits(rig); if (t.mouth) { const s = new WW.Sculpt(rig.names); t.skin(s); mouth(q, s, t.mouth); } return eyes(rig, { ...t.at, ...t.face }, q); }
       return t[b]();
     },
     /** Sets the joints. s: t (seconds), mood, look [yaw, pitch], power 0..1, kick (just fired) 0..1, side (which way the camera is, 1 or -1), blink 0..1 */
@@ -256,9 +270,9 @@
       lid = max(lid, s.blink || 0); const side = s.side || 1, shake = hurt ? sin(t * 46) * 0.14 : pw * 0.05 * sin(t * 60);
       p.t('body', shake * 0.35, 0.02 * br + hop * 0.16 - k * 0.05 - (ko ? 0.12 : 0), -k * 0.22); p.r('body', k * 0.18 + pw * 0.12 + (hurt ? 0.12 : 0) - (ko ? 0.16 : 0), 0, happy ? 0.1 * sin(t * 9) : 0); p.s('body', 1 + 0.012 * br + 0.05 * pw);
       p.r('head', (hurt ? 0.12 : 0) + (scared ? 0.16 : 0) + pw * 0.1 - (ko ? 0.2 : 0) + gy * 0.35 + 0.02 * br, side * (s.turn ?? 0.62) + gx * 0.3 + shake, (happy ? 0.1 * sin(t * 9 + 1) : 0.03 * sin(t * 1.1)) + (ko ? 0.22 * side : 0));
-      p.r('jaw', 0.2 - 0.62 * max(-0.2, open)); p.s('puff', 1 + 0.05 * br + 0.75 * pw + (s.croak || 0)); p.t('puff', 0, 0, 0.12 * pw);
+      p.r('jaw', (0.2 - 0.62 * max(-0.2, open)) * (T[s.id] && T[s.id].mouth ? 0.12 : 1)); const mo = open > 0.6 ? 'mbig' : open > 0.3 ? 'msmall' : 'mline'; for (const n of ['mline', 'msmall', 'mbig']) if (n !== mo) p.s(n, 0.001); p.s('puff', 1 + 0.05 * br + 0.75 * pw + (s.croak || 0)); p.t('puff', 0, 0, 0.12 * pw);
       const e = [max(-0.75, min(0.75, gx * 0.8)), max(-0.5, min(0.5, gy * 0.8))]; for (const S of ['L', 'R']) { p.r('eye' + S, e[1], e[0]); if (scared) p.s('eye' + S, 1); p.r('lid' + S, 0.12 - 1.8 * lid); const q = S === 'L' ? 1 : -1; p.r('brow' + S, 0, 0, q * brow * 0.7); p.t('brow' + S, 0, browUp - max(0, brow) * 0.09, 0); }
-      const wave = happy ? 1 : 0; p.rr('arm', 0.08 * br + 1.7 * wave + 0.5 * wave * sin(t * 14) + (scared ? 1.2 : 0) - pw * 0.3 + k * 0.5, 0, 0.35 * wave);
+      const wave = happy ? 1 : 0; p.rr('arm', 0.08 * br + 1.25 * wave + 0.35 * wave * sin(t * 14) + (scared ? 1.0 : 0) - pw * 0.3 + k * 0.5, 1.15 * wave + (scared ? 0.9 : 0), 0);
       p.r('tail', 0.08 * sin(t * 2.7), 0.25 * sin(t * (happy ? 9 : 2)), 0); p.r('tip', 0.1 * sin(t * 2.7 - 1), 0.3 * sin(t * (happy ? 9 : 2) - 0.8), 0); return p;
     },
   };
