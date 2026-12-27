@@ -20,6 +20,10 @@
     for (const t of m.tanks) {
       if (!t.alive) continue;
       let d;
+      if (t.parts) { // a machine: count the part that was hit, and the middle once it is open
+        for (const q of TD.targets(t)) { const dx = q.x - impact.x, dy = q.y - impact.y, e = Math.max(0, Math.sqrt(dx * dx + dy * dy) - q.r * 0.7), hit = impact.hit === t.i && impact.part === q.id; if (!hit && e >= w.radius) continue; const v = q.id === 'core' ? (t.parts.some((p) => p.alive && p.armour) ? 0.25 : 1.3) : q.part.armour ? 1.15 : 0.9; score += (t.team === me.team ? -1.5 : 1) * v * w.dmg * (0.3 + 0.7 * (hit ? 1 : 1 - e / w.radius)) * (hit ? 1.25 : 0.55); }
+        continue;
+      }
       if (impact.hit === t.i) d = 0;
       else { const dx = t.x - impact.x, dy = t.y + 0.8 - impact.y; d = Math.max(0, Math.sqrt(dx * dx + dy * dy) - TD.TANK_R * 0.7); }
       const reach = w.kind === 'blackhole' ? w.radius + 2 : w.kind === 'meteor' || w.kind === 'split' ? w.radius + 3 : w.radius;
@@ -30,23 +34,28 @@
       if (w.kind === 'meteor') dmg += w.subDmg * 1.5;
       if (w.kind === 'multi') dmg *= w.count * 0.7;
       if (w.kind === 'split') dmg *= 1.6;
+      if (w.kind === 'egg') dmg *= 0.3;
       score += t.team === me.team ? -dmg * 1.5 : dmg;
     }
     // near-misses still score a little so the search has a gradient to follow
     let near = 1e9;
     for (const t of m.tanks) if (t.alive && t.team !== me.team) near = Math.min(near, Math.abs(t.x - impact.x) + Math.abs(t.y - impact.y) * 0.5);
+    if (w.kind === 'egg' && !impact.out && near > 12 && near < 45) score += 200; // room to hatch
     return score - near * 0.5;
   }
 
   /** Best shot for tank i: { weapon, facing, aim, power, score }. */
-  function plan(m, i, level) {
+  function plan(m, i, level, only) {
     const t = m.tanks[i];
     const enemies = m.tanks.filter((o) => o.alive && o.team !== t.team);
     if (!enemies.length) return null;
-    const weapons = [0];
+    let weapons = [0];
     const w1 = t.def.weapons[1];
-    if (w1.kind !== 'bounce' && w1.kind !== 'goo') weapons.push(1);
-    if (t.ss >= TD.SS_MAX) weapons.push(2);
+    if (t.parts) weapons = only != null ? [only] : [t.weapon];
+    else {
+      if (w1.kind !== 'bounce' && w1.kind !== 'goo') weapons.push(1);
+      if (t.ss >= TD.SS_MAX) weapons.push(2);
+    }
     let best = null;
     for (const wi of weapons) {
       const w = t.def.weapons[wi];
@@ -96,9 +105,18 @@
       switch (this.stage) {
         case 'think':
           if (--this.wait > 0) return 0;
-          this.plan = plan(m, t.i, this.level);
+          if (this.level.move && !this.moved && m.extras && (m.bolt || m.crates.length)) { // drive away from lightning, or to a crate
+            const c = m.crates.find((q) => Math.abs(q.x - t.x) < t.fuel * 0.8 && q.y < t.y + 25), run = m.bolt && Math.abs(m.bolt.x - t.x) < 4.5 ? m.bolt.x + (t.x >= m.bolt.x ? 6 : -6) : null;
+            if (!t.parts && !t.def.bot && (run != null || c)) { this.moveTo = TD.clamp(run != null ? run : c.x, 3, TD.WORLD_W - 3); this.moved = true; this.stage = 'move'; this.lastX = t.x; this.blocked = 0; return 0; }
+          }
+          if (t.parts) { // machines like to use everything they have, and shuffle about
+            const can = [0, 1, 2].filter((k) => TD.canUse(t, k) && !(t.def.weapons[k].kind === 'egg' && m.tanks.filter((o) => o.alive && o.id === 'snapbot').length >= 2));
+            this.only = can.length ? can.length > 1 && this.rnd.next() < 0.7 ? this.rnd.pick(can.filter((k) => k !== this.last) || can) : this.rnd.pick(can) : 3; this.last = this.only;
+            if (!this.moved && this.rnd.next() < 0.4) { this.moved = true; this.moveTo = t.x + this.rnd.range(-5, 4); this.stage = 'move'; this.lastX = t.x; this.blocked = 0; return 0; }
+          }
+          this.plan = plan(m, t.i, this.level, this.only);
           if (!this.plan) { this.stage = 'skip'; return 0; }
-          if (this.level.move && !this.moved && this.plan.score < 40 && t.fuel > 2) {
+          if (this.level.move && !this.moved && !t.parts && this.plan.score < 40 && t.fuel > 2) {
             // no good shot from here: drive a bit toward the nearest enemy and look again
             const foe = m.tanks.filter((o) => o.alive && o.team !== t.team).sort((a, b) => Math.abs(a.x - t.x) - Math.abs(b.x - t.x))[0];
             this.moveTo = TD.clamp(t.x + Math.sign(foe.x - t.x) * Math.min(t.fuel - 0.5, 6 + this.rnd.range(0, 3)), 3, TD.WORLD_W - 3);
@@ -116,7 +134,7 @@
           return d > 0 ? B.RIGHT : B.LEFT;
         }
         case 'weapon':
-          if (t.weapon !== this.plan.weapon) { this.tap = 3; return [B.W1, B.W2, B.W3][this.plan.weapon]; }
+          if (t.weapon !== this.plan.weapon) { this.tap = 3; return [B.W1, B.W2, B.W3][this.plan.weapon] || 0; }
           this.stage = 'face'; return 0;
         case 'face':
           if (t.facing !== this.plan.facing) { this.tap = 3; return this.plan.facing > 0 ? B.RIGHT : B.LEFT; }
