@@ -7,8 +7,13 @@
  *   - recorded voice clips actually play
  *   - on a phone: touch controls show, pause sits in the corner and works, and rapid taps
  *     never zoom the page (the iOS Safari bug that hid the buttons)
+ *   - the stick (walk, run, jump, follows the thumb), sliding from button to button, button sizes
+ *   - the voyage from the title to a finished battle with the keyboard, and what is saved
+ *   - all seven places in 3D, and the flat deck when a device has no 3D graphics
+ *   - two players on one keyboard, lessons, options
  * Needs Playwright + Chromium:  npm i --no-save playwright && npx playwright install chromium
  * Usage: node one-piece-frog-style/tests/browser.js
+ *        node one-piece-frog-style/tests/browser.js 1/3      one of three parts (GitHub runs the parts side by side)
  */
 'use strict';
 const http = require('http');
@@ -40,8 +45,9 @@ function serve() {
   });
 }
 
-const results = [];
+const results = [], [PART, PARTS] = (process.argv[2] || '1/1').split('/').map(Number); let nth = 0;
 async function test(name, fn) {
+  if (nth++ % PARTS !== PART - 1) return;
   const fails = [];
   const t0 = Date.now();
   try { await fn((c, m) => { if (!c) fails.push(m); }); } catch (e) { fails.push('threw: ' + (e && e.stack || e)); }
@@ -69,7 +75,8 @@ const INSTRUMENT = () => {
 (async () => {
   const srv = await serve();
   const URL = `http://127.0.0.1:${srv.address().port}/one-piece-frog-style/`;
-  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', ...GL] });
   console.log('One Piece Frog Style — browser regression suite');
 
   await test('desktop: boots, music switches to the pre-rendered loop, fight audio stays light', async (check) => {
@@ -118,10 +125,10 @@ const INSTRUMENT = () => {
     const pb = await page.locator('#pause-btn').boundingBox();
     check(pb && pb.x > vp.width * 0.8 && pb.y < vp.height * 0.2, `pause button isn't in the top-right corner (${pb && pb.x.toFixed(0)},${pb && pb.y.toFixed(0)})`);
     check(pb && pb.width <= 48 && pb.height <= 40, 'pause button is too big to be discreet');
-    await page.touchscreen.tap(pb.x + pb.width / 2, pb.y + pb.height / 2); await sleep(250);
-    check(await page.evaluate(() => OP.debug.Fight.paused === true), 'tapping pause did not pause');
-    await page.touchscreen.tap(pb.x + pb.width / 2, pb.y + pb.height / 2); await sleep(250);
-    check(await page.evaluate(() => OP.debug.Fight.paused === false), 'tapping pause again did not resume');
+    await page.touchscreen.tap(pb.x + pb.width / 2, pb.y + pb.height / 2);
+    check(await waitFor(page, () => OP.debug.Fight.paused === true, 5000), 'tapping pause did not pause'); await sleep(250);
+    await page.touchscreen.tap(pb.x + pb.width / 2, pb.y + pb.height / 2);
+    check(await waitFor(page, () => OP.debug.Fight.paused === false, 5000), 'tapping pause again did not resume'); await sleep(250);
     // mash every action button: the page must stay at 1x and the buttons must stay on screen
     for (const sel of ['.b-l', '.b-h', '.b-s', '.b-x', '.b-a', '.b-t']) {
       const bx = await page.locator('#touch ' + sel).boundingBox();
@@ -132,6 +139,77 @@ const INSTRUMENT = () => {
     check(Math.abs(scale - 1) < 0.01, `page zoomed to ${scale}x after rapid taps`);
     check(errors.length === 0, 'page errors: ' + errors.join(' | '));
     await ctx.close();
+  });
+
+  await test('phone: the stick walks, runs, jumps and follows the thumb; a thumb can slide from button to button', async (check) => {
+    const ctx = await browser.newContext({ ...devices['iPhone SE landscape'] }), page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(URL); await waitFor(page, () => window.OP && OP.Journey, 20000);
+    await page.evaluate(() => { OP.settings.voice = false; OP.settings.flat = true; OP.debug.startFight({ mode: 'training', level: 0, dummy: { guard: 'none' }, teams: [{ chars: ['luffy', 'nami'], pal: [0, 0], ctrl: 'p1' }, { chars: ['zoro', 'chopper'], pal: [0, 0], ctrl: 'cpu' }] }); });
+    check(await waitFor(page, () => OP.debug.scene === OP.debug.Fight && OP.debug.Fight.m && OP.debug.Fight.m.phase === 'fight', 20000), 'the fight never started');
+    const vp = page.viewportSize(), sizes = await page.evaluate(() => [...document.querySelectorAll('#buttons button')].map((b) => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), r.width, r.height, r.left, r.top, r.right, r.bottom]; }));
+    for (const [n, w, h, l, t, r, b] of sizes) { check(w >= 56 && h >= 56, `${n} is only ${w.toFixed(0)}x${h.toFixed(0)} px`); check(l >= 0 && t >= 0 && r <= vp.width + 1 && b <= vp.height + 1, `${n} is off the screen`); }
+    for (let i = 0; i < sizes.length; i++) for (let j = 0; j < i; j++) { const [n, w, , l, t] = sizes[i], [k, w2, , l2, t2] = sizes[j], d = Math.hypot(l + w / 2 - l2 - w2 / 2, t + w / 2 - t2 - w2 / 2); check(d >= (w + w2) / 2 - 1, `${n} and ${k} overlap`); }
+    // pointer events by hand: what a thumb does
+    await page.evaluate(() => { window.thumb = (sel, type, x, y, id) => document.querySelector(sel).dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true })); Element.prototype.setPointerCapture = () => {}; });
+    const zone = await page.locator('#stick-zone').boundingBox(), cx = zone.x + zone.width * 0.45, cy = zone.y + zone.height * 0.6, me = () => page.evaluate(() => { const f = OP.debug.Fight.m.teams[0].point; return { x: f.x, y: f.y, state: f.state, air: f.air }; });
+    const stick = (type, dx, dy) => page.evaluate(([t, x, y]) => thumb('#stick-zone', t, x, y, 7), [type, cx + dx, cy + dy]);
+    await stick('pointerdown', 0, 0); await stick('pointermove', 26, 0); check(await waitFor(page, () => OP.debug.Fight.m.teams[0].point.state === 'walk', 5000), 'pushing the stick a little does not walk');
+    await stick('pointermove', 90, 0); check(await waitFor(page, () => OP.debug.Fight.m.teams[0].point.state === 'run', 5000), 'pushing it all the way does not run');
+    await stick('pointermove', 40, 0); await stick('pointermove', 0, 0); check(await waitFor(page, () => OP.debug.Fight.m.teams[0].point.vx < -0.2, 5000), 'turning round needs the thumb to go all the way back: the stick does not follow it');
+    await stick('pointermove', 20, -80); check(await waitFor(page, () => OP.debug.Fight.m.teams[0].point.air, 5000), 'pushing up does not jump'); await stick('pointerup', 20, -80);
+    check(await waitFor(page, () => ['idle', 'guard'].includes(OP.debug.Fight.m.teams[0].point.state), 5000), `still ${(await me()).state} after letting go`);
+    const mid = (n) => { const [, w, h, l, t] = sizes.find((s) => s[0] === n); return [l + w / 2, t + h / 2]; };
+    await page.evaluate(([[a, b], [c, d]]) => { window.__moves = []; const m = OP.debug.Fight.m, on = m.on; m.on = (w, f, i) => { if (w === 'move' && f === m.teams[0].point) __moves.push(i); if (on) on(w, f, i); }; thumb('#buttons .b-l', 'pointerdown', a, b, 8); setTimeout(() => thumb('#buttons .b-l', 'pointermove', c, d, 8), 700); setTimeout(() => thumb('#buttons .b-l', 'pointerup', c, d, 8), 1100); }, [mid('L'), mid('H')]);
+    check(await waitFor(page, () => __moves.includes('L') && __moves.includes('H'), 6000), 'sliding from L to H gives ' + await page.evaluate(() => __moves.join(' ')));
+    check(errors.length === 0, 'page errors: ' + errors.join(' | ')); await ctx.close();
+  });
+
+  await test('voyage: from the title to a won battle with the keyboard; the stars are still there after a reload', async (check) => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }), errors = []; page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(URL); await waitFor(page, () => window.OP && OP.Journey, 20000); await page.evaluate(() => { OP.settings.voice = false; OP.settings.flat = true; });
+    const until = (what, f, ms = 15000) => waitFor(page, f, ms).then((ok) => check(ok, what)), key = async (k) => { await page.keyboard.press(k, { delay: 60 }); await sleep(260); };
+    await key('Enter'); await until('no menu after the title', () => OP.debug.scene === OP.debug.Menu); await sleep(400);
+    await key('Enter'); await until('VOYAGE does not open the crew pick or the chart', () => OP.debug.scene === OP.debug.Select || OP.debug.scene === OP.Journey.Map);
+    if (await page.evaluate(() => OP.debug.scene === OP.Journey.Map)) { await sleep(300); await key('Enter'); }
+    await until('no crew pick', () => OP.debug.scene === OP.debug.Select); await sleep(300); await key('Enter'); await key('d'); await key('Enter');
+    await until('the crew is not saved', () => (OP.Voyage.load().crew || []).length === 2);
+    for (let i = 0; i < 8 && !(await page.evaluate(() => OP.debug.scene === OP.debug.Fight)); i++) { await key('Enter'); await sleep(500); }
+    await until('the battle never starts', () => OP.debug.scene === OP.debug.Fight && OP.debug.Fight.m.phase === 'fight', 25000);
+    check(await page.evaluate(() => OP.debug.Fight.m.teams[1].members[0].def.id === OP.Voyage.BATTLES[0].foes[0]), 'the wrong foe is waiting');
+    await page.evaluate(() => { const m = OP.debug.Fight.m; m.stats.best[0] = 20; for (const f of m.teams[1].members) f.hp = 1; window.__go = setInterval(() => { const a = m.teams[0].point, b = m.teams[1].point; if (m.phase !== 'fight') return; a.hp = a.maxHp; if (b.alive && b.onScreen && a.actionable()) { a.x = b.x - 0.7; a.startMove('H', m); } }, 120); });
+    await until('the battle never ends', () => OP.debug.scene === OP.debug.Results, 60000); await page.evaluate(() => clearInterval(__go));
+    check(await page.evaluate(() => { const v = OP.Voyage.load(); return v.at === 1 && v.stars[0] === 7; }), 'the win was not saved: ' + await page.evaluate(() => JSON.stringify(OP.Voyage.load())));
+    await page.reload(); await waitFor(page, () => window.OP && OP.Journey, 20000); check(await page.evaluate(() => OP.Voyage.total(OP.Voyage.load()) === 3), 'the stars are gone after a reload');
+    check(errors.length === 0, 'page errors: ' + errors.join(' | ')); await page.close();
+  });
+
+  await test('places: all seven are drawn in 3D behind the fight; without 3D graphics the flat deck takes over', async (check) => {
+    const page = await browser.newPage({ viewport: { width: 640, height: 360 } }), errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (c) => { if (c.type() === 'error' && !/404|favicon/.test(c.text())) errors.push(c.text()); });
+    await page.goto(URL); await waitFor(page, () => window.OP && OP.Journey, 20000); await page.evaluate(() => { OP.settings.voice = false; });
+    check(await page.evaluate(() => OP.World.ok), 'no 3D graphics in this browser'); const seen = new Set();
+    for (const id of await page.evaluate(() => OP.PLACES)) {
+      await page.evaluate((p) => { OP.debug.startFight({ mode: 'cpu', level: 2, place: p, teams: [{ chars: ['luffy', 'usopp'], pal: [0, 0], ctrl: 'cpu' }, { chars: ['zoro', 'chopper'], pal: [0, 0], ctrl: 'cpu' }] }); OP.Stage.use(p); OP.World.painted = false; }, id);
+      check(await waitFor(page, () => OP.Stage.ready && OP.World.painted && OP.debug.Fight.m.frame > 20, 30000), `${id}: never appears`);
+      const look = await page.evaluate(() => { const c = document.querySelector('canvas'), t = document.createElement('canvas'); t.width = 32; t.height = 18; const x = t.getContext('2d'); x.drawImage(c, 0, 0, 32, 18); const d = x.getImageData(0, 0, 32, 18).data; let r = 0, g = 0, b = 0, lo = 255, hi = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; const l = (d[i] + d[i + 1] + d[i + 2]) / 3; lo = Math.min(lo, l); hi = Math.max(hi, l); } const n = d.length / 4; return { rgb: [r / n, g / n, b / n].map((v) => Math.round(v / 6)).join(), range: hi - lo }; });
+      check(look.range > 60, `${id}: the picture is empty (range ${look.range.toFixed(0)})`); seen.add(look.rgb);
+    }
+    check(seen.size >= 6, `only ${seen.size} of the 7 places look different`); check(errors.length === 0, 'page errors: ' + errors.join(' | ')); await page.close();
+    const flat = await browser.newPage({ viewport: { width: 640, height: 360 } }), e2 = []; flat.on('pageerror', (e) => e2.push(e.message));
+    await flat.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
+    await flat.goto(URL); await waitFor(flat, () => window.OP && OP.Journey, 20000); await flat.evaluate(() => { OP.settings.voice = false; OP.UI.fight(OP.Voyage.match(0, ['luffy', 'zoro'], 0)); });
+    check(await waitFor(flat, () => OP.debug.scene === OP.debug.Fight && OP.debug.Fight.m.phase === 'fight', 30000), 'no fight without 3D graphics'); check(e2.length === 0, 'errors without 3D graphics: ' + e2.join(' | ')); await flat.close();
+  });
+
+  await test('two players on one keyboard, every lesson opens, menus and options', async (check) => {
+    const page = await browser.newPage({ viewport: { width: 960, height: 540 } }), errors = []; page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(URL); await waitFor(page, () => window.OP && OP.Journey, 20000);
+    await page.evaluate(() => { OP.settings.voice = false; OP.settings.flat = true; OP.debug.startFight({ mode: 'versus', level: 1, teams: [{ chars: ['sanji', 'nami'], pal: [0, 0], ctrl: 'p1' }, { chars: ['sanji', 'usopp'], pal: [1, 1], ctrl: 'p2' }] }); });
+    check(await waitFor(page, () => OP.debug.Fight.m.phase === 'fight', 20000), 'the match never starts'); await page.keyboard.down('a'); await page.keyboard.down('ArrowRight'); await sleep(900);
+    const x = await page.evaluate(() => OP.debug.Fight.m.teams.map((t) => t.point.x)); await page.keyboard.up('a'); await page.keyboard.up('ArrowRight'); check(x[0] < -2.2 && x[1] > 2.2, `they did not both walk apart (${x.map((v) => v.toFixed(1))})`);
+    for (let i = 0; i < 7; i++) { await page.evaluate((k) => OP.Journey.LessonList.start(k), i); check(await waitFor(page, () => OP.debug.scene === OP.debug.Fight && OP.debug.Fight.m.lesson && OP.debug.Fight.m.phase === 'fight', 20000), `lesson ${i + 1} does not start`); await sleep(200); }
+    const names = await page.evaluate(() => { OP.debug.go(OP.debug.Menu); return OP.debug.menu; });
+    for (let i = 0; i < names.length; i++) { if (/ALL GAMES/i.test(names[i])) continue; await page.evaluate((k) => { OP.debug.go(OP.debug.Menu); OP.debug.Menu.sel = k; }, i); await sleep(350); await page.keyboard.press('Enter', { delay: 60 }); check(await waitFor(page, () => OP.debug.scene !== OP.debug.Menu, 4000), `${names[i]} opens nothing`); await sleep(300); await page.keyboard.press('ArrowDown', { delay: 60 }); await sleep(100); await page.keyboard.press('Escape', { delay: 60 }); check(await waitFor(page, () => OP.debug.scene === OP.debug.Menu, 6000), `Escape does not leave ${names[i]}`); }
+    check(errors.length === 0, 'page errors: ' + errors.join(' | ')); await page.close();
   });
 
   await browser.close();

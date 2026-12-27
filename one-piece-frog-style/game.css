@@ -7,25 +7,30 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 
 #touch { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
 #touch[hidden] { display: none; }
-#stick-zone { position: absolute; left: 0; bottom: 0; width: 45%; height: 70%; pointer-events: auto; touch-action: none; }
+#stick-zone { position: absolute; left: 0; bottom: 0; width: 46%; height: 76%; pointer-events: auto; touch-action: none; }
 #stick-zone .hint { position: absolute; left: max(24px, env(safe-area-inset-left)); bottom: 18px; color: rgba(255,255,255,.35); font-size: 16px; letter-spacing: 2px; }
 #stick { position: absolute; left: 110px; top: 60%; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%;
-  background: rgba(255,255,255,.08); border: 3px solid rgba(255,255,255,.25); opacity: .55; transition: opacity .15s; }
+  background: rgba(255,255,255,.08); border: 3px solid rgba(255,255,255,.25); opacity: .32; transition: opacity .15s; }
 #stick.on { opacity: 1; }
 #knob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff7c2, #e8c547 60%, #b8901e); border: 3px solid #1b1216; }
 
-#buttons { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 270px; height: 230px; pointer-events: none; }
+/* The six buttons sit on an arc under the right thumb; L, the one that is tapped most, is nearest. All are at least
+   60 px wide, also on the smallest phones. */
+#buttons { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); width: 268px; height: 214px; pointer-events: none; }
 #buttons button { position: absolute; pointer-events: auto; touch-action: none; border-radius: 50%; border: 3px solid #1b1216; color: #fff;
   font: 20px Bangers, Impact, sans-serif; letter-spacing: 1px; text-shadow: 0 2px 0 #1b1216; opacity: .7; padding: 0;
-  box-shadow: 0 4px 0 rgba(0,0,0,.45); -webkit-tap-highlight-color: transparent; }
-#buttons button.on { transform: translateY(3px) scale(.95); box-shadow: 0 1px 0 rgba(0,0,0,.45); opacity: 1; filter: brightness(1.25); }
-.b-l { width: 74px; height: 74px; right: 176px; bottom: 20px; background: #3b82d6; }
-.b-h { width: 74px; height: 74px; right: 96px; bottom: 64px; background: #d62828; }
-.b-s { width: 86px; height: 86px; right: 4px; bottom: 100px; background: #f08a1c; font-size: 24px !important; }
-.b-x { width: 70px; height: 70px; right: 0; bottom: 8px; background: #b03ad6; font-size: 16px !important; }
-.b-a { width: 60px; height: 60px; right: 196px; bottom: 116px; background: #2f9a4a; font-size: 14px !important; }
-.b-t { width: 60px; height: 60px; right: 120px; bottom: 160px; background: #555c75; font-size: 16px !important; }
+  box-shadow: 0 4px 0 rgba(0,0,0,.45), inset 0 6px 10px rgba(255,255,255,.25), inset 0 -8px 12px rgba(0,0,0,.25); -webkit-tap-highlight-color: transparent; }
+#buttons button.off { opacity: .34; }
+#buttons button.on { transform: translateY(3px) scale(.95); box-shadow: 0 1px 0 rgba(0,0,0,.45); opacity: 1; filter: brightness(1.3); }
+#buttons button.hot { opacity: 1; animation: hot 1s infinite alternate; }
+@keyframes hot { from { box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 4px 1px rgba(255,225,77,.5); } to { box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 16px 6px rgba(255,225,77,.95); } }
+.b-l { width: 88px; height: 88px; right: 98px; bottom: 4px; background: #3b82d6; font-size: 34px !important; }
+.b-h { width: 82px; height: 82px; right: 4px; bottom: 34px; background: #d62828; font-size: 32px !important; }
+.b-s { width: 82px; height: 82px; right: 72px; bottom: 112px; background: #f08a1c; font-size: 28px !important; }
+.b-x { width: 66px; height: 66px; right: 0; bottom: 136px; background: #b03ad6; font-size: 17px !important; }
+.b-a { width: 62px; height: 62px; right: 198px; bottom: 52px; background: #2f9a4a; font-size: 14px !important; }
+.b-t { width: 62px; height: 62px; right: 164px; bottom: 124px; background: #555c75; font-size: 18px !important; }
 #pause-btn { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); pointer-events: auto;
   width: 38px; height: 30px; border-radius: 8px; border: 2px solid rgba(255,255,255,.35); background: rgba(20,20,40,.45); color: rgba(255,225,77,.85);
   font: 16px Bangers, Impact, sans-serif; padding: 0; opacity: .7; -webkit-tap-highlight-color: transparent; touch-action: none; }
@@ -39,6 +44,5 @@ canvas#game { position: fixed; inset: 0; display: block; touch-action: none; }
 .noscript { color: #fff; padding: 24px; font-family: sans-serif; }
 
 @media (max-height: 420px) {
-  #buttons { transform: scale(.82); transform-origin: bottom right; }
   #stick { width: 110px; height: 110px; margin: -55px 0 0 -55px; }
 }

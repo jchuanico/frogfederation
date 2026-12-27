@@ -22,9 +22,9 @@ The **games** link in the site menu opens [`games/`](games/), a menu of Frog Fed
 New games go in their own folder and get a card on that page.
 
 ### One Piece Frog Style
-A fan-made (non-commercial) One Piece tag fighting game lives in
-[`one-piece-frog-style/`](one-piece-frog-style/). You can play it at
-https://frogfederation.ca/one-piece-frog-style/ on a keyboard, gamepad, or phone.
+A fan-made (non-commercial) One Piece tag fighting game: a voyage of twelve battles through seven places,
+short lessons, quick battles and two players on one keyboard:
+[`one-piece-frog-style/`](one-piece-frog-style/), https://frogfederation.ca/one-piece-frog-style/ (keyboard, gamepad or phone).
 ONE PIECE © Eiichiro Oda / Shueisha, Toei Animation.
 
 ### Tank Dynamics

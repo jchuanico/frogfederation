@@ -7,6 +7,9 @@
  *   - jump-ins, cross-ups and anti-airs
  *   - character mechanics (Luffy's bounce juggle, Sanji's burn, Usopp's homing shot,
  *     Chopper's forms, Zoro's distinct normals, Japanese call-outs)
+ *   - body physics: quick jumps, momentum, sliding, walls, tumbling bodies that land flat
+ *   - the fight system: tap combos, chases, clashes, perfect guards, guard breaks, landings, Break Free
+ *   - the voyage (rules, stars, helping hand) and every lesson, played by a script
  *   - full CPU-vs-CPU matches with every character, rendered into a mock canvas, with no
  *     crashes, no NaN state and the camera keeping the action on screen.
  * Usage: node one-piece-frog-style/tests/run.js [--quick]
@@ -18,7 +21,7 @@ const vm = require('vm');
 
 const QUICK = process.argv.includes('--quick');
 const ROOT = path.join(__dirname, '..', 'js');
-const FILES = ['core.js', 'audio.js', 'input.js', 'draw.js', 'characters.js', 'fighter.js', 'stage.js', 'ai.js', 'match.js', 'hud.js'];
+const FILES = ['core.js', 'audio.js', 'input.js', 'draw.js', 'characters.js', 'body.js', 'fighter.js', 'places.js', 'stage.js', 'ai.js', 'match.js', 'fx.js', 'hud.js', 'voyage.js'];
 
 // ---------- sandbox ----------
 function loadGame() {
@@ -280,7 +283,10 @@ test('jumping over a standing opponent crosses up instead of sliding off', () =>
   for (const id of IDS) {
     const env = arena(id, 'zoro', { ax: -0.9, bx: 0 });
     const A = env.A;
-    putInAir(A, 0.01, Math.sqrt(2 * OP.G * A.def.jumpH)); A.vx = 2.6;
+    // a real jump: up and forward on the stick, let go on the way down
+    env.ta.input = { up: true, right: true };
+    run(env.m, 12, () => A.air);
+    env.ta.input = { right: true };
     run(env.m, 120, () => !A.air);
     check(A.x > env.B.x, `${id} could not jump over (landed at ${A.x.toFixed(2)} vs ${env.B.x.toFixed(2)})`);
   }
@@ -511,6 +517,122 @@ test('voices: every line has a recorded clip; playback is safe without audio', (
 });
 
 // =====================================================================
+// ---------- bodies ----------
+test('physics: jumps are quick, and the bigger the mass the shorter the flight from a blow', () => {
+  for (const id of IDS) {
+    const { m, A, ta } = arena(id, id === 'luffy' ? 'zoro' : 'luffy', { ax: -5, bx: 5 }); ta.input = { up: true }; run(m, 3); ta.input = {};
+    let top = 0, n = 0; run(m, 120, () => { n++; top = Math.max(top, A.y); return n > 8 && !A.air; });
+    check(n >= 30 && n <= 58, `${id}: a jump takes ${n} frames`); check(top > 1 && top < 2.6, `${id}: jumps ${top.toFixed(2)} m high`);
+  }
+  const fly = (id) => { const { m, A, B } = arena('luffy', id); A.startMove('H', m); run(m, 60, () => B.state === 'hitstun'); const x = B.x; run(m, 60); return B.x - x; };
+  const light = fly('nami'), heavy = fly('zoro'); check(light > heavy, `a heavy blow moves Nami ${light.toFixed(2)} m and Zoro ${heavy.toFixed(2)} m`);
+});
+test('physics: a run builds up, slides to a stop, and carries into a jump; ice makes the slide longer', () => {
+  const slide = (grip) => { const { m, A, ta } = arena('luffy', 'zoro', { ax: -7, bx: 7 }); m.rules.grip = grip; ta.input = { right: true, run: true }; run(m, 26); const v = A.vx, x = A.x; ta.input = {}; run(m, 60); return { v, d: A.x - x }; };
+  const a = slide(1), b = slide(0.32); check(a.v > 4, `running speed is ${a.v.toFixed(1)} m/s`); check(a.d > 0.1 && a.d < 1.5, `stops after ${a.d.toFixed(2)} m`); check(b.d > a.d * 1.8, `on ice he stops after ${b.d.toFixed(2)} m instead of ${a.d.toFixed(2)}`);
+  const leap = (runUp) => { const { m, A, ta } = arena('luffy', 'zoro', { ax: -7, bx: 7 }); if (runUp) { ta.input = { right: true, run: true }; run(m, 26); } ta.input = { right: true, up: true }; run(m, 8); const x = A.x; run(m, 80, () => !A.air); return A.x - x; };
+  check(leap(true) > leap(false) * 1.2, 'a running jump should go further than a standing one');
+  const thin = (g) => { const { m, A, ta } = arena('luffy', 'zoro', { ax: -5, bx: 5 }); m.rules.gravity = g; ta.input = { up: true }; run(m, 3); ta.input = {}; let top = 0; run(m, 100, () => { top = Math.max(top, A.y); return false; }); return top; };
+  check(thin(0.68) > thin(1) * 1.25, 'thin air should let him jump higher');
+});
+test('physics: bodies that are knocked out of the air tumble, land on the deck and never sink into it', () => {
+  for (const id of IDS) {
+    const { m, A, B } = arena('luffy', id); A.team.meter = 3000; A.startMove('X', m); let low = 9, air = 0, down = false;
+    run(m, 420, () => { if (B.air && B.state === 'hitstun') air++; if (B.J && !B.air) low = Math.min(low, ...['head', 'hip', 'ftF', 'ftB', 'haF', 'haB'].map((k) => B.toWorld(B.J[k])[1])); if (B.state === 'knockdown') down = true; return down && B.state === 'idle'; });
+    check(air > 20, `${id}: hardly flew (${air} frames)`); check(down, `${id}: never lay on the deck`); check(low > -0.14, `${id}: a limb is ${(-low).toFixed(2)} m under the deck`); check(B.state === 'idle' && Math.abs(B.rot) < 1, `${id}: did not get back on his feet (${B.state}, turned ${B.rot | 0} degrees)`);
+  }
+});
+test('physics: a hard blow near the end of the stage slams him into it', () => {
+  const { m, A, B } = arena('luffy', 'sanji', { ax: 5.6, bx: 6.6 }); A.startMove('sN', m); run(m, 160);
+  check(m.stats.walls >= 1, 'no wall slam'); check(Math.abs(B.x) <= OP.STAGE_HALF, 'he left the stage');
+});
+
+// ---------- the fight system ----------
+test('tapping L alone gives a combo that ends in a special (every character)', () => {
+  for (const id of IDS) {
+    const { m, ta, log } = arena(id, id === 'zoro' ? 'luffy' : 'zoro', { ax: -0.45, bx: 0.45 }); let best = 0;
+    for (let i = 0; i < 200; i++) { ta.input = { L: i % 9 < 2 }; m.tick(); best = Math.max(best, ta.combo.hits); }
+    const keys = log.filter((h) => h.att.team === ta && !h.blocked).map((h) => h.mv.key); check(best >= 4, `${id}: best combo ${best} (${keys.join(' ')})`); check(keys.some((k) => /^s/.test(k)), `${id}: no special in it (${keys.join(' ')})`);
+  }
+});
+test('a launcher throws him up and holding up leaps after him for hits in the air', () => {
+  for (const id of IDS) {
+    const { m, A, B, ta, log } = arena(id, id === 'zoro' ? 'luffy' : 'zoro', { ax: -0.45, bx: 0.45 }); A.startMove('cH', m); let up = 0;
+    for (let i = 0; i < 150; i++) { ta.input = { up: true, L: A.air && i % 8 < 2 }; if (A.move && A.move.key === 'cH' && !A.connected) ta.input = {}; m.tick(); up = Math.max(up, B.y); }
+    check(up > 1.2, `${id}: only ${up.toFixed(2)} m up`); check(log.some((h) => h.att === A && h.mv.air && !h.blocked), `${id}: no hit in the air`);
+  }
+});
+test('two blows that meet clash: nobody is hurt and both are pushed back', () => {
+  let n = 0; for (const [a, b] of [['luffy', 'zoro'], ['zoro', 'sanji'], ['sanji', 'luffy'], ['nami', 'zoro']]) for (const gap of [0.9, 1.1, 1.3, 1.5]) { const { m, A, B } = arena(a, b, { ax: -gap / 2, bx: gap / 2 }); A.startMove('H', m); B.startMove('H', m); run(m, 26); if (m.stats.clashes) { n++; check(A.hp === A.maxHp && B.hp === B.maxHp, `${a}/${b}: a clash hurt somebody`); } }
+  check(n >= 2, `only ${n} of 16 pairs of heavy blows clashed`);
+});
+test('guard: just in time is a perfect guard (no damage, quicker), too much of it breaks the guard', () => {
+  const guard = (early) => { const { m, A, B, tb } = arena('luffy', 'sanji', { ax: -0.5, bx: 0.5 }); const mv = A.def.moves.sF; A.startMove('sF', m); for (let i = 0; i < 60 && !m.stats.blocks; i++) { tb.input = { right: early || A.mt >= mv.startup - 3 }; m.tick(); } return { p: m.stats.perfect, b: m.stats.blocks, hp: B.maxHp - B.hp }; };
+  const held = guard(true), just = guard(false); check(held.b === 1 && held.p === 0, 'holding the guard early should be a normal guard'); check(just.p === 1 && just.hp === 0, `pressing back just in time gave ${just.p} perfect guards and ${just.hp} damage`);
+  const { m, A, B, tb } = arena('zoro', 'sanji', { ax: -0.5, bx: 0.5 }); tb.input = { right: true }; run(m, 12); let broke = -1; for (let i = 0; i < 1200 && broke < 0; i++) { if (A.state === 'idle') { B.x = A.x + 1; A.startMove('H', m); } m.tick(); if (m.stats.crushes) broke = i; }
+  check(broke > 60, `the guard broke after ${broke} frames`); check(B.state === 'hitstun' && B.react === 'dizzy', 'a broken guard should leave him dizzy');
+});
+test('falling: a button in time lands him on his feet, and picks him up from the deck sooner', () => {
+  const raw = OP.Input.raw; let inp = {}; OP.Input.raw = () => Object.assign(OP.Input.blank(), inp);
+  const time = (press) => {
+    const m = new OP.Match({ mode: 'cpu', level: 1, seed: 9, teams: [{ chars: ['luffy', 'zoro'], pal: [0, 0], ctrl: 'p1' }, { chars: ['sanji', 'nami'], pal: [0, 0], ctrl: 'cpu' }] }); inp = {};
+    m.phase = 'fight'; const [ta, tb] = m.teams, A = ta.point, B = tb.point; A.state = B.state = 'idle'; tb.ai.think = () => OP.Input.blank(); A.x = -0.5; B.x = 0.5; B.startMove('cH', m);
+    run(m, 60, () => A.state === 'hitstun'); let t = 0; for (; t < 300 && !(t > 5 && (A.state === 'idle' || (A.state === 'air' && A.flipT > 0 && !A.helpless))); t++) { inp = { L: press && t % 6 < 2 }; m.tick(); } return { t, techs: m.stats.techs };
+  };
+  const slow = time(false), fast = time(true); check(fast.techs >= 1, 'no landing on his feet'); check(fast.t < slow.t, `up after ${fast.t} frames with a press, ${slow.t} without`); OP.Input.raw = raw;
+});
+test('Break Free: a full bar bursts out of a combo and pushes the other one away', () => {
+  const { m, A, B, ta, tb } = arena('luffy', 'zoro', { ax: -0.45, bx: 0.45 }); tb.meter = 1000; let free = -1;
+  for (let i = 0; i < 160 && free < 0; i++) { ta.input = { L: i % 9 < 2 }; tb.input = { X: B.comboTaken >= 2 && i % 4 < 2 }; m.tick(); if (m.stats.breaks) free = i; }
+  check(free > 0, 'he never broke free'); check(tb.meter < 1000, 'it was free of charge'); check(B.state !== 'hitstun' && B.invuln > 0, 'he should be safe for a moment'); run(m, 20); check(Math.abs(A.x - B.x) > 1.2, 'the attacker was not pushed away');
+});
+test('the easy helper guards for you when you stand still, and only then', () => {
+  const m = new OP.Match({ mode: 'voyage', level: 0, seed: 3, teams: [{ chars: ['luffy', 'nami'], pal: [0, 0], ctrl: 'p1' }, { chars: ['zoro', 'usopp'], pal: [0, 0], ctrl: 'cpu' }] }), raw = OP.Input.raw; let inp = {}; OP.Input.raw = () => Object.assign(OP.Input.blank(), inp);
+  m.phase = 'fight'; const [ta, tb] = m.teams, A = ta.point, B = tb.point; A.state = B.state = 'idle'; tb.ai.think = () => OP.Input.blank(); const hit = (i) => { A.x = -0.5; B.x = 0.5; A.hp = A.maxHp; inp = i; B.startMove('H', m); run(m, 40); inp = {}; run(m, 60); return A.maxHp - A.hp; };
+  const still = hit({}), walk = hit({ right: true }); check(still < 15, `standing still cost ${still}`); check(walk > still, 'walking into a blow should hurt'); OP.settings.autoGuard = 'off'; check(hit({}) > 15, 'switched off it still guarded'); OP.settings.autoGuard = 'easy'; OP.Input.raw = raw;
+});
+test('the same seed plays the same match again', () => {
+  const go = () => { const m = new OP.Match({ mode: 'cpu', level: 1.4, seed: 4711, teams: [{ chars: ['luffy', 'usopp'], pal: [0, 0], ctrl: 'cpu' }, { chars: ['zoro', 'chopper'], pal: [0, 0], ctrl: 'cpu' }] }); run(m, 2400); return m.fighters.map((f) => [f.def.id, f.x.toFixed(6), f.y.toFixed(6), f.hp].join()).join('|'); };
+  const a = go(), b = go(); check(a === b, `${a}\n        ${b}`);
+});
+test('the camera: a heavy blow kicks it in for a moment and the big moves swing it, without losing anyone', () => {
+  const { m, A } = arena('luffy', 'zoro', { ax: -0.6, bx: 0.6 }); OP.settings.cutins = 'all'; A.team.meter = 3000; run(m, 40); const z = m.cam.zoom; A.startMove('X', m); let yaw = 0, punch = 0; run(m, 300, () => { yaw = Math.max(yaw, Math.abs(m.cam.yaw)); punch = Math.max(punch, m.cam.punch); return false; }); OP.settings.cutins = 'off';
+  check(yaw > 0.08 && yaw < 0.5, `the place swung by ${yaw.toFixed(2)}`); check(punch > 0.02, 'the blow did not kick the camera'); run(m, 200); check(Math.abs(m.cam.yaw) < 0.02 && m.cam.punch === 0, 'the camera did not settle'); check(m.cam.zoom > 0 && z > 0, 'no zoom');
+});
+
+// ---------- voyage and lessons ----------
+test('the voyage: battles, rules, stars, the helping hand and what is saved', () => {
+  const V = OP.Voyage, B = V.BATTLES; let mem = {}; const g = OP.store.get, st = OP.store.set; OP.store.get = (k, d) => (k in mem ? JSON.parse(mem[k]) : d); OP.store.set = (k, v) => { mem[k] = JSON.stringify(v); };
+  check(B.length === 12, `${B.length} battles`); check(new Set(B.map((b) => b.place)).size === 7, 'seven places'); let last = -1;
+  for (const [i, b] of B.entries()) { check(OP.PLACES.includes(b.place), `${b.name}: no place ${b.place}`); check(b.foes.length === 2 && b.foes[0] !== b.foes[1] && b.foes.every((id) => IDS.includes(id)), `${b.name}: foes ${b.foes}`); check(b.level >= last, `${b.name} is easier than the one before`); last = b.level; const c = V.match(i, ['luffy', 'zoro']); const m = new OP.Match(c); for (const k in b.rules || {}) check(JSON.stringify(m.rules[k]) === JSON.stringify(b.rules[k]), `${b.name}: rule ${k} does not arrive`); check(m.timer === m.rules.time * 60 && m.teams[1].meter === m.rules.meter[1], `${b.name}: clock or meter`); }
+  let s = V.load(); check(s.at === 0 && s.crew === null && V.total(s) === 0, 'a new voyage should be empty'); s.crew = ['nami', 'usopp']; V.save(s);
+  V.finish(s, 0, 0); s = V.load(); check(s.lost === 1 && s.at === 0, 'a lost try should be counted'); const a = V.match(1, s.crew, 0, 1), h = V.match(1, s.crew, 3, 1); check(h.level < a.level || h.level === 0, 'help lowers the level'); check(h.rules.take[0] < a.rules.take[0], 'help softens the blows');
+  let r = V.finish(s, 0, 5); s = V.load(); check(r.next === 1 && s.at === 1 && s.lost === 0 && s.stars[0] === 5 && r.fresh === 5, 'winning should open the next battle'); r = V.finish(s, 0, 3); s = V.load(); check(s.stars[0] === 7 && r.fresh === 2 && s.at === 1, 'stars add up and nothing opens twice');
+  for (let i = 1; i < 12; i++) r = V.finish(s, i, 1); check(r.cup && s.won && r.next === null, 'the last battle wins the voyage'); check(!V.finish(s, 11, 7).cup, 'it is only won once');
+  mem.voyage = '{"crew":["luffy","nobody"],"at":99,"stars":[1]}'; s = V.load(); check(s.crew === null && s.at === 11 && s.stars.length === 12, 'a damaged save should be repaired'); OP.store.get = g; OP.store.set = st;
+  const m = new OP.Match(V.match(2, ['luffy', 'zoro'])); m.winner = m.teams[0]; m.stats.best[0] = B[2].combo; check(V.judge(m, 2) === 7, 'three stars'); m.teams[0].members[1].hp = 0; m.stats.best[0] = 1; check((V.judge(m, 2) & 4) === 0, 'no combo star'); m.winner = m.teams[1]; check(V.judge(m, 2) === 0, 'a lost battle has no stars');
+});
+test('every lesson can be finished by doing what it says', () => {
+  const raw = OP.Input.raw; let inp = {}; OP.Input.raw = () => Object.assign(OP.Input.blank(), inp);
+  OP.LESSONS.forEach((def, i) => {
+    const m = new OP.Match({ mode: 'training', level: 0, seed: 5 + i, dummy: { guard: 'none' }, teams: [{ chars: ['luffy', 'zoro'], pal: [0, 0], ctrl: 'p1' }, { chars: ['usopp', 'chopper'], pal: [0, 0], ctrl: 'cpu' }] }), L = new OP.Lesson(m, i); let f = 0, k = -1, at = 0; const took = [];
+    for (; f < 60 * 90 && !L.over; f++) {
+      if (L.k !== k) { if (k >= 0) took.push(f - at); k = L.k; at = f; }
+      const me = m.teams[0].point, foe = m.teams[1].point, F = foe.x > me.x ? 'right' : 'left', K = foe.x > me.x ? 'left' : 'right', d = Math.abs(foe.x - me.x), t = (f - at) % 100, free = me.actionable(), s = L.step.say, tap = (a, b) => t >= a && t < b; inp = {}; if (L.praise) { if (free && d < 2.5 && d > 1.2) inp[F] = false; m.tick(); L.update(); continue; }
+      const near = (n) => { if (d > n && free && !me.air) { inp[F] = true; return false; } return true; };
+      if (/^Walk/.test(s)) inp[F] = true; else if (/^Step back/.test(s)) inp[K] = true; else if (/^Jump!/.test(s)) inp.up = tap(10, 14); else if (/^Dash/.test(s)) { if (tap(0, 3) || tap(7, 10)) inp[F] = true; }
+      else if (/^Get close and hit/.test(s)) { if (near(1)) inp.L = tap(40, 43); } else if (/^Hit hard/.test(s)) { if (near(1)) inp.H = tap(40, 43); } else if (/again and again/.test(s)) { if (near(0.95) || me.state === 'attack') inp.L = f % 9 < 2; }
+      else if (def.id === 'launch') { const hot = me.state === 'attack' && me.move.key === 'cH'; if (me.air) inp.L = f % 9 < 2; else if (hot) { if (me.connected) inp.up = true; } else if (near(0.95)) { inp.down = tap(30, 50); inp.H = tap(38, 41); } }
+      else if (def.id === 'special') { const dir = /\{F\}/.test(s) ? F : /\{D\}/.test(s) ? 'down' : /\{U\}/.test(s) ? 'up' : null; if (free) { if (dir && tap(48, 52)) inp[dir] = true; } if ((free || me.state === 'jumpsquat') && tap(49, 52)) inp.S = true; }
+      else if (/^They attack/.test(s)) { if (d > 1.6 && foe.state !== 'attack') inp = {}; else inp[K] = true; } else if (/^Perfect/.test(s)) { if (foe.state === 'attack' && foe.mt >= foe.move.startup - 3) inp[K] = true; }
+      else if (/^They guard/.test(s)) { if (near(0.8)) { inp[F] = tap(40, 46); inp.H = tap(42, 45); } } else if (/^Call/.test(s)) inp.A = tap(20, 23); else if (/^Swap/.test(s)) inp.T = tap(20, 23); else if (/^When a bar/.test(s)) inp.X = tap(20, 23); else if (/^Caught/.test(s)) inp.X = me.state === 'hitstun' && me.comboTaken >= 2 && f % 4 < 2;
+      m.tick(); L.update();
+    }
+    check(L.over, `lesson ${i + 1} (${def.name}) got stuck at "${L.step && L.step.say}" (${L.count})`);
+  });
+  OP.Input.raw = raw;
+});
+
 test('full CPU matches with every character: no crashes, no NaN, clean rendering, camera on the action', () => {
   const ctx = mockCtx();
   const pairs = [];

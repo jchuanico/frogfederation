@@ -45,14 +45,31 @@ no Bell, Anti-Manner Kick Course, Usopp Hammer…) that does solid damage and kn
 away to make space. If you're grabbed, press H within 0.2 s to counter: the thrower is knocked
 back and takes a little damage instead.
 
-On phones and tablets, on-screen controls appear automatically: a floating stick on the
-left and buttons on the right. Landscape works best. Press **H** to show hitboxes.
+**Easy combos:** tap **L** again and again: light, light, heavy, special. ↓ + H throws them up; hold ↑ to leap after them.
+
+**Guard:** hold away. A guard put up just before the blow lands is a *perfect guard*: no damage and a quicker answer. Guarding
+too long breaks the guard (the bar under your health). Caught in a combo with a full bar? **Hyper** breaks free. Falling? Any
+button lands you on your feet.
+
+On phones and tablets, on-screen controls appear automatically: a stick on the left that follows the thumb (push it all the
+way to run) and big buttons on the right that a thumb can slide across. Landscape works best. Press **H** to show hitboxes.
 
 ## How it works
 - **Physics** runs on real units: metres, kilograms, and g = 9.81 m/s². Jumps use v = √(2gh),
   knockback is an impulse (Δv = J/m, so heavier fighters fly less), and bodies experience
   quadratic air drag, deck friction, and ground/wall bounces based on restitution
-  (Luffy is rubber, so he bounces most).
+  (Luffy is rubber, so he bounces most). Fighters build up speed, slide to a stop and carry it into jumps and blows.
+  Bodies that are knocked into the air turn around where they were hit, land flat, and get up again. Heads, arms and hips hang
+  on springs (`js/body.js`), so every blow rocks them. All of it runs at a fixed 60 steps a second from one seed: the same
+  seed and buttons play the same match.
+- **Fights** (`js/match.js`, `js/fighter.js`): blows that meet clash, a hit on somebody who is swinging counts more, hard
+  blows near the edge slam into the wall, and long combos get weaker and end by themselves.
+- **Places** (`js/places.js`, `js/world.js`): seven places in 3D, drawn with War of the Warts' engine under the flat fighters,
+  with moving seas, weather and light that also falls on the fighters. Without 3D graphics (or with SCENERY: FLAT in the
+  options) the game uses its flat ship deck.
+- **Voyage and lessons** (`js/voyage.js`, `js/journey.js`): twelve battles, some with rules of their own (ice, thin air, hot
+  sand), three stars each, and a helping hand after a lost try. Seven lessons teach the moves; each step is counted by the
+  real game. Progress stays in the browser.
 - **Hitboxes** are capsules built from the live skeleton every frame, so a
   stretched arm is both the attack and a target. You can see them in Training or with **H**.
 - **Tag team**: tag in, call an assist, recover red health while benched, and use Crew Combos
@@ -66,6 +83,7 @@ left and buttons on the right. Landscape works best. Press **H** to show hitboxe
 `node one-piece-frog-style/tests/run.js` runs the real engine headlessly, with no browser and no
 dependencies. It checks move data and poses, capsule hitbox maths, every attack's reach and
 whiff range, blocking rules, jump-ins, cross-ups and anti-airs, each character mechanic, and
+the body physics, the fight system, every lesson (played by a script), the voyage, and
 full CPU matches for every character, drawn into a mock canvas. The matches also check for
 crashes, NaN values, and the camera losing a fighter. Use `--quick` for a faster run.
 
@@ -73,9 +91,14 @@ crashes, NaN values, and the camera losing a fighter. Use `--quick` for a faster
 `npm i --no-save playwright && npx playwright install chromium`). It checks that the music moves
 to its pre-rendered loop, that audio nodes aren't piling up during a fight (the cause of the old
 stutter), that voice clips play, that the page has no errors, and, on an emulated phone, that the
-touch controls and corner pause button work and rapid taps never zoom the page.
+touch controls, the stick, sliding between buttons and the corner pause button work and rapid taps never zoom the page. It also
+plays the voyage from the title to a won battle, draws all seven places, and starts the game without 3D graphics.
+`browser.js 1/3` runs one of three parts.
 
-GitHub Actions runs both suites on every push (`.github/workflows/game-tests.yml`).
+`node one-piece-frog-style/tools/playtest.js` plays every voyage battle with stand-in players (beginner, regular, expert) and
+prints how often they win and how long it takes; `--check` fails when a battle is out of line.
+
+GitHub Actions runs all of it on every push (`.github/workflows/game-tests.yml`).
 
 ## Adding a character
 Add an entry to `js/characters.js` (stats, palette, stance, moves with frame data and pose

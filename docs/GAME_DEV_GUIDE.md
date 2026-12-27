@@ -293,6 +293,12 @@ How that became a game:
    `places.js`, `models.js`, `machines.js`), and a campaign with five machines, supply crates and weather joined. The rules files
    stayed as they were, plus `bosses.js` and `campaign.js`; extras have their own dice, so old games still replay exactly.
 
+**Lessons from the One Piece Frog Style upgrade (December 2026):** flat drawings sit well in a 3D place when the place's light
+also falls on them (rim, shade and tint per place) and their shadow is laid on the ground. Let a script *do* every lesson in the
+tests: it found one that could not be done. Let stand-in players of three skills play every battle (`tools/playtest.js`), one
+process per core. A screen opened with a key must ignore that key until it is let go, or it picks the first thing by itself.
+On a phone, show the action to the left of the buttons, let the stick follow the thumb, and let a thumb slide across buttons.
+
 ## 12. Prompt template for the next game
 
 > Make a new Frog Federation game called **<name>**. It's like **<reference game>**:
