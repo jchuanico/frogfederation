@@ -72,7 +72,11 @@
     const t = TD.TANKS[setup.sel], bar = (n, v) => `<span>${n}</span><i style="--v:${round(TD.clamp(v, 0.08, 1) * 100)}%"></i>`; $$('.tcard').forEach((c, i) => { c.classList.toggle('on', i === setup.sel); const who = setup.picks.indexOf(TD.TANKS[i].id), k = c.querySelector('.taken'); k.hidden = who < 0; k.textContent = 'P' + (who + 1); }); $('#d-name').textContent = t.name; $('#d-tag').textContent = t.tagline;
     const vals = [['Health', (t.hp - 850) / 300], ['Armour', t.armor / 0.14], ['Speed', (t.speed - 1.4) / 1.4], ['Fuel', (t.fuel - 7) / 9], ['Aim range', (t.aimMax - t.aimMin) / 85]], st = $('#d-stats'); if (!st.children.length) st.innerHTML = vals.map(([n, v]) => bar(n, v)).join(''); else st.querySelectorAll('i').forEach((e, i) => e.style.setProperty('--v', round(TD.clamp(vals[i][1], 0.08, 1) * 100) + '%'));
     $('#d-weapons').innerHTML = t.weapons.map((w, i) => `<li class="${i === 2 ? 'ss' : ''}"><b>${i === 2 ? 'Super' : i + 1}: ${w.name}</b>${w.desc}</li>`).join(''); const who = $('#sel-who'), n = many(); who.textContent = n > 1 ? `Player ${setup.picks.length + 1}, pick!` : ''; who.style.background = TD.TEAM_COLORS[setup.mode === 'camp' ? 0 : setup.picks.length % 4];
+ fitDetail();
   }
+  /** The words must fit in their box, also while the page still shows the device's own, wider letters. */
+  const fitDetail = () => { const d = $('.detail'); d.classList.remove('tight', 'tighter'); for (const c of ['tight', 'tighter']) if (d.scrollHeight > d.clientHeight + 1) d.classList.add(c); };
+  if (document.fonts) document.fonts.addEventListener('loadingdone', fitDetail);
   const pickMap = () => (setup.map === 'random' ? TD.MAPS[floor(random() * TD.MAPS.length)].id : setup.map), DROPS = { crates: true, weather: true };
   $('#btn-ready').onclick = () => {
     const tank = TD.TANKS[setup.sel].id; if (!setup.picks.length) save((g) => { g.favorite = tank; }); if (setup.mode === 'quick') return startMatchmaking(tank); setup.picks.push(tank); if (setup.picks.length < many()) { drawSelect(); return; } const picks = setup.picks.splice(0);

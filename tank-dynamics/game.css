@@ -100,6 +100,8 @@ button, a.med, a.big { font-family: var(--font); -webkit-tap-highlight-color: tr
 .stats span + i { position: relative; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .14); overflow: hidden; } .stats i::after { content: ''; position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(90deg, #6fe38f, var(--gold)); transform: translateX(calc(var(--v) - 100%)); transition: transform .35s; }
 .weapons { list-style: none; margin: 10px 0 0; padding: 0; font-size: 16px; line-height: 1.2; display: flex; flex-direction: column; gap: 6px; }
 .weapons li { background: rgba(255, 255, 255, .09); border-radius: 16px; padding: 6px 14px; } .weapons b { display: block; color: var(--gold); font-size: 17px; } .weapons .ss b { color: #ff9ad9; }
+.tight h3 { font-size: 32px; } .tight .d-tag { font-size: 16px; margin-bottom: 4px; } .tight .stats { font-size: 15px; gap: 0 14px; } .tight .weapons { font-size: 15px; line-height: 1.12; gap: 4px; margin-top: 6px; } .tight .weapons li { padding: 4px 12px; } .tight .weapons b { font-size: 16px; }
+.tighter { padding: 10px 14px; } .tighter .d-tag { display: none; } .tighter .weapons { font-size: 13.5px; letter-spacing: -.2px; } .tighter .weapons li { padding: 3px 10px; } .tighter .weapons b { font-size: 15px; }
 .options { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 #btn-ready { margin-left: auto; min-height: 74px; font-size: 32px; padding: 8px 52px; }
 
