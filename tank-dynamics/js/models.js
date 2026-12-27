@@ -170,6 +170,20 @@
     gun: () => build((b) => { b.ball(0, 0, 0, 0.33, { c: [0.24, 0.3, 0.26, 0], rough: 0.35, metal: 0.4 }, 14); cannon(b, [[0.1, 1.7, 0.18, { c: [0.35, 0.4, 0.36, 0], rough: 0.3, metal: 0.6 }], [0.6, 0.75, 0.24, BRASS], [1.6, 2.05, 0.25, { c: [0.72, 0.3, 0.2, 0], rough: 0.35 }]], 0.16); }),
   };
 
+  /* ================= Professor Snapjaw: a grumpy old snapping turtle with a catalogue ================= */
+  T.prof = {
+    at: { neck: [0, 2.0, 0.1], jaw: [0, 2.2, 0.3], eye: [0.31, 2.72, 0.62], r: 0.23, arm: [0.62, 1.8, 0.15] },
+    face: { out: 0.12, white: [1, 0.97, 0.82, 0], lid: [0.4, 0.5, 0.26, 0], browC: [0.86, 0.86, 0.9, 0] }, wheel: [0.5, 0.5, 0.5], spark: [1, 0.5, 0.2],
+    skin(s) {
+      const G = P0([0.52, 0.62, 0.32, 0], { rough: 0.5 }), W = P0([0.95, 0.95, 0.97, 0], { k: 0.05, rough: 0.7 }), U = P0([0.42, 0.2, 0.55, 0], { k: 0.04, rough: 0.55 }), h = 2.6, dk = [0.32, 0.4, 0.2, 0];
+      s.blob('body', 0, 1.45, 0, 0.72, 0.72, 0.58, W); s.blob('body', 0, 1.5, -0.42, 0.95, 0.98, 0.5, P0([0.46, 0.3, 0.18, 0], { k: 0.05 })); s.limb('body', [0, 1.9, 0], [0, 2.3, 0.18], 0.3, 0.28, G); s.blob('body', 0, 1.55, 0.44, 0.2, 0.5, 0.16, P0([0.3, 0.55, 0.62, 0], { k: 0.04 }));
+      s.blob('head', 0, h, 0.12, 0.6, 0.54, 0.62, G); s.blob('head', 0, h - 0.14, 0.62, 0.42, 0.3, 0.42, G); s.horn('head', [[0, h - 0.02, 0.88], [0, h - 0.1, 1.08], [0, h - 0.3, 1.1]], 0.18, { c: [0.85, 0.72, 0.4, 0], n: 8 }); s.blob('jaw', 0, h - 0.42, 0.5, 0.36, 0.12, 0.42, G); s.cut('jaw', 0, h - 0.33, 0.78, 0.34, 0.05, 0.34, { c: RED, k: 0.03 });
+      s.both(function () { s.limb('head', [0.04, h - 0.26, 1.0], [0.42, h - 0.24, 0.92], 0.09, 0.08, W); s.horn('head', [[0.4, h - 0.24, 0.92], [0.66, h - 0.1, 0.8], [0.72, h + 0.1, 0.74]], 0.08, { c: [0.95, 0.95, 0.97, 0], n: 8 }); s.limb('armL', [0.62, 1.8, 0.1], [0.86, 1.4, 0.4], 0.18, 0.15, W); s.blob('armL', 0.88, 1.36, 0.5, 0.17, 0.15, 0.17, G); s.blob('body', 0.16, 2.0, 0.5, 0.15, 0.1, 0.08, { c: [0.9, 0.2, 0.25, 0], m: 0, k: 0.02 }); s.limb('head', [0.62, h + 0.28, 0.1], [0.58, h - 0.2, 0.14], 0.09, 0.07, U); });
+      s.blob('head', 0, h + 0.3, -0.02, 0.63, 0.4, 0.6, U); s.blob('head', 0, h + 0.24, 0.02, 0.67, 0.08, 0.64, { ...U, c: [0.28, 0.12, 0.4, 0], k: 0.02 });
+      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, e = a + TAU / 12, q = (t) => [-0.31 + cos(t) * 0.27, h + 0.12 + sin(t) * 0.27, 0.84]; s.limb('head', q(a), q(e), 0.03, 0.03, { c: BRASS.c, m: 0, k: 0.01, metal: 0.7 }); }
+    },
+  };
+
   /* ---------------- tracks ---------------- */
   const TL = 1.05, TR = 0.44, TY = 0.48, PER = 4 * TL + TAU * TR;
   /** A place on the belt: s metres along it. Gives [z, y, turn]. */
@@ -206,13 +220,24 @@
     chute: () => build((b) => { const n = 16, H = (u, v) => { const a = u * TAU, r = 2.1 * sin(v * 1.5), y = 3.2 + 1.5 * cos(v * 1.5); return [sin(a) * r * (1 + 0.05 * cos(a * 8)), y, cos(a) * r * (1 + 0.05 * cos(a * 8))]; }; const col = (u) => (Math.floor(u * 8 + 0.001) % 2 ? [1, 0.98, 0.94, 0] : [0.95, 0.3, 0.25, 0]); b.sheet(n * 2, 7, (u, v) => H(u, max(0.001, v)), { rough: 0.7 }, true, (u) => col(u)); b.sheet(n * 2, 7, (u, v) => H(u, max(0.001, v)), { rough: 0.7 }, false, (u) => col(u)); for (let i = 0; i < 8; i++) { const p = H(i / 8, 1); b.tube([0, 1.2, 0], p, 0.015, { c: [0.9, 0.85, 0.75, 0] }, 3); } }),
     shield: () => build((b) => b.ball(0, 0, 0, 2.15, { c: [0.3, 0.7, 1, 0.1], rough: 0.05 }, 22)),
     icicle: () => build((b) => { const r = WW.rng(5); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, q = 1.35 + 0.3 * r(), h = 0.6 + r() * 1.1; b.tube([cos(a) * q, -0.2, sin(a) * q * 0.95], [cos(a) * q * 0.86, h, sin(a) * q * 0.82], 0.26, { c: [0.6, 0.88, 1, 0.08], rough: 0.05, end: 0.06 }, 6); } }),
+    beam: () => build((b) => { b.lathe(0, 0, 0, [[0, 1], [1, 1]], 20, { c: [1, 1, 1, 0] }); }),
+    chunk: () => stiff((s) => { s.blob(0, 0, 0, 0, 0.5, 0.42, 0.46, { c: [1, 1, 1, 0], m: 0, rough: 0.9 }); s.blob(0, 0.25, 0.1, 0.1, 0.3, 0.3, 0.3, { c: [1, 1, 1, 0], m: 0, rough: 0.9, k: 0.04 }); s.blob(0, -0.2, -0.15, 0.15, 0.3, 0.22, 0.3, { c: [1, 1, 1, 0], m: 0, rough: 0.9, k: 0.04 }); }, 14),
+    /* what sticks out of the ground where it is cut, looking at the camera (-z) */
+    dug_stone: () => stiff((s) => { const o = { c: [0.6, 0.58, 0.56, 0], m: 6, rough: 0.9, k: 0.2 }; s.blob(0, 0, 0, 0, 0.8, 0.55, 0.3, o); s.blob(0, 0.35, 0.15, 0, 0.5, 0.45, 0.28, o); }, 18),
+    dug_fossil: () => build((b) => { const B = { c: [0.95, 0.88, 0.72, 0], rough: 0.7 }; let p = [0, 0, -0.05]; for (let i = 1; i <= 26; i++) { const a = i * 0.46, r = 0.05 + i * 0.032, q = [cos(a) * r, sin(a) * r, -0.05]; b.tube(p, q, 0.05 + i * 0.0045, B, 7); b.ball(...q, 0.05 + i * 0.0045, B, 7); p = q; } }),
+    dug_skull: () => stiff((s) => { const B = { c: [0.95, 0.88, 0.74, 0], m: 0, rough: 0.7, k: 0.1 }; s.blob(0, 0, 0.2, 0, 0.6, 0.52, 0.32, B); s.blob(0, 0.5, -0.1, 0, 0.55, 0.28, 0.26, B); s.cut(0, 0.05, 0.25, -0.3, 0.16, 0.18, 0.2, { c: [0.15, 0.08, 0.06, 0], m: 0 }); s.cut(0, 0.85, 0, -0.25, 0.07, 0.06, 0.12, { c: [0.15, 0.08, 0.06, 0], m: 0 }); for (let i = 0; i < 5; i++) s.blob(0, 0.35 + i * 0.14, -0.36, -0.08, 0.05, 0.1, 0.06, { ...B, k: 0.02 }); }, 34),
+    dug_chest: () => build((b) => { const W = { c: [0.5, 0.3, 0.15, 0], rough: 0.7, under: true }; b.box(0, -0.4, 0, 1.3, 0.55, 0.6, W); b.sheet(10, 8, (u, v) => [(u - 0.5) * 1.3, 0.15 + 0.3 * sin(v * PI), -0.3 + 0.6 * v], W); b.sheet(10, 8, (u, v) => [(u - 0.5) * 1.3, 0.15 + 0.3 * sin(v * PI), -0.3 + 0.6 * v], W, true); for (const x of [-0.5, 0, 0.5]) b.box(x, -0.42, -0.02, 0.12, 0.6, 0.62, { ...BRASS, under: true }); b.box(0, 0.02, -0.34, 0.22, 0.24, 0.08, { ...BRASS, under: true }); }),
+    dug_ice: () => build((b) => { for (let i = 0; i < 5; i++) { const a = i * 1.3; b.tube([0, 0, 0.1], [cos(a) * 0.7, sin(a) * 0.6, -0.12], 0.26, { c: [0.6, 0.9, 1, 0.12], rough: 0.05, end: 0.1 }, 6); } }),
+    dug_cable: () => build((b) => { const c = [[1, 0.25, 0.75, 0.8], [0.2, 1, 0.92, 0.8]]; for (let k = 0; k < 2; k++) { let p = null; for (let i = 0; i <= 12; i++) { const u = i / 12, q = [(u - 0.5) * 3.4, k * 0.35 + 0.22 * sin(u * 6 + k), -0.05]; if (p) b.tube(p, q, 0.05, { c: c[k] }, 6); p = q; } } }),
+    dug_gum: () => build((b) => b.ball(0, 0, 0, 0.62, { c: [1, 1, 1, 0], rough: 0.15 }, 16)),
+    dug_choc: () => build((b) => { const C = { c: [0.32, 0.17, 0.1, 0], rough: 0.25, under: true }; b.box(0, -0.5, 0, 1.4, 1, 0.3, C); for (const x of [-0.46, 0, 0.46]) for (const y of [-0.42, 0.06]) b.box(x, y, -0.16, 0.38, 0.38, 0.1, { ...C, taper: 0.8 }); }),
     marker: () => build((b) => { b.lathe(0, 0, 0, [[0, 0.01], [0, 1], [0.02, 1], [0.02, 0.86], [0, 0.86]], 40, { c: [1, 0.85, 0.2, 0.9] }); }),
   };
 
   const cache = new Map();
   TD.Models = {
     fine: 1, T, SHELL, THING, Bits, stiff, build, join, belt, PER, P0, BRASS, STEEL, DARK,
-    ids: Object.keys(T),
+    ids: Object.keys(T).filter((k) => k !== 'prof'),
     rig(id) { let r = cache.get(id); if (!r) cache.set(id, r = new WW.Rigs.Rig(bones(T[id].at))); return r; },
     /** name: 'froggo.skin', 'froggo.eyes', 'froggo.hull', 'froggo.gun', 'shell.lily', 'thing.crate', or a boss part (bosses.js). */
     make(name) {

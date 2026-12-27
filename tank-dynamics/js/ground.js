@@ -124,7 +124,7 @@
       for (let q = 0; q < quads.length; q += 7) {
         const [a, b, c, d, nx, ny, nz] = quads.slice(q, q + 7), l = Math.hypot(nx, ny, nz) || 1, mx = (P[a * 3] + P[c * 3]) / 2, my = (P[a * 3 + 1] + P[c * 3 + 1]) / 2, mz = (P[a * 3 + 2] + P[c * 3 + 2]) / 2, y1 = my - rise(mx, mz);
         const cx = clamp(Math.floor((mx - nx / l * 0.4) / CELL), 0, COLS - 1), cy = clamp(Math.floor((y1 - ny / l * 0.4) / CELL), 0, ROWS - 1), goo = cells[cy * COLS + cx] === 3 && mz < 3.5;
-        const cls = goo ? 2 : ny / l > 0.42 && mz > NEAR + 0.05 && this.at(f0, mx, y1) < 0.2 ? 1 : 0; // 1 the first surface (grass, snow, frosting), 0 cut or dug ground, 2 goo
+        const cls = goo ? 2 : ny / l > (mz > 3.4 ? 0.08 : 0.42) && mz > NEAR + 0.05 && this.at(f0, mx, y1) < (mz > 1.6 ? 0.44 : 0.2) ? 1 : 0; // 1 the first surface (grass, snow, frosting), 0 cut or dug ground, 2 goo
         const A1 = vert(a, cls), B1 = vert(b, cls), C1 = vert(c, cls), D1 = vert(d, cls); idx.push(A1, B1, C1, A1, C1, D1);
       }
       const d = { pos, nor, col, mat, idx };
