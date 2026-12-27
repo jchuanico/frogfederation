@@ -92,7 +92,7 @@
   let T = 0;
   function backdrop(dim = 0.45) {
     const cam = { x: Math.sin(T * 0.002) * 3, y: 0.4, zoom: 150, gy: H * 0.9, sx: 0, sy: 0 };
-    OP.Stage.drawBack(ctx, cam, T); OP.Stage.drawDeck(ctx, cam); OP.Stage.drawShip(ctx, cam, T);
+    OP.Stage.draw(ctx, cam, T, null);
     ctx.fillStyle = `rgba(8,10,30,${dim})`; ctx.fillRect(0, 0, W, H);
   }
   function button(x, y, w, h, label, sel, fn, id, sub) {

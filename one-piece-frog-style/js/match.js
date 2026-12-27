@@ -817,7 +817,8 @@
 
     updateCamera() {
       const c = this.cam;
-      const T = this.fightCam();
+      if (c.z0) c.zoom = c.z0;                       // without the kick of the last blow
+      const T = this.fightCam(); c.fit = T.fit;
       let tx = T.x, ty = T.y, tz = T.zoom;
       if (this.phase === 'intro') { const k = clamp(this.phaseT / 170, 0, 1); tz = Math.min(T.fit, lerp(W / 5.2, tz, OP.ease.inOutSine(k))); }
       // KO: slow-motion push-in on the loser's face
@@ -877,6 +878,16 @@
       }
       c.kroll += (-900 * c.roll - 16 * c.kroll) * OP.DT; c.roll = clamp(c.roll + c.kroll * OP.DT, -3, 3);
       if (Math.abs(c.roll) < 0.01 && Math.abs(c.kroll) < 0.3) c.roll = c.kroll = 0;
+      // a heavy blow kicks the camera in for an instant, never so far that something leaves the picture
+      c.z0 = c.zoom; if (this.cutin) c.punch = 0;
+      if (c.punch > 0.002) { c.zoom = Math.max(c.zoom, Math.min(c.zoom * (1 + c.punch), Math.max(CAM_ZMIN, c.fit || CAM_ZMIN))); c.punch *= 0.84; } else c.punch = 0;
+      // the big moments swing the place around the fighters
+      let y = 0; const w = this.teams[0].point, big = (f) => f.move && f.state === 'attack' && f.move.kind === 'hyper';
+      if (this.koCam) y = 0.2 * (this.koCam.f.facing || 1);
+      else if (this.cutin) y = (this.cutin.hyper ? 0.34 : 0.12) * this.cutin.f.facing;
+      else if (this.phase === 'intro') y = 0.3 * (1 - OP.ease.inOutSine(clamp(this.phaseT / 150, 0, 1)));
+      else { const h = this.fighters.find(big); if (h) y = -0.2 * h.facing; else if (w && w.state === 'win') y = 0.14; }
+      c.yaw += (y - c.yaw) * (this.cutin ? 0.14 : 0.055); if (Math.abs(c.yaw) < 0.0005) c.yaw = 0;
     }
   }
 

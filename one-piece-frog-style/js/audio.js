@@ -454,6 +454,7 @@
     clash() { for (const f of [1200, 1830, 2750, 3900]) tone({ f, slide: f * 0.94, dur: 0.03, type: 'triangle', g: 0.17, r: 0.8, rev: 0.6 }); noise({ dur: 0.1, g: 0.8, f: 6500, fEnd: 700, r: 0.35, rev: 0.4 }); },
     grab() { noise({ dur: 0.07, g: 0.35, f: 900, fEnd: 300, r: 0.06 }); tone({ f: 240, slide: 130, dur: 0.07, type: 'triangle', g: 0.3, r: 0.05 }); },
     burst() { noise({ dur: 0.5, g: 0.6, f: 300, fEnd: 5200, ft: 'bandpass', q: 0.8, r: 0.5, rev: 0.4 }); tone({ f: 70, slide: 210, dur: 0.3, type: 'sawtooth', g: 0.25, r: 0.4, filter: 700, dist: true }); },
+    rumble() { const t = ctx.currentTime + 0.25 + Math.random() * 0.5; noise({ t, dur: 0.9, g: 0.45, f: 150, fEnd: 50, r: 1.6, rev: 0.7 }); },
     splash() { noise({ dur: 0.4, g: 0.35, f: 1200, fEnd: 300, r: 0.6, rev: 0.3 }); },
   };
 

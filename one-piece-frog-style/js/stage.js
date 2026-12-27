@@ -1,5 +1,6 @@
-/* One Piece Frog Style — stage: the deck of a caravel sailing the East Blue.
- * Layers use their own parallax factor so the sea, ship and sky move at different depths. */
+/* One Piece Frog Style — the stage. Stage.use(id) picks one of the places in places.js, drawn in 3D by world.js.
+ * This file has what stands in for them while they load (or where there is no 3D): the flat deck of a caravel in the
+ * East Blue, whose layers move at different depths, and the weather that passes in front of the fighters. */
 'use strict';
 (function (OP) {
   const { W, H } = OP;
@@ -135,14 +136,16 @@
       ctx.fillStyle = '#3e8f3a'; ctx.beginPath(); ctx.arc(x, 3.2, 0.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ff9a1f'; for (const [dx, dy] of [[-0.2, 0.1], [0.15, 0.3], [0.2, -0.1], [-0.1, 0.4]]) { ctx.beginPath(); ctx.arc(x + dx, 3.2 + dy, 0.08, 0, Math.PI * 2); ctx.fill(); }
     }
-    // ram figurehead at the bow (right)
-    ctx.save(); ctx.translate(11.6, 1.4);
+    ctx.save(); ctx.translate(11.6, 1.4); figurehead(ctx); ctx.restore();
+    ctx.restore();
+  }
+
+  // ram figurehead at the bow
+  function figurehead(ctx) {
     ctx.fillStyle = '#b77a44'; ctx.beginPath(); ctx.moveTo(-1.6, -1.4); ctx.lineTo(-0.2, -0.6); ctx.lineTo(-0.1, 0); ctx.lineTo(-1.6, 0); ctx.fill();
     ctx.fillStyle = '#f7f1e3'; ctx.beginPath(); ctx.arc(0.1, 0.35, 0.55, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#e6d9c0'; ctx.lineWidth = 0.18; ctx.beginPath(); ctx.arc(-0.1, 0.55, 0.3, 0.2, 5.8); ctx.stroke();
     ctx.fillStyle = '#1a1a1a'; ctx.beginPath(); ctx.arc(0.35, 0.45, 0.06, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    ctx.restore();
   }
 
   function jolly(ctx, x, y, s, onFlag) {
@@ -205,6 +208,43 @@
     }
   }
 
-  const draw = (ctx, cam, t) => { drawBack(ctx, cam, t); drawDeck(ctx, cam); drawShip(ctx, cam, t); };
-  OP.Stage = { name: 'Going Merry — East Blue', draw, drawBack, drawShip, drawDeck, drawFront, jolly, cloud };
+  // ---------- weather in front of the fighters ----------
+  const bits = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), z: 0.5 + Math.random(), r: Math.random() * 6 }));
+  const FRONT = {
+    rain(ctx, cam, t) {
+      ctx.strokeStyle = 'rgba(190,215,240,.34)'; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (const b of bits) { const y = ((b.y + t * 0.034 * b.z) % 1.2 - 0.1) * H, x = (((b.x * 1.3 - t * 0.0072 * b.z - cam.x * 0.05 * b.z) % 1.2 + 1.2) % 1.2 - 0.1) * W; ctx.moveTo(x, y); ctx.lineTo(x + 9 * b.z, y - 34 * b.z); }
+      ctx.stroke();
+    },
+    snow(ctx, cam, t) { flakes(ctx, cam, t, 0.0026, -0.0009, (b, x, y) => { ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.arc(x + Math.sin(t * 0.02 + b.r) * 10, y, 2.6 * b.z, 0, 6.3); ctx.fill(); }, '#ffffff', 46); },
+    petals(ctx, cam, t) { flakes(ctx, cam, t, 0.0014, -0.0013, (b, x, y) => { ctx.save(); ctx.globalAlpha = 0.85; ctx.translate(x + Math.sin(t * 0.03 + b.r) * 16, y); ctx.rotate(b.r + t * 0.03 * b.z); ctx.scale(1, 0.45 + 0.4 * Math.sin(t * 0.06 + b.r)); ctx.beginPath(); ctx.ellipse(0, 0, 6 * b.z, 3.6 * b.z, 0, 0, 6.3); ctx.fill(); ctx.restore(); }, '#ff9fb4', 16); },
+    sand(ctx, cam, t) { flakes(ctx, cam, t, 0.0006, 0.011, (b, x, y) => { ctx.globalAlpha = 0.3; ctx.fillRect(x, y, 26 * b.z, 1.6); }, '#ffe6b0', 26); },
+    ember(ctx, cam, t) { flakes(ctx, cam, t, -0.0032, 0.0012, (b, x, y) => { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 0.2 + b.r); ctx.beginPath(); ctx.arc(x + Math.sin(t * 0.04 + b.r) * 14, y, 2.2 * b.z, 0, 6.3); ctx.fill(); }, '#ffb050', 26); },
+    feather(ctx, cam, t) { flakes(ctx, cam, t, 0.0008, 0.0008, (b, x, y) => { ctx.save(); ctx.globalAlpha = 0.7; ctx.translate(x + Math.sin(t * 0.02 + b.r) * 24, y); ctx.rotate(Math.sin(t * 0.02 + b.r) * 0.8); ctx.beginPath(); ctx.ellipse(0, 0, 9 * b.z, 2.2 * b.z, 0, 0, 6.3); ctx.fill(); ctx.restore(); }, '#ffffff', 9); },
+  };
+  function flakes(ctx, cam, t, vy, vx, one, col, n) {
+    ctx.save(); ctx.fillStyle = col;
+    for (let i = 0; i < n; i++) { const b = bits[i], y = ((b.y + t * vy * b.z) % 1.1 + 1.1) % 1.1 - 0.05, x = ((b.x * 1.2 + t * vx * b.z - cam.x * 0.06 * b.z) % 1.2 + 1.2) % 1.2 - 0.1; one(b, x * W, y * H); }
+    ctx.restore();
+  }
+
+  const MERRY = 'merry', scaleOf = (ctx) => { const m = ctx.getTransform && ctx.getTransform(); return m && m.a ? m.a : 1; };
+  const Stage = OP.Stage = {
+    id: MERRY, jolly, cloud, figurehead,
+    get name() { return OP.placeName ? OP.placeName(this.id) : 'Going Merry — East Blue'; },
+    get solid() { return !!(OP.World && OP.World.ready); },                    // drawn in 3D right now
+    get light() { return (OP.PlaceLight && OP.PlaceLight[this.solid ? OP.World.id : MERRY]) || {}; },
+    use(id) { this.id = OP.PLACES && OP.PLACES.includes(id) ? id : MERRY; if (OP.World && OP.World.ok) OP.World.use(this.id); },
+    /** True when the picture for the chosen place is there (or never will be). */
+    get ready() { return !OP.World || !OP.World.ok || (OP.World.ready && OP.World.id === this.id); },
+    draw(ctx, cam, t, m) {
+      if (OP.World && OP.World.ready && OP.World.draw(ctx, cam, m, scaleOf(ctx))) return;
+      drawBack(ctx, cam, t); drawDeck(ctx, cam); drawShip(ctx, cam, t);
+    },
+    drawFront(ctx, cam, t) {
+      const P = this.solid && OP.World.place;
+      if (!P) drawFront(ctx, cam); else if (P.front && !OP.settings.plain) { ctx.save(); FRONT[P.front](ctx, cam, t); ctx.restore(); }
+    },
+    jolt(x, k) { if (this.solid) OP.World.jolt(x, k); },
+  };
 })(window.OP);

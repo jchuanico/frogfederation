@@ -195,6 +195,7 @@
       ctx.save();
       this.worldTransform(ctx);
       const order = this.fighters.slice().sort((a, b) => (a.role === 'point') - (b.role === 'point') || (a.helpless ? 0 : 1) - (b.helpless ? 0 : 1));
+      for (const f of order) f.pic = f.x < -50 ? null : this.figure(ctx, f);
       for (const f of order) this.drawShadow(ctx, f);
       for (const p of this.parts) if (p.type === 'wave') this.drawPart(ctx, p);
       for (const f of order) this.drawFighter(ctx, f, ci);
@@ -238,7 +239,7 @@
     // of the sky, a bright edge on the side of the sun, a flash from a nearby blow, and a shadow
     // that has his shape. Done on a small picture beside the screen.
     figure(ctx, f) {
-      const o = this._fig = this._fig || (typeof document !== 'undefined' && document.createElement ? [document.createElement('canvas'), document.createElement('canvas')] : null);
+      const all = this._fig = this._fig || new Map(), mk = () => document.createElement('canvas'); let o = all.get(f); if (!o && typeof document !== 'undefined' && document.createElement) { all.edge = all.edge || mk(); all.set(f, o = [mk(), all.edge, mk()]); }
       if (!o || OP.settings.plain) return null;
       const J = f.J, P = J.P; let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
       const add = (p, r) => { x0 = Math.min(x0, p[0] - r); x1 = Math.max(x1, p[0] + r); y0 = Math.min(y0, p[1] - r); y1 = Math.max(y1, p[1] + r); };
@@ -267,7 +268,7 @@
         // bright edge: what is left of the shape when it is moved away from the light
         const e = o[1].getContext('2d'); e.setTransform(1, 0, 0, 1, 0, 0); e.globalCompositeOperation = 'source-over'; e.clearRect(0, 0, w + 2, h + 2);
         e.drawImage(o[0], 0, 0, w, h, 0, 0, w, h); e.globalCompositeOperation = 'source-in'; e.fillStyle = `rgb(${L.rim || '255,240,205'})`; e.fillRect(0, 0, w, h);
-        e.globalCompositeOperation = 'destination-out'; const ew = Math.max(1.5, 0.02 * px), sx = (L.x ?? -0.7) * f.facing;
+        e.globalCompositeOperation = 'destination-out'; const ew = clamp(0.02 * px, 1.5, 8), sx = (L.x ?? -0.7) * f.facing;
         e.drawImage(o[0], 0, 0, w, h, -sx * ew, (L.y ?? 0.7) * ew, w, h);
         g.globalAlpha = L.rimK ?? 0.65; g.drawImage(o[1], 0, 0, w, h, 0, 0, w, h); g.globalAlpha = 1;
         if (lit) { // light of the blow
@@ -275,20 +276,36 @@
           gl.addColorStop(0, `rgba(${lit.col},${0.85 * k})`); gl.addColorStop(1, `rgba(${lit.col},0)`); g.fillStyle = gl; g.fillRect(0, 0, w, h);
         }
       }
-      return { c: o[0], w, h, x0, y0, x1, y1 };
+      return { c: o[0], shade: o[2], w, h, x0, y0, x1, y1 };
     },
     rattle(f) { // where he is shaken to while a blow holds him
       if (!f.stop || !f.shakeAmp) return [0, 0];
       const a = f.shakeAmp * (f.stop / f.stopMax) * (f.stop % 2 ? 1 : -1) * Math.sqrt(f.def.height / 1.7);
       return f.air ? [a * 0.5, a] : [a, 0];
     },
+    // The shadow is the fighter's own shape laid down on the deck, away from the light (L.x, L.lay: how far it falls
+    // away from the viewer, or towards when negative). A wet deck also shows him upside down.
     drawShadow(ctx, f) {
       if (f.x < -50) return;
       const L = OP.Stage.light || {}, s = clamp(1 - f.y / 4.5, 0.25, 1), w = 0.36 * Math.sqrt(f.def.height / 1.7) * (f.def.bulk || 1) * (f.state === 'knockdown' || f.state === 'ko' ? 1.9 : 1);
-      ctx.save(); ctx.globalAlpha = (L.shadow ?? 0.42) * s * (f.alpha ?? 1);
-      ctx.fillStyle = '#0a0612';
-      ctx.beginPath(); ctx.ellipse(f.x - (L.x ?? -0.7) * (0.12 + f.y * 0.25), -0.03, w * (0.7 + 0.5 * s), 0.075, 0, 0, TAU); ctx.fill();
-      ctx.globalAlpha *= 0.55; ctx.beginPath(); ctx.ellipse(f.x - (L.x ?? -0.7) * (0.2 + f.y * 0.25), -0.05, w * (1.3 + 0.7 * s), 0.13, 0, 0, TAU); ctx.fill();
+      const pic = f.pic, dark = (L.shadow ?? 0.42) * (f.alpha ?? 1), lay = L.lay ?? -0.12;
+      ctx.save(); ctx.fillStyle = '#0a0612';
+      ctx.globalAlpha = dark * s * (pic ? 0.7 : 1);
+      ctx.beginPath(); ctx.ellipse(f.x + (pic ? 0 : -(L.x ?? -0.7) * (0.12 + f.y * 0.25)), -0.03, w * (0.7 + 0.5 * s), 0.07, 0, 0, TAU); ctx.fill();
+      if (!pic) { ctx.globalAlpha *= 0.55; ctx.beginPath(); ctx.ellipse(f.x - (L.x ?? -0.7) * (0.2 + f.y * 0.25), -0.05, w * (1.3 + 0.7 * s), 0.13, 0, 0, TAU); ctx.fill(); ctx.restore(); return; }
+      const q = 0.22, sw = Math.max(2, Math.ceil(pic.w * q)), sh = Math.max(2, Math.ceil(pic.h * q)), c = pic.shade, g = c.getContext('2d');
+      if (c.width < sw || c.height < sh) { c.width = Math.max(c.width, sw); c.height = Math.max(c.height, sh); }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, sw + 1, sh + 1);
+      if (L.wet) { // his mirror image, breaking up with distance
+        g.drawImage(pic.c, 0, 0, pic.w, pic.h, 0, 0, sw, sh);
+        ctx.save(); ctx.globalAlpha = L.wet * s; ctx.translate(f.x + Math.sin(this.frame * 0.13) * 0.01, -f.y - 0.05); ctx.scale(f.facing, 1);
+        ctx.drawImage(c, 0, 0, sw, sh, pic.x0, -pic.y1, pic.x1 - pic.x0, pic.y1 - pic.y0); ctx.restore();
+        g.clearRect(0, 0, sw + 1, sh + 1);
+      }
+      g.drawImage(pic.c, 0, 0, pic.w, pic.h, 0, 0, sw, sh); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0a0612'; g.fillRect(0, 0, sw, sh);
+      ctx.globalAlpha = dark * s; ctx.transform(1, 0, L.skew ?? -(L.x ?? -0.7) * 0.75, lay, f.x, -0.03);
+      ctx.translate(0, f.y); ctx.scale(f.facing, -1);
+      ctx.drawImage(c, 0, 0, sw, sh, pic.x0, -pic.y1, pic.x1 - pic.x0, pic.y1 - pic.y0);
       ctx.restore();
     },
     drawFighter(ctx, f, ci) {
@@ -308,7 +325,7 @@
       ctx.translate(f.x + ox, f.y + oy); if (sq) ctx.scale(1 - sq * 0.7, 1 + sq); ctx.translate(-f.x, -f.y);
       if (f.move && f.move.fx === 'gatling' && f.state === 'attack' && f.mt >= f.move.startup && f.mt < f.move.startup + f.move.active) this.drawGatling(ctx, f);
       if (f.bladeTrail.length > 1) this.drawBladeTrail(ctx, f);
-      const pic = this.figure(ctx, f);
+      const pic = f.pic;
       if (pic) { ctx.translate(f.x, f.y); ctx.scale(f.facing, -1); ctx.drawImage(pic.c, 0, 0, pic.w, pic.h, pic.x0, -pic.y1, pic.x1 - pic.x0, pic.y1 - pic.y0); }
       else Dr.drawFighter(ctx, f, f.J, { flash: f.flashT > 2 });
       ctx.restore();
