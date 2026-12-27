@@ -19,9 +19,17 @@
     chopper: { far: ['sN', 'approach', 'dash'], mid: ['sF', 'H', 'jumpin', 'sN'], close: ['comboA', 'comboB', 'comboC', 'throw'], anti: 'sU' },
   };
 
+  // Levels in between (the voyage climbs in small steps) mix their neighbours.
+  function levelAt(v) {
+    v = OP.clamp(v, 0, LEVELS.length - 1); const a = LEVELS[Math.floor(v)], b = LEVELS[Math.ceil(v)], k = v - Math.floor(v), o = {};
+    for (const n in a) o[n] = a[n] + (b[n] - a[n]) * k;
+    for (const n of ['react', 'think', 'delay']) o[n] = Math.round(o[n]);
+    return o;
+  }
+
   class AI {
     constructor(team, level, dummy) {
-      this.team = team; this.L = LEVELS[OP.clamp(level ?? 1, 0, 2)]; this.dummy = dummy;
+      this.team = team; this.L = levelAt(level ?? 1); this.dummy = dummy;
       this.seq = []; this.wait = 20; this.guard = null; this.guardT = 0; this.held = {};
       this.level = level ?? 1; this.lastSpecial = -999;
     }
@@ -204,7 +212,12 @@
         const th = this.threat(m, me, opp, 0);
         if (th || me.state === 'blockstun') { out[backKey] = true; if (th === 'low' || (me.state === 'blockstun' && me.crouchBlock)) out.down = true; }
       }
-      void fwdKey;
+      // what the lessons ask of him: walk up and throw a blow now and then, or a whole string of them
+      const act = this.dummy.act, gap = Math.abs(opp.x - me.x);
+      if (act && m.phase === 'fight') {
+        if (me.actionable && me.actionable() && !opp.helpless && opp.state !== 'knockdown' && gap > (act === 'combo' ? 0.95 : 1.05)) { out[fwdKey] = true; this.wait = Math.max(this.wait, 12); return out; }
+        if (--this.wait <= 0) { out.L = true; this.jabs = (this.jabs || 0) + 1; const n = act === 'combo' ? 8 : 1; this.wait = this.jabs % n ? 9 : act === 'combo' ? 90 : 80; }
+      }
       return out;
     }
   }

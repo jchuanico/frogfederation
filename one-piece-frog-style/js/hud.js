@@ -55,7 +55,7 @@
       const s = Math.ceil(m.timer / 60);
       text(ctx, String(s).padStart(2, '0'), cx, 72, 54, s <= 10 && m.frame % 30 < 15 ? '#ff5a5a' : '#ffe14d', 'center');
     }
-    if (m.mode === 'training') training(ctx, m);
+    if (m.mode === 'training' && !m.lesson) training(ctx, m);
   }
 
   function team(ctx, m, t) {
@@ -81,6 +81,10 @@
     if (!ready && q.alive) { ctx.beginPath(); ctx.moveTo(lampX, 90); ctx.arc(lampX, 90, 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - t.assistCD / 360)); ctx.fillStyle = '#2f9a4a'; ctx.fill(); }
     text(ctx, 'ASSIST', side === 0 ? lampX + 16 : lampX - 16, 97, 18, ready ? '#b8ffc6' : '#888', side === 0 ? 'left' : 'right');
     if (!q.alive) text(ctx, 'K.O.', X(134), 104, 18, '#ff5a5a', 'center');
+    // how much more his guard can take (shown while it is worn)
+    if (p.guardP < 99) { const gw = 200, gx = side === 0 ? bx + bw - gw : bx, low = p.guardP < 35; bar(ctx, gx, 66, gw, 9, side, [[p.guardP / 100, low ? (m.frame % 12 < 6 ? '#ff8a3d' : '#ffffff') : '#7fc8ff']]); }
+    // caught in a combo with a bar to spend: he can burst out
+    if (t.ctrl !== 'cpu' && m.phase === 'fight' && p.state === 'hitstun' && p.comboTaken >= 2 && p.breaker === 0 && t.meter >= 1000 && OP.Journey) { const s = m.toScreen(p.x, p.y + p.def.height + 0.55); OP.Journey.rich(ctx, '{HYPER}', clamp(s[0], 90, W - 90), clamp(s[1], 170, H - 120) + Math.sin(m.frame * 0.4) * 4, 30); }
     // hyper meter
     const lv = Math.floor(t.meter / 1000), fr = (t.meter % 1000) / 1000;
     const mw = 330, mx = side === 0 ? 96 : W - 96 - mw, my = H - 46;

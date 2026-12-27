@@ -57,6 +57,7 @@
 
   World.draw = function (ctx, cam, m, scale) {
     if (!World.ready || !World.gfx || World.gfx.lost()) return false;
+    World.painted = true;
     const G = World.gfx, P = World.place, now = performance.now(), dt = World.still ? 1 / 60 : clamp((now - (last || now)) / 1000, 0, 0.05); last = now; time += dt;
     const q = (detail ? detail.quality : 1) * (G.fx < 1 ? 0.6 : clamp(scale || 1, 0.6, G.fx > 2 ? 1.4 : 1.1)), w = Math.round(W * q / 8) * 8, h = Math.round(w * 9 / 16);
     if (World.canvas.width !== w || World.canvas.height !== h) { World.canvas.width = w; World.canvas.height = h; }

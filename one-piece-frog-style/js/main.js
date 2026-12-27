@@ -1,5 +1,6 @@
 /* One Piece Frog Style — boot, scenes (title, menus, character select, VS, fight,
- * results), fixed 60 Hz loop, canvas scaling and on-screen touch controls. */
+ * results; the voyage and the lessons are in journey.js), fixed 60 Hz loop, canvas scaling
+ * and on-screen touch controls. */
 'use strict';
 (function (OP) {
   const { W, H, clamp } = OP;
@@ -95,7 +96,7 @@
     OP.Stage.draw(ctx, cam, T, null);
     ctx.fillStyle = `rgba(8,10,30,${dim})`; ctx.fillRect(0, 0, W, H);
   }
-  function button(x, y, w, h, label, sel, fn, id, sub) {
+  function button(x, y, w, h, label, sel, fn, id, sub, size = 30) {
     const hov = hoverId === id;
     ctx.save();
     ctx.translate(x, y);
@@ -103,7 +104,7 @@
     ctx.fillStyle = sel ? '#d62828' : hov ? 'rgba(60,60,90,0.95)' : 'rgba(20,20,40,0.85)'; ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = sel ? '#ffe14d' : '#1b1216'; ctx.stroke();
     ctx.restore();
-    text(ctx, label, x + w / 2, y + h / 2 + 11, 30, sel ? '#ffe14d' : '#ffffff', 'center');
+    text(ctx, label, x + w / 2, y + h / 2 + size * 0.37, size, sel ? '#ffe14d' : '#ffffff', 'center');
     if (sub && sel) text(ctx, sub, W / 2, H - 70, 22, '#ffffff', 'center');
     region(x, y, w, h, fn, id);
   }
@@ -178,28 +179,38 @@
   };
 
   const MENU_ITEMS = [
-    { label: 'ARCADE', sub: 'Pick a crew of two and battle the CPU', fn: () => startSelect('cpu') },
-    { label: 'VERSUS', sub: 'Two players on one keyboard or two gamepads', fn: () => startSelect('versus') },
+    { label: 'VOYAGE', sub: 'Twelve battles, seven places: sail from island to island and collect the stars', fn: () => go(OP.Journey.Map) },
+    { label: 'QUICK BATTLE', sub: 'Pick a crew of two and a place, and battle the CPU', fn: () => startSelect('cpu') },
+    { label: 'TWO PLAYERS', sub: 'Two players on one keyboard or two gamepads', fn: () => startSelect('versus') },
+    { label: 'LESSONS', sub: 'Learn the moves one at a time', fn: () => go(OP.Journey.LessonList) },
     { label: 'TRAINING', sub: 'Practice combos, see hitboxes and frame data', fn: () => startSelect('training') },
     { label: 'HOW TO PLAY', sub: 'Controls and every character\'s move list', fn: () => go(Controls) },
-    { label: 'OPTIONS', sub: 'Volume, voices, cut-ins, difficulty, hitboxes', fn: () => go(Options) },
+    { label: 'OPTIONS', sub: 'Volume, voices, helpers, difficulty, scenery', fn: () => go(Options) },
     { label: 'CREDITS', sub: 'Fan-work notice and thanks', fn: () => go(Credits) },
     { label: 'ALL GAMES', sub: 'Back to the Frog Federation games menu', fn: () => { OP.Audio.stopMusic(); window.location.href = '../games/'; } },
   ];
+  // VOYAGE is the wide button on top; the others stand in two columns under it.
   const Menu = {
     sel: 0,
     enter() { OP.Audio.playMusic('title'); },
+    move(d) { const n = MENU_ITEMS.length; this.sel = clamp(d, 0, n - 1); OP.Audio.sfx('cursor'); },
     update(n) {
-      if (n.up) { this.sel = (this.sel + MENU_ITEMS.length - 1) % MENU_ITEMS.length; OP.Audio.sfx('cursor'); }
-      if (n.down) { this.sel = (this.sel + 1) % MENU_ITEMS.length; OP.Audio.sfx('cursor'); }
+      const s = this.sel, L = MENU_ITEMS.length;
+      if (n.up) this.move(s === 0 ? L - 1 : s <= 2 ? 0 : s - 2);
+      if (n.down) this.move(s === 0 ? 1 : s >= L - 2 ? 0 : s + 2);
+      if (n.left && s > 0 && s % 2 === 0) this.move(s - 1);
+      if (n.right && s > 0 && s % 2 === 1) this.move(s + 1);
       if (n.ok) { OP.Audio.sfx('confirm'); MENU_ITEMS[this.sel].fn(); }
-      if (n.back) { OP.Audio.sfx('back'); go(Title); }
+      else if (n.back) { OP.Audio.sfx('back'); go(Title); }
     },
     render() {
-      backdrop(0.5);
-      logo(W * 0.5, 110, 0.55);
-      frog(W - 150, H - 170, 0.55, T);
-      MENU_ITEMS.forEach((it, i) => button(W / 2 - 180, 202 + i * 58, 360, 48, it.label, i === this.sel, () => { this.sel = i; OP.Audio.sfx('confirm'); it.fn(); }, 'm' + i, it.sub));
+      backdrop(0.42);
+      logo(W * 0.5, 104, 0.54);
+      frog(W - 120, H - 150, 0.5, T);
+      MENU_ITEMS.forEach((it, i) => {
+        const c = (i - 1) % 2, r = (i - 1) >> 1, box = i ? [W / 2 - 330 + c * 338, 292 + r * 82, 322, 70] : [W / 2 - 330, 190, 660, 88];
+        button(...box, it.label, i === this.sel, () => { this.sel = i; OP.Audio.sfx('confirm'); it.fn(); }, 'm' + i, it.sub, i ? 30 : 48);
+      });
       disclaimer();
     },
   };
@@ -211,15 +222,19 @@
     mode: 'cpu',
     enter() {
       this.t = 0; this.cur = [0, 3]; this.picks = [[], []]; this.pads = [new OP.Input.Pad(), new OP.Input.Pad()]; this.out = 0;
-      this.ctrl = [this.mode === 'versus' ? 'p1' : 'p1', this.mode === 'versus' ? 'p2' : 'cpu'];
+      if (this.mode !== 'voyage') this.setPlace(OP.settings.place || 'random');
       OP.Audio.playMusic('select');
       OP.Audio.loadVoices(['announcer'].concat(OP.Roster.map((c) => c.id)));
     },
     humanSides() { return this.mode === 'versus' ? [0, 1] : [0]; },
+    // where the fight will be; the screen behind the crew shows it
+    setPlace(id) { this.choice = id; this.place = id === 'random' ? OP.pick(OP.PLACES) : id; OP.settings.place = id; OP.saveSettings(); OP.Stage.use(this.place); },
+    nextPlace(d) { const all = ['random'].concat(OP.PLACES); OP.Audio.sfx('cursor'); this.setPlace(all[(all.indexOf(this.choice) + d + all.length) % all.length]); },
     update(n) {
       this.t++;
       const humans = this.mode === 'versus' ? 2 : 1;
       const R = OP.Roster.length;
+      if (this.mode !== 'voyage') { if (n.up) this.nextPlace(1); if (n.down) this.nextPlace(-1); }
       for (const side of this.humanSides()) {
         const pad = this.pads[side];
         pad.update(OP.Input.raw(side, humans));
@@ -230,17 +245,17 @@
         if (okKey) this.pick(side, this.cur[side]);
         if (pad.edge('H') || (side === 0 && n.back && humans === 1)) {
           if (this.picks[side].length) { this.picks[side].pop(); OP.Audio.sfx('back'); }
-          else if (side === 0) { OP.Audio.sfx('back'); go(Menu); return; }
+          else if (side === 0) { OP.Audio.sfx('back'); this.leave(); return; }
         }
       }
-      if (this.mode !== 'versus' && this.picks[0].length === 2 && this.picks[1].length < 2 && this.t % 14 === 0) {
+      if (this.mode !== 'versus' && this.mode !== 'voyage' && this.picks[0].length === 2 && this.picks[1].length < 2 && this.t % 14 === 0) {
         // CPU picks a crew, preferring characters the player didn't take
         const pool = OP.Roster.map((c, i) => i).filter((i) => !this.picks[1].includes(i));
         const fresh = pool.filter((i) => !this.picks[0].includes(i));
         const i = OP.pick(fresh.length ? fresh : pool);
         this.cur[1] = i; this.picks[1].push(i); OP.Audio.sfx('cursor');
       }
-      if (this.picks[0].length === 2 && this.picks[1].length === 2) { if (++this.out > 40) this.launch(); }
+      if (this.picks[0].length === 2 && (this.picks[1].length === 2 || this.mode === 'voyage')) { if (++this.out > 40) this.launch(); }
       else this.out = 0;
     },
     pick(side, i) {
@@ -248,19 +263,20 @@
       this.picks[side].push(i); OP.Audio.sfx('confirm');
       const c = OP.Roster[i]; OP.Audio.voice(c.id, 'quote');
     },
+    leave() { go(this.mode === 'voyage' ? OP.Journey.Map : Menu); },
     launch() {
+      if (this.mode === 'voyage') { const s = OP.Voyage.load(); s.crew = this.picks[0].map((i) => OP.Roster[i].id); OP.Voyage.save(s); go(OP.Journey.Map); return; }
       const ids = this.picks.map((p) => p.map((i) => OP.Roster[i].id));
       const pal = [[0, 0], ids[1].map((id) => (ids[0].includes(id) ? 1 : 0))];
-      lastCfg = {
-        mode: this.mode, level: OP.settings.difficulty, dummy: { guard: 'none' },
+      fight({
+        mode: this.mode, place: this.place, level: OP.settings.difficulty, dummy: { guard: 'none' },
         teams: [{ chars: ids[0], pal: pal[0], ctrl: 'p1' }, { chars: ids[1], pal: pal[1], ctrl: this.mode === 'versus' ? 'p2' : 'cpu' }],
-      };
-      go(this.mode === 'training' ? Fight : VS);
+      });
     },
     tap(p) { void p; },
     render() {
       backdrop(0.55);
-      text(ctx, this.mode === 'training' ? 'TRAINING — PICK YOUR CREW' : 'CHOOSE YOUR CREW', W / 2, 62, 54, '#ffe14d', 'center');
+      text(ctx, this.mode === 'training' ? 'TRAINING: PICK YOUR CREW' : 'CHOOSE YOUR CREW', W / 2, 62, 54, '#ffe14d', 'center');
       text(ctx, 'Pick two: first is on point, second is your partner', W / 2, 94, 22, '#ffffff', 'center');
       const R = OP.Roster, cw = 150, gap = 12, x0 = W / 2 - (R.length * cw + (R.length - 1) * gap) / 2, y0 = 300;
       R.forEach((c, i) => {
@@ -284,14 +300,15 @@
       // full-body previews
       for (const s of [0, 1]) {
         const c = R[this.cur[s]];
-        if (s === 1 && this.mode !== 'versus' && this.picks[0].length < 2) continue;
-        this.preview(c, s === 0 ? 78 : W - 78, 600, s === 0 ? 1 : -1, s && this.picks[0].includes(this.cur[1]) ? 1 : 0);
+        if (s === 1 && this.mode !== 'versus' && (this.mode === 'voyage' || this.picks[0].length < 2)) continue;
+        this.preview(c, s === 0 ? 78 : W - 78, 590, s === 0 ? 1 : -1, s && this.picks[0].includes(this.cur[1]) ? 1 : 0);
         const crew = this.picks[s].map((i) => R[i].short).join(' + ') || '—';
         text(ctx, (s === 0 ? 'P1: ' : this.mode === 'versus' ? 'P2: ' : 'CPU: ') + crew, s === 0 ? 30 : W - 30, 140, 28, s === 0 ? '#ff8080' : '#80c0ff', s === 0 ? 'left' : 'right');
       }
       const c = R[this.cur[0]];
-      text(ctx, `"${c.quote}"`, W / 2, 580, 24, '#ffffff', 'center');
-      button(20, H - 64, 150, 46, 'BACK', false, () => { if (this.picks[0].length) this.picks[0].pop(); else go(Menu); }, 'back');
+      text(ctx, `"${c.quote}"`, W / 2, 576, 24, '#ffffff', 'center');
+      button(20, H - 92, 170, 62, 'BACK', false, () => { if (this.picks[0].length) this.picks[0].pop(); else this.leave(); }, 'back');
+      if (this.mode !== 'voyage') button(W / 2 - 290, H - 92, 580, 62, `PLACE:  ${this.choice === 'random' ? 'SURPRISE ME' : OP.placeName(this.choice).toUpperCase()}`, false, () => this.nextPlace(1), 'place', null, 28);
       disclaimer();
     },
     preview(def, x, y, facing, palIdx) {
@@ -305,10 +322,20 @@
     },
   };
 
+  /** Starts the match described by cfg: its place gets ready while the crews are shown. */
+  function fight(cfg) { lastCfg = cfg; OP.Stage.use(cfg.place || 'merry'); go(cfg.mode === 'training' ? Wait : VS); }
+  // Training starts as soon as the place is there (at most a few seconds).
+  const Wait = {
+    enter() { this.t = 0; },
+    update() { if (++this.t > 480 || (OP.Stage.ready && this.t > 2)) go(Fight); },
+    render() { backdrop(0.55); text(ctx, 'SETTING SAIL...', W / 2, H / 2, 60, '#ffe14d', 'center'); disclaimer(); },
+  };
+
   const VS = {
     enter() { this.t = 0; OP.Audio.stopMusic(); OP.Audio.sfx('vs'); },
-    update(n) { this.t++; if (this.t > 170 || (this.t > 30 && (n.ok || n.start))) go(Fight); },
-    tap() { if (this.t > 30) go(Fight); },
+    get ready() { return OP.Stage.ready || this.t > 480; },
+    update(n) { this.t++; if (this.ready && (this.t > 170 || (this.t > 30 && (n.ok || n.start)))) go(Fight); },
+    tap() { if (this.t > 30 && this.ready) go(Fight); },
     render() {
       backdrop(0.3);
       const k = OP.ease.outCubic(clamp(this.t / 20, 0, 1));
@@ -317,23 +344,35 @@
       lastCfg.teams.forEach((tc, s) => tc.chars.forEach((id, i) => {
         const def = OP.RosterById[id];
         const fake = { def, pal: def.pal[tc.pal[i]], expr: 'determined', flags: Object.assign({}, def.flags, { bandana: true }), t: T, alive: true, team: { side: s } };
-        const x = s === 0 ? 170 + i * 200 : W - 170 - i * 200, y = 300 + i * 150;
+        const x = s === 0 ? 170 + i * 200 : W - 170 - i * 200, y = (lastCfg.mode === 'voyage' ? 190 : 300) + i * 150;
         const slide = (1 - k) * (s === 0 ? -400 : 400);
         portrait(ctx, fake, x + slide, y, i === 0 ? 120 : 80, s === 1);
         text(ctx, def.short, x + slide, y + (i === 0 ? 160 : 112), i === 0 ? 48 : 34, '#ffffff', 'center');
       }));
       const p = this.t < 26 ? 3 - OP.ease.outBack(clamp((this.t - 16) / 10, 0, 1)) * 2 : 1;
       if (this.t > 16) { ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(p, p); text(ctx, 'VS', 0, 40, 170, '#ffe14d', 'center', '#1b1216', 22); ctx.restore(); }
-      text(ctx, OP.Stage.name.toUpperCase(), W / 2, H - 50, 30, '#ffffff', 'center');
+      const b = lastCfg.mode === 'voyage' && OP.Voyage.BATTLES[lastCfg.battle];
+      if (b) { ctx.fillStyle = 'rgba(12,10,26,.8)'; ctx.fillRect(0, H - 172, W, 146); text(ctx, `${lastCfg.battle + 1}. ${b.name.toUpperCase()}`, W / 2, H - 124, 44, '#ffe14d', 'center'); text(ctx, b.say, W / 2, H - 86, 28, '#ffffff', 'center'); text(ctx, OP.Stage.name, W / 2, H - 50, 22, '#9fe8ff', 'center'); }
+      else text(ctx, OP.Stage.name.toUpperCase(), W / 2, H - 50, 30, '#ffffff', 'center');
       disclaimer();
     },
   };
 
   // ---------- fight + pause ----------
   const DUMMY = ['none', 'crouch', 'block', 'jump'];
+  const HINTS = [
+    'Get close and tap {L} again and again: the blows link up',
+    'Hold {B} to guard. {SP} is your special move, {F} + {SP} another one',
+    '{D} + {H} knocks them up. Hold {U} to leap after them',
+    'When a bar at the bottom is full: {HYPER}!',
+    '{TAG} swaps your crew. Whoever rests gets better again',
+  ];
   const Fight = {
     enter() {
-      this.m = new OP.Match(lastCfg); this.paused = false; this.psel = 0; this.showHelp = isTouch ? 240 : 0;
+      this.m = new OP.Match(lastCfg); this.paused = false; this.psel = 0;
+      this.lesson = lastCfg.lesson != null ? new OP.Lesson(this.m, lastCfg.lesson) : null;
+      // a word of help at the start of the first battles
+      this.showHelp = this.lesson || this.m.mode === 'training' ? 0 : lastCfg.mode === 'voyage' ? (lastCfg.battle < HINTS.length ? 420 : 0) : isTouch ? 300 : 0; this.hint = HINTS[(lastCfg.battle || 0) % HINTS.length];
       OP.Audio.playMusic('battle'); OP.Audio.setTempo(1);
     },
     pauseItems() {
@@ -342,9 +381,9 @@
         { label: 'HITBOXES: ' + (OP.settings.hitboxes ? 'ON' : 'OFF'), fn: () => { OP.settings.hitboxes = !OP.settings.hitboxes; OP.saveSettings(); } },
         { label: 'CUT-INS: ' + OP.settings.cutins.toUpperCase(), fn: () => { const o = ['all', 'hypers', 'off']; OP.settings.cutins = o[(o.indexOf(OP.settings.cutins) + 1) % 3]; OP.saveSettings(); } },
       ];
-      if (this.m.mode === 'training') items.push({ label: 'DUMMY: ' + this.m.dummy.guard.toUpperCase(), fn: () => { this.m.dummy.guard = DUMMY[(DUMMY.indexOf(this.m.dummy.guard) + 1) % DUMMY.length]; } });
+      if (this.m.mode === 'training' && !this.lesson) items.push({ label: 'DUMMY: ' + this.m.dummy.guard.toUpperCase(), fn: () => { this.m.dummy.guard = DUMMY[(DUMMY.indexOf(this.m.dummy.guard) + 1) % DUMMY.length]; } });
       items.push({ label: 'RESTART', fn: () => go(Fight) });
-      items.push({ label: 'QUIT TO MENU', fn: () => go(Menu) });
+      items.push(this.lesson ? { label: 'ALL LESSONS', fn: () => go(OP.Journey.LessonList) } : lastCfg.mode === 'voyage' ? { label: 'SEA CHART', fn: () => { OP.Journey.Map.keep = lastCfg.battle; go(OP.Journey.Map); } } : { label: 'QUIT TO MENU', fn: () => go(Menu) });
       return items;
     },
     update(n) {
@@ -356,24 +395,24 @@
         if (n.ok) { OP.Audio.sfx('confirm'); items[this.psel].fn(); }
         return;
       }
-      if (this.showHelp > 0) this.showHelp--;
+      if (this.showHelp > 0 && this.m.phase === 'fight') this.showHelp--;
       if (OP.Input.isDown('KeyH') && !this.hPrev) { OP.settings.hitboxes = !OP.settings.hitboxes; OP.saveSettings(); }
       this.hPrev = OP.Input.isDown('KeyH');
       this.m.tick();
+      if (this.lesson) { this.lesson.update(); if (this.lesson.over) { OP.Journey.lessonOver(this.lesson); return; } }
       if (this.m.done) go(Results);
     },
     render() {
       this.m.render(ctx);
       OP.HUD.draw(ctx, this.m);
-      if (this.showHelp > 0 && this.m.phase !== 'intro') {
-        ctx.save(); ctx.globalAlpha = Math.min(1, this.showHelp / 30);
-        text(ctx, 'Stick: move · SP + direction: specials · HYPER needs 1 bar · TAG swaps · ASSIST calls your partner', W / 2, 150, 22, '#ffffff', 'center');
-        ctx.restore();
+      if (this.lesson && !this.paused) OP.Journey.drawLesson(ctx, this.lesson, this.m);
+      if (this.showHelp > 0 && this.m.phase !== 'intro' && !this.paused) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, this.showHelp / 30); OP.Journey.rich(ctx, this.hint, W / 2, 168, 28, this.m.teams[0].point.facing); ctx.restore();
       }
       if (this.paused) {
         ctx.fillStyle = 'rgba(5,5,20,0.7)'; ctx.fillRect(0, 0, W, H);
-        text(ctx, 'PAUSED', W / 2, 150, 80, '#ffe14d', 'center');
-        this.pauseItems().forEach((it, i) => button(W / 2 - 200, 200 + i * 62, 400, 50, it.label, i === this.psel, () => { this.psel = i; OP.Audio.sfx('confirm'); it.fn(); }, 'p' + i));
+        text(ctx, 'PAUSED', W / 2, 130, 80, '#ffe14d', 'center');
+        this.pauseItems().forEach((it, i) => button(W / 2 - 230, 170 + i * 80, 460, 68, it.label, i === this.psel, () => { this.psel = i; OP.Audio.sfx('confirm'); it.fn(); }, 'p' + i));
         disclaimer();
       } else if (!isTouch) {
         region(W - 60, H - 60, 50, 50, () => { this.paused = true; }, 'pz');
@@ -383,8 +422,9 @@
 
   const Results = {
     sel: 0,
-    enter() { this.t = 0; this.w = Fight.m.winner; },
+    enter() { this.t = 0; this.sel = 0; this.w = Fight.m.winner; this.voyage = lastCfg.mode === 'voyage'; if (this.voyage) OP.Journey.Outcome.begin(Fight.m, lastCfg); this.list = this.items(); },
     items() {
+      if (this.voyage) return OP.Journey.Outcome.items();
       return [
         { label: 'REMATCH', fn: () => go(Fight) },
         { label: 'CHARACTER SELECT', fn: () => startSelect(lastCfg.mode) },
@@ -393,10 +433,10 @@
     },
     update(n) {
       this.t++; Fight.m.tick();
-      const it = this.items();
-      if (n.up) { this.sel = (this.sel + it.length - 1) % it.length; OP.Audio.sfx('cursor'); }
-      if (n.down) { this.sel = (this.sel + 1) % it.length; OP.Audio.sfx('cursor'); }
-      if (n.ok) { OP.Audio.sfx('confirm'); it[this.sel].fn(); }
+      const it = this.list;
+      if (n.up || n.left) { this.sel = (this.sel + it.length - 1) % it.length; OP.Audio.sfx('cursor'); }
+      if (n.down || n.right) { this.sel = (this.sel + 1) % it.length; OP.Audio.sfx('cursor'); }
+      if (n.ok && this.t > 20) { OP.Audio.sfx('confirm'); it[this.sel].fn(); }
     },
     render() {
       Fight.m.render(ctx);
@@ -408,9 +448,10 @@
         text(ctx, 'WIN!', W / 2, 190, 80, '#ffffff', 'center');
         const f = w.members.find((x) => x.alive) || w.point;
         text(ctx, `"${f.def.winLine}"`, W / 2, 240, 28, '#ffffff', 'center');
-        portrait(ctx, f, W / 2, 360, 90, w.side === 1);
+        if (!this.voyage) portrait(ctx, f, W / 2, 360, 90, w.side === 1);
       } else text(ctx, 'DRAW GAME', W / 2, 150, 80, '#ffffff', 'center');
-      this.items().forEach((it, i) => button(W / 2 - 200, 480 + i * 62, 400, 50, it.label, i === this.sel, () => { this.sel = i; it.fn(); }, 'r' + i));
+      if (this.voyage) OP.Journey.Outcome.render(ctx);
+      this.list.forEach((it, i) => button(W / 2 - 600 + i * 408, 520, 384, 88, it.label, i === this.sel, () => { this.sel = i; OP.Audio.sfx('confirm'); it.fn(); }, 'r' + i, null, 34));
       disclaimer();
     },
   };
@@ -440,13 +481,13 @@
       ];
       rows.forEach((r, i) => r.forEach((c, j) => text(ctx, c, 40 + [0, 230, 380, 540][j], 120 + i * 30, i === 0 ? 20 : 19, i === 0 ? '#ffe14d' : j === 0 ? '#b8ffc6' : '#ffffff', 'left', '#1b1216', 4)));
       const tips = [
-        'Hold BACK to block — crouch-block lows, stand-block overheads (H in the air).',
-        'Chain L → H → Special → Hyper. ↓+H launches: hold ↑ to super-jump after them.',
-        'Tap forward twice to dash. ↓ then ↑ = super jump. Motion inputs add +10% damage.',
-        'Up close, → + H throws. Grabbed? Press H right away to counter the throw.',
-        'TAG swaps characters. Your partner heals red health while resting.',
-        'Tag during a Hyper to chain your partner\'s Hyper (Crew Combo, 1 more bar).',
-        'Touch: left thumb = stick, right thumb = buttons. H key toggles hitboxes.',
+        'Tap L again and again: light, light, heavy, special link up by themselves.',
+        'Hold BACK to guard (with DOWN against low blows). Tap it just in time: perfect guard.',
+        '↓+H knocks them up: hold ↑ to leap after them. Guards that take too much break.',
+        '→ → dashes, keep holding to run. ↓ then ↑ = super jump. Motion inputs: +10% damage.',
+        'Up close, → + H grabs. Grabbed? Press H right away to slip out.',
+        'Falling? A button flips you back on your feet. HYPER bursts out of a combo (1 bar).',
+        'TAG swaps; whoever rests heals red health. TAG during a Hyper chains both Hypers.',
       ];
       tips.forEach((s, i) => text(ctx, '• ' + s, 40, 410 + i * 30, 19, '#ffffff', 'left', '#1b1216', 4));
       // move list
@@ -466,7 +507,7 @@
       text(ctx, 'Throw: ' + c.throw.name, x, y + 4, 18, '#ffb3b3', 'left', '#1b1216', 4);
       text(ctx, '→ + H (close)', x + 440, y + 4, 17, '#9fe8ff', 'right', '#1b1216', 4);
       text(ctx, 'Assist: ' + c.moves[c.assist].name, x, y + 34, 18, '#b8ffc6', 'left', '#1b1216', 4);
-      button(20, H - 64, 150, 46, 'BACK', false, () => go(Menu), 'back');
+      button(20, H - 82, 170, 60, 'BACK', false, () => go(Menu), 'back');
     },
   };
 
@@ -483,6 +524,8 @@
         { label: 'VOICE CALLOUTS', val: s.voice ? 'ON' : 'OFF', fn: () => { s.voice = !s.voice; } },
         { label: 'SPECIAL CUT-INS', val: s.cutins.toUpperCase(), fn: cyc('cutins', ['all', 'hypers', 'off']) },
         { label: 'CPU LEVEL', val: ['EASY', 'NORMAL', 'HARD'][s.difficulty], fn: cyc('difficulty', [0, 1, 2]) },
+        { label: 'AUTO GUARD', val: { easy: 'ON EASY', on: 'ON', off: 'OFF' }[s.autoGuard], fn: cyc('autoGuard', ['easy', 'on', 'off']) },
+        { label: 'SCENERY', val: s.flat ? 'FLAT (FASTER)' : '3D', fn: () => { s.flat = !s.flat; if (!s.flat) OP.store.set('fx', null); OP.Stage.use(OP.Stage.id); } },
         { label: 'SHOW HITBOXES', val: s.hitboxes ? 'ON' : 'OFF', fn: () => { s.hitboxes = !s.hitboxes; } },
         { label: 'VIBRATION', val: s.vibrate ? 'ON' : 'OFF', fn: () => { s.vibrate = !s.vibrate; } },
       ];
@@ -498,10 +541,10 @@
       backdrop(0.7);
       text(ctx, 'OPTIONS', W / 2, 80, 60, '#ffe14d', 'center');
       this.items().forEach((it, i) => {
-        button(W / 2 - 300, 130 + i * 66, 600, 54, it.label + ':  ' + it.val, i === this.sel, () => { this.sel = i; it.fn(1); OP.saveSettings(); OP.Audio.sfx('cursor'); }, 'o' + i);
+        button(W / 2 - 560 + (i / 5 | 0) * 572, 130 + (i % 5) * 90, 548, 76, it.label + ':  ' + it.val, i === this.sel, () => { this.sel = i; it.fn(1); OP.saveSettings(); OP.Audio.sfx('cursor'); }, 'o' + i);
       });
-      text(ctx, '← → or tap to change', W / 2, H - 70, 22, '#ffffff', 'center');
-      button(20, H - 64, 150, 46, 'BACK', false, () => go(Menu), 'back');
+      text(ctx, 'Auto guard: stand still and you guard by yourself. ← → or tap to change', W / 2, 610, 22, '#ffffff', 'center');
+      button(20, H - 82, 170, 60, 'BACK', false, () => go(Menu), 'back');
     },
   };
 
@@ -527,49 +570,58 @@
       ];
       lines.forEach((s, i) => text(ctx, s, W / 2, 150 + i * 36, 24, '#ffffff', 'center', '#1b1216', 5));
       frog(W - 130, H - 150, 0.5, T);
-      button(20, H - 64, 150, 46, 'BACK', false, () => go(Menu), 'back');
+      button(20, H - 82, 170, 60, 'BACK', false, () => go(Menu), 'back');
     },
   };
 
   // ---------- touch controls ----------
   const touchEl = document.getElementById('touch');
+  let showReady = () => {};
   function updateTouchUI() {
     const show = isTouch && scene === Fight;
-    touchEl.hidden = !show;
+    touchEl.hidden = !show; OP.thumbs = show;
     document.body.classList.toggle('touching', show);
   }
   (function setupTouch() {
     const zone = document.getElementById('stick-zone'), base = document.getElementById('stick'), knob = document.getElementById('knob');
     const tIn = OP.Input.touch;
-    let id = null, ox = 0, oy = 0;
-    const setDir = (dx, dy) => {
-      const mag = Math.hypot(dx, dy), R = 56;
+    let id = null, ox = 0, oy = 0, left = 0;
+    const R = 52, clear = () => { tIn.left = tIn.right = tIn.up = tIn.down = tIn.run = false; };
+    const place = () => { base.style.left = (ox - left) + 'px'; base.style.top = (oy - zone.getBoundingClientRect().top) + 'px'; };
+    const setDir = (x, y) => {
+      let dx = x - ox, dy = y - oy, mag = Math.hypot(dx, dy);
+      if (mag > R * 1.35) { const k = 1 - R * 1.35 / mag; ox += dx * k; oy += dy * k; place(); dx = x - ox; dy = y - oy; mag = R * 1.35; } // the stick follows the thumb, so turning round is quick
       const k = mag > R ? R / mag : 1;
       knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
-      const dead = 16;
-      tIn.left = tIn.right = tIn.up = tIn.down = false;
-      if (mag < dead) return;
+      clear();
+      if (mag < 13) return;
       const ux = dx / mag, uy = dy / mag;
       if (ux > 0.38) tIn.right = true; if (ux < -0.38) tIn.left = true;
-      if (uy < -0.5) tIn.up = true; if (uy > 0.5) tIn.down = true;
+      if (uy < -0.52) tIn.up = true; if (uy > 0.52) tIn.down = true;
+      tIn.run = mag > R * 0.92 && Math.abs(ux) > 0.8; // pushed all the way: run
     };
     zone.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); OP.Audio.init(); goFullscreen();
-      id = e.pointerId; zone.setPointerCapture(id);
-      const r = zone.getBoundingClientRect();
-      ox = e.clientX; oy = e.clientY;
-      base.style.left = (ox - r.left) + 'px'; base.style.top = (oy - r.top) + 'px'; base.classList.add('on');
-      setDir(0, 0);
+      e.preventDefault(); OP.Audio.init(); goFullscreen(); OP.Input.lastDevice = 'touch';
+      id = e.pointerId; try { zone.setPointerCapture(id); } catch (x) { /* ignore */ }
+      left = zone.getBoundingClientRect().left; ox = e.clientX; oy = e.clientY; place(); base.classList.add('on');
+      setDir(ox, oy);
     });
-    zone.addEventListener('pointermove', (e) => { if (e.pointerId === id) setDir(e.clientX - ox, e.clientY - oy); });
-    const end = (e) => { if (e.pointerId !== id) return; id = null; base.classList.remove('on'); setDir(0, 0); knob.style.transform = ''; };
+    zone.addEventListener('pointermove', (e) => { if (e.pointerId === id) setDir(e.clientX, e.clientY); });
+    const end = (e) => { if (e.pointerId !== id) return; id = null; base.classList.remove('on'); clear(); knob.style.transform = ''; };
     zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
-    for (const b of document.querySelectorAll('#touch [data-b]')) {
-      const key = b.dataset.b;
-      const on = (e) => { e.preventDefault(); OP.Audio.init(); tIn[key] = true; OP.Input.tapTouch(key); b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } };
-      const off = () => { tIn[key] = false; b.classList.remove('on'); };
-      b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+    // The buttons: a press counts from the first touch, and a thumb may slide from one to the next.
+    const btns = [...document.querySelectorAll('#touch [data-b]')], held = new Map();
+    const set = (b, on) => { const key = b.dataset.b; if (on) { tIn[key] = true; OP.Input.tapTouch(key); b.classList.add('on'); } else if (![...held.values()].includes(b)) { tIn[key] = false; b.classList.remove('on'); } };
+    const at = (x, y) => { let best = null, bd = 1.12; for (const b of btns) { const r = b.getBoundingClientRect(), d = Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) / (r.width / 2); if (d < bd) { bd = d; best = b; } } return best; };
+    for (const b of btns) {
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); OP.Audio.init(); OP.Input.lastDevice = 'touch'; held.set(e.pointerId, b); set(b, true); try { b.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } });
+      b.addEventListener('pointermove', (e) => { const was = held.get(e.pointerId); if (!was) return; const now = at(e.clientX, e.clientY); if (now && now !== was) { held.set(e.pointerId, now); set(was, false); set(now, true); } });
+      const off = (e) => { const was = held.get(e.pointerId); if (!was) return; held.delete(e.pointerId); set(was, false); };
+      for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, off);
     }
+    // The buttons show what is ready: HYPER glows with a full bar, ASSIST and TAG are dim while they recharge.
+    const by = Object.fromEntries(btns.map((b) => [b.dataset.b, b])), mark = (b, c, on) => { if (b.classList.contains(c) !== on) b.classList.toggle(c, on); };
+    showReady = () => { const t = Fight.m && Fight.m.teams[0]; if (!t) return; const q = t.partner, rest = q.alive && q.role === 'bench'; mark(by.X, 'hot', t.meter >= 1000); mark(by.X, 'off', t.meter < 1000); mark(by.A, 'off', !rest || t.assistCD > 0); mark(by.T, 'off', !rest || t.tagCD > 0); };
     document.getElementById('pause-btn').addEventListener('pointerdown', (e) => { e.preventDefault(); touchPause = true; });
     document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('#touch, canvas')) e.preventDefault(); });
   })();
@@ -588,6 +640,7 @@
   function frame(now) {
     requestAnimationFrame(frame);
     let dt = (now - last) / 1000; last = now;
+    if (OP.World && OP.World.painted) { OP.World.painted = false; OP.World.frameTime(dt * 1000); }
     if (dt > 0.25) dt = 0.25;
     acc += dt;
     let steps = 0;
@@ -606,13 +659,16 @@
     ctx.setTransform(k, 0, 0, k, view.ox * view.dpr, view.oy * view.dpr);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
     nextRegions = [];
-    scene.render();
+    scene.render(ctx);
+    if (scene === Fight && isTouch) showReady();
     regions = nextRegions;
     ctx.restore();
   }
 
-  OP.debug = { freeze: false, get scene() { return scene; }, go, Fight, Select, Menu, Title, startFight(cfg) { lastCfg = cfg; go(Fight); } };
+  OP.UI = { button, backdrop, region, go, startSelect, fight, isTouch, Menu, get T() { return T; } };
+  OP.debug = { freeze: false, get scene() { return scene; }, go, Fight, Select, Menu, Title, Results, startFight(cfg) { lastCfg = cfg; go(Fight); } };
   go(Title);
+  setTimeout(() => { if (!OP.World.want) OP.Stage.use('merry'); }, 250); // the title comes first, then the place behind it
   const start = () => requestAnimationFrame(frame);
   if (document.fonts && document.fonts.ready) { Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(start); } else start();
 })(window.OP);

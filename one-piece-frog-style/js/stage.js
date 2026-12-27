@@ -232,13 +232,13 @@
   const Stage = OP.Stage = {
     id: MERRY, jolly, cloud, figurehead,
     get name() { return OP.placeName ? OP.placeName(this.id) : 'Going Merry — East Blue'; },
-    get solid() { return !!(OP.World && OP.World.ready); },                    // drawn in 3D right now
+    get solid() { return !!(OP.World && OP.World.ready && !OP.settings.flat); },                    // drawn in 3D right now
     get light() { return (OP.PlaceLight && OP.PlaceLight[this.solid ? OP.World.id : MERRY]) || {}; },
-    use(id) { this.id = OP.PLACES && OP.PLACES.includes(id) ? id : MERRY; if (OP.World && OP.World.ok) OP.World.use(this.id); },
+    use(id) { this.id = OP.PLACES && OP.PLACES.includes(id) ? id : MERRY; if (OP.World && OP.World.ok && !OP.settings.flat) OP.World.use(this.id); },
     /** True when the picture for the chosen place is there (or never will be). */
-    get ready() { return !OP.World || !OP.World.ok || (OP.World.ready && OP.World.id === this.id); },
+    get ready() { return !OP.World || !OP.World.ok || OP.settings.flat || (OP.World.ready && OP.World.id === this.id); },
     draw(ctx, cam, t, m) {
-      if (OP.World && OP.World.ready && OP.World.draw(ctx, cam, m, scaleOf(ctx))) return;
+      if (this.solid && OP.World.draw(ctx, cam, m, scaleOf(ctx))) return;
       drawBack(ctx, cam, t); drawDeck(ctx, cam); drawShip(ctx, cam, t);
     },
     drawFront(ctx, cam, t) {

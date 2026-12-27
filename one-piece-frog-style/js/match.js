@@ -26,7 +26,7 @@
       this.pi = 0;
       this.meter = m.mode === 'training' ? 3000 : 0;
       this.pad = new OP.Input.Pad();
-      this.ai = cfg.ctrl === 'cpu' ? new OP.AI(this, m.level, m.mode === 'training' ? m.dummy : null) : null;
+      this.ai = cfg.ctrl === 'cpu' ? new OP.AI(this, cfg.level ?? m.level, m.mode === 'training' ? m.dummy : null) : null;
       this.assistCD = 0; this.tagCD = 0; this.pendingEntry = 0;
       this.combo = { hits: 0, dmg: 0, t: 0, show: 0, last: 0 };
       this.lag = this.members.map((f) => f.hp);
@@ -38,20 +38,26 @@
     get healthFrac() { return this.members.reduce((s, f) => s + f.hp, 0) / this.members.reduce((s, f) => s + f.maxHp, 0); }
   }
 
+  // What a battle can change (voyage.js): seconds on the clock, how strong gravity and the grip of the floor are, how hard
+  // blows land, how fast the hyper meter fills and guards wear down, and how much of the damage each team takes.
+  const RULES = { time: 99, gravity: 1, grip: 1, power: 1, charge: 1, crush: 1, take: [1, 1], meter: [0, 0] };
+
   class Match {
     constructor(cfg) {
       OP.seed(cfg.seed != null ? cfg.seed : (Math.random() * 1e9) | 0);
       this.mode = cfg.mode; this.level = cfg.level ?? OP.settings.difficulty; this.dummy = cfg.dummy || { guard: 'none' };
+      this.rules = Object.assign({}, RULES, cfg.rules);
       this.teams = cfg.teams.map((t, i) => new Team(t, i, this));
       OP.Audio.loadVoices(['announcer'].concat(...cfg.teams.map((t) => t.chars)));
       this.humans = cfg.teams.filter((t) => t.ctrl !== 'cpu').length;
       this.stats = { hits: 0, blocks: 0, perfect: 0, clashes: 0, breaks: 0, crushes: 0, techs: 0, counters: 0, walls: 0, best: [0, 0] };
       this.proj = []; this.parts = []; this.texts = [];
       this.cam = { x: 0, y: 0, zoom: 175, gy: H * 0.86, sx: 0, sy: 0, kvx: 0, kvy: 0, punch: 0, roll: 0, kroll: 0, yaw: 0 };
-      this.frame = 0; this.timer = 99 * 60; this.phase = 'intro'; this.phaseT = 0;
+      this.frame = 0; this.timer = this.rules.time * 60; this.phase = 'intro'; this.phaseT = 0;
       this.hitstop = 0; this.slow = 0; this.cutin = null; this.impact = 0; this.koCam = null;
       this.done = false; this.winner = null; this.frameInfo = null;
       const [a, b] = this.teams;
+      if (this.mode !== 'training') for (const t of this.teams) t.meter = this.rules.meter[t.side];
       a.point.role = 'point'; a.point.reset(-2.2, 1); a.point.state = 'intro';
       b.point.role = 'point'; b.point.reset(2.2, -1); b.point.state = 'intro';
       for (const t of this.teams) { t.partner.role = 'bench'; t.partner.x = -99; }
@@ -62,11 +68,15 @@
     get fighters() { return this.teams.flatMap((t) => t.members.filter((f) => f.onScreen)); }
     enemyTeam(f) { return this.teams[1 - f.team.side]; }
     opponentOf(f) { const t = this.enemyTeam(f), p = t.point; return p.onScreen ? p : null; }
+    // Tells whoever is watching (the lessons) what just happened: who did it, and what with.
+    note(what, f, info) { if (this.on) this.on(what, f, info); }
+    // The hyper meter fills (a place with a tailwind fills it faster).
+    charge(t, n) { t.meter = Math.min(3000, t.meter + n * this.rules.charge); }
     banner(text, color, dur, size) { this.texts.push({ text, color: color || '#ffe14d', t: 0, dur: dur || 70, size: size || 110, x: W / 2, y: H * 0.42, pop: true }); }
     clampX(x) { return clamp(x, -OP.STAGE_HALF + 0.3, OP.STAGE_HALF - 0.3); }
     humanTeam(t) { return t.ctrl !== 'cpu'; }
     // The easy helper: guards by itself when you stand still, gets up by itself, ends combos with a hyper.
-    helper(t) { return this.humanTeam(t) && (OP.settings.autoGuard === 'on' || (OP.settings.autoGuard === 'easy' && this.level === 0 && this.humans < 2 && this.mode !== 'training')); }
+    helper(t) { return this.humanTeam(t) && (OP.settings.autoGuard === 'on' || (OP.settings.autoGuard === 'easy' && this.level < 0.5 && this.humans < 2 && this.mode !== 'training')); }
     // When the CPU will flip out of a fall / roll with a landing: frames from now, or -1 for not at all.
     techPlan(f, where) {
       const ai = f.team.ai; if (!ai || !ai.L || f.role !== 'point') return -1;
@@ -176,6 +186,7 @@
     }
 
     tag(t) {
+      this.note('tag', t.point);
       const out = t.point, inn = t.partner;
       out.role = 'out'; out.leave(this);
       t.pi = 1 - t.pi;
@@ -194,6 +205,7 @@
     }
 
     assist(t) {
+      this.note('assist', t.point);
       const a = t.partner, p = t.point;
       const x = this.clampX(p.x - p.facing * 1.4);
       a.reset(x, p.facing); a.role = 'assist'; a.state = 'assistIn'; a.air = true; a.y = 2.2; a.vy = 1.5; a.vx = p.facing * 3.6;
@@ -299,7 +311,7 @@
         f.state = 'recoil'; f.st = 0; f.move = null; f.fistScale = 1; f.connected = false; f.clashT = 30; f.fire = false; f.alpha = 1; f.stretch.aF = f.stretch.lF = 0; f.stretchV.aF = f.stretchV.lF = 0;
         f.vx = d * (3.4 + big * 1.1); if (f.air) f.vy = 3; f.setExpr('intense', 40);
         f.freeze(9 + big * 5, 0.03); Body.jolt(f, 'high', 1, 0.5 + big * 0.4);
-        f.team.meter = Math.min(3000, f.team.meter + 80 * big);
+        this.charge(f.team, 80 * big);
       }
       this.stats.clashes++;
       this.clashFx(c.x, c.y, big);
@@ -380,6 +392,7 @@
       if (this.canBlock(def, src, props)) {
         const perfect = def.perfect;
         this.stats.blocks++; if (perfect) this.stats.perfect++;
+        this.note('block', def, { perfect });
         def.state = 'blockstun'; def.blockstun = perfect ? 5 : props.blockstun; def.st = 0; def.move = null; def.flashT = 3;
         const chip = perfect ? 0 : props.chip || 0;
         def.hp = Math.max(this.mode === 'training' ? 1 : 0, def.hp - chip);
@@ -394,13 +407,13 @@
         const sword = props.spark === 'slash';
         OP.Audio.sfx(perfect ? 'perfect' : sword ? 'clang' : 'block');
         this.guardFx(contact.x, contact.y, dir, perfect, power);
-        tAtt.meter = Math.min(3000, tAtt.meter + props.dmg * 0.25); tDef.meter = Math.min(3000, tDef.meter + props.dmg * 0.35 + (perfect ? 120 : 0));
+        this.charge(tAtt, props.dmg * 0.25); this.charge(tDef, props.dmg * 0.35 + (perfect ? 120 : 0));
         def.setExpr(perfect ? 'smug' : 'grit', 24);
         this.frameData(att, props, true);
         // guarding for too long breaks the guard
         if (perfect) def.guardP = Math.min(100, def.guardP + 25);
         else {
-          def.guardP -= Math.min(46, 5 + props.dmg * 0.27); def.guardHold = 50;
+          def.guardP -= Math.min(46, 5 + props.dmg * 0.27) * this.rules.crush; def.guardHold = 50;
           if (def.guardP <= 0 && def.hp > 0) this.guardCrush(def, dir);
         }
         if (def.hp <= 0) this.onKO(def, dir);
@@ -408,11 +421,11 @@
       }
 
       // --- clean hit ---
-      this.stats.hits++;
+      this.stats.hits++; this.note('hit', att, { move: mv, proj: !!proj, air: def.air, def });
       const counterHit = def.state === 'attack' && def.move && def.mt < def.move.startup;
       const combo = tAtt.combo;
       const scale = Math.max(props.kind === 'hyper' ? 0.5 : 0.3, 1 - 0.07 * Math.max(0, combo.hits - 1));
-      let dmg = props.dmg * FORCE * scale * (counterHit ? 1.2 : 1) * (att.motionBonus ? 1.1 : 1) * (def.role === 'assist' ? 1.5 : 1);
+      let dmg = props.dmg * FORCE * scale * (counterHit ? 1.2 : 1) * (att.motionBonus ? 1.1 : 1) * (def.role === 'assist' ? 1.5 : 1) * this.rules.power * this.rules.take[tDef.side];
       if (att.def.id === 'sanji' && def.def.id === 'nami') { dmg *= 0.5; att.setExpr('heart', 70); this.hearts(att); } // he can't bring himself to kick a lady
       if (att.def.id === 'nami' && def.def.id === 'sanji') { def.setExpr('heart', 50); this.hearts(def); }
       dmg *= att.def.dmgMul || 1; // Chopper's Heavy (+5%) and Monster (+25%) Points
@@ -435,7 +448,7 @@
         def.flashT = 4; def.freeze(Math.max(4, stop - 3), 0.02); this.shake(2, dir, 0);
         OP.Audio.sfx(props.hitSfx || 'hitL'); this.spark(contact.x, contact.y, 'block', 1.2, dir);
         this.popText(guardPoint ? 'GUARD!' : 'ARMOR!', def.x, def.y + def.def.height + 0.3, '#9fe8ff', 0.8);
-        tAtt.meter = Math.min(3000, tAtt.meter + dmg * 0.9); tDef.meter = Math.min(3000, tDef.meter + dmg * 0.5);
+        this.charge(tAtt, dmg * 0.9); this.charge(tDef, dmg * 0.5);
         this.frameData(att, props, false);
         return;
       }
@@ -492,7 +505,7 @@
       OP.Audio.sfx(props.hitSfx || 'hitL'); if (power >= 2 && !flurry) OP.Audio.sfx('boom');
       if (props.don || (props.kind === 'hyper' && isLast)) { this.popText('ドン!!', contact.x, contact.y + 0.9, '#fff3b0', 1.8); OP.Audio.sfx('don'); this.impact = 4; }
       if (counterHit) { this.stats.counters++; this.popText('COUNTER!', def.x, def.y + 2.1, '#ff5a5a', 0.9); OP.Audio.sfx('counter'); }
-      tAtt.meter = Math.min(3000, tAtt.meter + dmg * 0.9); tDef.meter = Math.min(3000, tDef.meter + dmg * 0.5);
+      this.charge(tAtt, dmg * 0.9); this.charge(tDef, dmg * 0.5);
       if (OP.settings.vibrate && navigator.vibrate && (this.humanTeam(tDef) || this.humanTeam(tAtt))) { try { navigator.vibrate(props.kind === 'hyper' ? 90 : dmg > 70 ? 35 : 15); } catch (e) { /* ignore */ } }
       this.frameData(att, props, false);
       if (def.hp <= 0) this.onKO(def, dir);
@@ -511,7 +524,7 @@
 
     // Guard gone: he staggers and is wide open.
     guardCrush(f, dir) {
-      this.stats.crushes++;
+      this.stats.crushes++; this.note('crush', this.opponentOf(f));
       f.guardP = 100; f.state = 'hitstun'; f.react = 'dizzy'; f.hitstun = 66; f.st = 0; f.air = false; f.y = 0; f.vy = 0; f.vx = dir * 4; f.limp = false; f.setExpr('ko', 60);
       f.freeze(16, 0.05); Body.jolt(f, 'high', 1, 2);
       this.popText('GUARD BREAK!', f.x, f.y + f.def.height + 0.4, '#ff8a3d', 1.1); this.shake(6, dir, 0);
@@ -521,7 +534,7 @@
     // Paid with a bar of the hyper meter: bursts out of a combo and throws the attacker back.
     breakFree(f) {
       const o = this.opponentOf(f);
-      f.team.meter -= BREAK_COST; f.breaker = 60 * 10; this.stats.breaks++;
+      f.team.meter -= BREAK_COST; f.breaker = 60 * 10; this.stats.breaks++; this.note('break', f);
       f.state = f.air ? 'air' : 'idle'; f.st = 0; f.hitstun = 0; f.limp = false; f.comboTaken = 0; f.juggle = 0; f.rot = 0; f.rotV = 0; f.invuln = 34; f.vx = 0; if (f.air) f.vy = 3.4;
       f.setExpr('shout', 40); f.say('kiai2');
       if (o && !o.air && Math.abs(o.x - f.x) < 2.8 && o.alive) { o.state = 'recoil'; o.st = -8; o.move = null; o.vx = (Math.sign(o.x - f.x) || 1) * 8; Body.jolt(o, 'high', 1, 1.4); }
@@ -589,7 +602,7 @@
 
     releaseThrow(f, v) {
       const T = f.def.throw, dir = T.behind ? -f.facing : f.facing, mk = Body.massK(v.def);
-      let dmg = T.dmg * (f.def.dmgMul || 1);
+      let dmg = T.dmg * (f.def.dmgMul || 1) * this.rules.power * this.rules.take[v.team.side];
       if (f.def.id === 'sanji' && v.def.id === 'nami') { dmg *= 0.5; f.setExpr('heart', 70); this.hearts(f); }
       dmg = Math.round(dmg);
       v.hp = Math.max(this.mode === 'training' ? 1 : 0, v.hp - dmg);
@@ -608,7 +621,7 @@
       this.hitFx(cx, cy, T, 2, dir, { up: v.vy > 5 });
       if (T.popText) this.popText(T.popText, v.x, v.y + v.def.height + 0.5, '#ffe14d', 1.1);
       v.say(rnd() < 0.5 ? 'hurt1' : 'hurt2');
-      f.team.meter = Math.min(3000, f.team.meter + dmg * 0.9); v.team.meter = Math.min(3000, v.team.meter + dmg * 0.5);
+      this.charge(f.team, dmg * 0.9); this.charge(v.team, dmg * 0.5); this.note('throw', f);
       if (v.hp <= 0) this.onKO(v, dir);
     }
 
@@ -624,7 +637,7 @@
       this.spark((f.x + v.x) / 2, v.y + v.def.height * 0.6, 'block', 1.4);
       this.popText('COUNTERED!', v.x, v.y + v.def.height + 0.45, '#9fe8ff', 1);
       v.say(rnd() < 0.5 ? 'kiai1' : 'kiai2');
-      v.team.meter = Math.min(3000, v.team.meter + 60);
+      this.charge(v.team, 60);
       if (f.hp <= 0) this.onKO(f, -f.facing);
     }
 
@@ -811,7 +824,9 @@
       const vis = band / zoom, mid = (box.y0 + box.y1 + CAM_MARGIN_TOP) / 2;
       const y = Math.max(box.y0, mid - vis / 2); // deck stays put unless the action is taller than the view
       const half = W / 2 / zoom;
-      const x = clamp((box.x0 + box.x1) / 2, -OP.STAGE_HALF - 0.6 + half, OP.STAGE_HALF + 0.6 - half);
+      let x = clamp((box.x0 + box.x1) / 2, -OP.STAGE_HALF - 0.6 + half, OP.STAGE_HALF + 0.6 - half);
+      // on a phone the buttons lie over the right side: keep the fighters to the left of them as far as the picture allows
+      if (OP.thumbs) x += clamp(box.x0 - CAM_MARGIN_X * 0.55 - (x - half), 0, 0.085 * W / zoom);
       return { x, y, zoom, fit, box };
     }
 

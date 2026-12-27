@@ -31,9 +31,9 @@
 
   // Touch state is written by the on-screen controls (see main.js).
   const touchTapped = new Set(); // on-screen buttons pressed since the last frame, so very quick taps count
-  const touch = { up: false, down: false, left: false, right: false, L: false, H: false, S: false, X: false, T: false, A: false, start: false };
+  const touch = { up: false, down: false, left: false, right: false, L: false, H: false, S: false, X: false, T: false, A: false, start: false, run: false };
 
-  function blank() { return { up: false, down: false, left: false, right: false, L: false, H: false, S: false, X: false, T: false, A: false, start: false }; }
+  function blank() { return { up: false, down: false, left: false, right: false, L: false, H: false, S: false, X: false, T: false, A: false, start: false, run: false }; }
 
   function readKeys(map, into) {
     for (const k in map) if (map[k].some((c) => down.has(c) || tapped.has(c))) into[k] = true;

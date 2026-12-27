@@ -87,6 +87,7 @@
       this.moveId = (this.moveId || 0) + 1; this.hitList.clear(); this.connected = false; this.hitCount = 0; this.motionBonus = !!bonus;
       this.counterArmed = !!mv.counter;
       this.fire = !!mv.fire;
+      m.note('move', this, key);
       if (mv.kind !== 'normal' && this.def.id === 'zoro') this.flags.bandana = true; // getting serious
       // a running start is carried into the blow
       if (!this.air) this.vx = Math.max(0, this.vx * this.facing) * 0.62 * this.facing;
@@ -231,13 +232,13 @@
       const d = pad ? pad.fwd(1) : 0;
       this.state = 'air'; this.st = 0; this.invuln = 14; this.limp = false; this.comboTaken = 0; this.juggle = 0; this.rotV = 0; this.wallUsed = false;
       this.vy = Math.max(this.vy, 4.6); this.vx = d ? d * 3.2 : this.vx * 0.3;
-      this.flipT = 18; this.flipDir = d && d === this.facing ? 1 : -1; this.setExpr('grit', 30);
+      this.flipT = 18; this.flipDir = d && d === this.facing ? 1 : -1; this.setExpr('grit', 30); m.stats.techs++; m.note('tech', this);
       if (pad) for (const b of ['L', 'H', 'S']) pad.consume(b);
       OP.Audio.sfx('jump'); m.ring(this.x, this.y + 0.9, '#bfe8ff');
     }
     roll(pad, m) {
       const d = pad ? pad.fwd(1) : 0;
-      this.state = 'tech'; this.st = 0; this.rollDir = d || -this.facing; this.vx = this.rollDir * 6.2; this.invuln = 4; this.hardKD = false;
+      this.state = 'tech'; this.st = 0; m.stats.techs++; m.note('tech', this); this.rollDir = d || -this.facing; this.vx = this.rollDir * 6.2; this.invuln = 4; this.hardKD = false;
       this.setExpr('grit', 30); if (pad) for (const b of ['L', 'H', 'S']) pad.consume(b);
       OP.Audio.sfx('dash'); m.dust(this.x, 0, 0.8);
     }
@@ -274,7 +275,7 @@
         } else if (!this.chasing && pad.fwd(1)) this.vx = clamp(this.vx + pad.fwd(1) * 5 * DT, -Math.max(3.4, Math.abs(this.vx)), Math.max(3.4, Math.abs(this.vx))); // a little steering
         return;
       }
-      if (pad.dashDir) { this.state = 'dash'; this.st = 0; this.dashDir = pad.dashDir * f; this.vx = pad.dashDir * this.def.dash * (this.dashDir > 0 ? 1.12 : 0.95); OP.Audio.sfx('dash'); m.dust(this.x, 0, 0.8); return; }
+      if (pad.dashDir) { this.state = 'dash'; this.st = 0; this.dashDir = pad.dashDir * f; this.vx = pad.dashDir * this.def.dash * (this.dashDir > 0 ? 1.12 : 0.95); OP.Audio.sfx('dash'); m.note('dash', this, this.dashDir); m.dust(this.x, 0, 0.8); return; }
       if (up) { this.leap = this.state === 'run' || (this.state === 'dash' && this.dashDir > 0); this.state = 'jumpsquat'; this.st = 0; this.superJ = pad.superJump(); this.jumpFwd = fwd; return; }
       if (this.state === 'dash') { if (this.dashDir > 0 && this.st >= 9 && fwd > 0) { this.state = 'run'; this.st = 0; } return; }
       const threatened = fwd < 0 && m.threatNear(this);
@@ -292,7 +293,7 @@
       this.vx = (fwd > 0 ? (this.leap ? 6 : 4.1) : fwd < 0 ? -3.4 : this.leap ? 3 : 0) * this.facing;
       this.air = true; this.state = 'air'; this.st = 0; this.airJumps = this.def.airJumps; this.chasing = false;
       this.body.sq.v += 2.2;
-      OP.Audio.sfx('jump'); if (m) m.dust(this.x, 0, this.leap ? 0.8 : 0.5);
+      OP.Audio.sfx('jump'); if (m) m.note('jump', this); if (m) m.dust(this.x, 0, this.leap ? 0.8 : 0.5);
     }
 
     // Leap after someone he just launched, aimed so that both meet near the top.
@@ -300,8 +301,8 @@
       const o = this._opp, T = 0.3; // seconds until they meet
       this.move = null; this.superJ = true; this.leap = false; this.doJump(null, m); this.chasing = true;
       if (o && o.air) {
-        const g = GF * 0.92 * (1 + 0.055 * o.juggle), oy = o.y + o.vy * T - 0.5 * g * T * T, ox = o.x + o.vx * T - this.facing * 0.55;
-        this.vy = clamp((oy + 0.1 - this.y + 0.5 * GF * T * T) / T, 6.5, 13.5);
+        const G = m.rules.gravity * GF, g = G * 0.92 * (1 + 0.055 * o.juggle), oy = o.y + o.vy * T - 0.5 * g * T * T, ox = o.x + o.vx * T - this.facing * 0.55;
+        this.vy = clamp((oy + 0.1 - this.y + 0.5 * G * T * T) / T, 6.5, 13.5);
         this.vx = clamp((ox - this.x) / T, -2, 9);
       } else this.vx = 2.4 * this.facing;
       m.ring(this.x, 0.2, '#ffffff');
@@ -341,11 +342,11 @@
     // ---------- physics ----------
     physics(m) {
       if (this.state === 'thrown') return; // carried by the thrower
-      const mass = this.def.mass, s = this.state;
+      const mass = this.def.mass, s = this.state, grip = m.rules.grip; // on ice everything slides further
       if (s === 'wall') { this.vx = 0; this.vy = 0; return; }
       const helpless = s === 'hitstun' || s === 'ko' || s === 'knockdown';
       if (this.air) {
-        let g = helpless ? GF * 0.92 * (1 + 0.055 * this.juggle) : this.vy > 0 ? GF : GF * 1.14; // the longer a juggle, the heavier he gets
+        let g = m.rules.gravity * (helpless ? GF * 0.92 * (1 + 0.055 * this.juggle) : this.vy > 0 ? GF : GF * 1.14); // the longer a juggle, the heavier he gets
         if (this.floatT > 0) { this.floatT--; g *= 0.4; }
         this.vy -= g * DT;
         // quadratic air drag, a = ½ρCdA·v²/m
@@ -354,16 +355,16 @@
         if (helpless) this.tumble();
       } else if (s === 'walk') {
         const want = this.walkDir * (this.walkDir === this.facing ? this.def.walk : this.def.backWalk) * WALK;
-        this.vx = approach(this.vx, want, 42 * DT);
-      } else if (s === 'run') { this.vx = approach(this.vx, this.def.dash * RUN * this.facing, 38 * DT); if (this.st % 9 === 0) m.dust(this.x - this.facing * 0.25, 0, 0.35); }
-      else if (s === 'dash') this.vx = approach(this.vx, 0, 12 * DT);
+        this.vx = approach(this.vx, want, 42 * grip * DT);
+      } else if (s === 'run') { this.vx = approach(this.vx, this.def.dash * RUN * this.facing, 38 * grip * DT); if (this.st % 9 === 0) m.dust(this.x - this.facing * 0.25, 0, 0.35); }
+      else if (s === 'dash') this.vx = approach(this.vx, 0, 12 * grip * DT);
       else if (s === 'tech') this.vx = approach(this.vx, 0, 13 * DT);
       else if (s === 'attack' && this.move.vel && this.move.vel.some((v) => this.mt >= v.from && this.mt < v.to)) { /* the move drives him */ }
       else {
         const v = Math.abs(this.vx);
         // someone who was hit slides: a hard shove that dies away quickly
         const a = s === 'hitstun' || s === 'blockstun' ? 9 + 3 * v : helpless ? 7 + 1.6 * v : GRIP[s] || 34;
-        this.vx = approach(this.vx, 0, a * DT);
+        this.vx = approach(this.vx, 0, a * grip * DT);
         if (helpless && v > 1.6 && this.t % 3 === 0) m.scrape(this.x, this.vx);
       }
       this.x += this.vx * DT;
