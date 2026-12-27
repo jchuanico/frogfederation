@@ -249,6 +249,22 @@ npx http-server -p 8123 -s -c-1 .     # then open http://localhost:8123/<game>/
   thumb slides, like a mouse, with a separate Fire button that can slide too (`war-of-the-warts/js/input.js`). Slow
   slides are exact, quick ones go far, and the sights stick a little to a target. Add an aim speed setting.
 
+* **One 3D engine for more than one game**: Tank Dynamics loads War of the Warts' engine files in place
+  (`../war-of-the-warts/js/`). Its own files only say what to draw. After changing the engine, test both games.
+* **A flat game in 3D** (`tank-dynamics/js/world.js`): the rules stay flat and exact; the picture adds depth in front and
+  behind, and the camera. Draw between two steps of the rules (keep where things were before each step), or fast screens stutter.
+* **Ground that can be blasted** (`tank-dynamics/js/ground.js`): cut it into strips and remake only the ones that changed,
+  a few milliseconds per picture. A cut face with layers and buried things shows the hill is solid.
+* **Faces**: sculpted mouths tear open in close-ups. Lay eyes and mouths on the finished skin as thin pieces and swap them
+  for each mood (`mouth()` in `tank-dynamics/js/models.js`). Check every mood from close by.
+* **The camera is the drama**: ride along with the shell, slow down for the last metres of the winning hit, stay on the wreck
+  for a moment before the results. Never slow down time in games between two devices.
+* **Screen buttons over a canvas**: give the page layer the same units as the picture, but let it be as wide as the screen,
+  so buttons hug the edges on every phone. Small print needs to be about a third bigger there.
+* **Taps on slow devices**: several can come between two pictures. Keep them in a line and let every step of the rules take one.
+* **Bosses with parts**: armour that covers the middle, and a weapon on every part. Breaking things off changes the fight and shows
+  progress. A computer player on each level (`tank-dynamics/tools/campaign.js`) tells you which battles are too hard.
+
 ## 11. How Tank Dynamics was built (worked example)
 
 The original request: *"a multiplayer tank game like GunBound. Different skill/skin tanks take
@@ -273,6 +289,9 @@ How that became a game:
 6. **Audio**: shared engine extracted from One Piece Frog Style, new orchestral instruments, five
    songs, ~40 synthesized sfx, loops for shell whistle / treads / charge.
 7. **Tests**: 42 engine tests, 5 browser play-tests, balance round-robin, CI workflow.
+8. **Second version (December 2026)**: the flat picture became 3D with the War of the Warts engine (`world.js`, `ground.js`,
+   `places.js`, `models.js`, `machines.js`), and a campaign with five machines, supply crates and weather joined. The rules files
+   stayed as they were, plus `bosses.js` and `campaign.js`; extras have their own dice, so old games still replay exactly.
 
 ## 12. Prompt template for the next game
 

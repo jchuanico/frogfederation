@@ -8,6 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Tank Dynamics | Frog Federation</title>
 <meta name="description" content="Tank Dynamics is a free tank battle game. Aim, mind the wind and boom! Fifteen campaign battles, five giant boss machines, and games for up to four friends on one device.">
+<link rel="canonical" href="https://frogfederation.ca/tank-dynamics/">
+<meta property="og:title" content="Tank Dynamics | Frog Federation"><meta property="og:description" content="Aim. Mind the wind. Boom! Fifteen battles and five giant machines to take apart.">
+<meta property="og:url" content="https://frogfederation.ca/tank-dynamics/"><meta property="og:image" content="https://frogfederation.ca/tank-dynamics/art/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/frog.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -197,6 +200,14 @@
       <label class="check"><input type="checkbox" id="set-guide"> Aim helper (dotted line)</label>
       <button class="big c2" data-close>Done</button>
     </div>
+  </section>
+  <section class="overlay" id="o-name" hidden>
+    <form class="card" id="name-form" autocomplete="off">
+      <h2>Your nickname</h2>
+      <input type="text" id="name-in" maxlength="18" aria-label="Nickname" enterkeyhint="done">
+      <p>Pick a fun one, not your real name.</p>
+      <button class="big c2" type="submit">Save</button>
+    </form>
   </section>
   <section class="overlay" id="o-bad" hidden>
     <div class="card"><h2 id="bad-t">This device can't draw it</h2><p id="bad-p">Tank Dynamics needs WebGL 2. Try a newer browser, or another device.</p><a class="big c2" href="../games/">Other games</a></div>

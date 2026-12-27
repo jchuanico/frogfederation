@@ -22,7 +22,7 @@
       const t = m.activeTank, L = st.L, pad = L.pad || 0, big = st.touch ? 1.32 : 1, low = st.touch ? min(1.35, (L.w / 2 - 264 - pad) / 294) : 1; this.L = L; this.mid = L.w / 2 - (st.touch ? 0 : 34);
       const grow = (x, y, k, f) => { g.save(); g.translate(x, y); g.scale(k, k); g.translate(-x, -y); f(); g.restore(); }; // small print gets bigger on a phone
       this.tags(g, m, R, st); this.edges(g, m, R, st); this.floats(g, R); if (R.guide) this.guide(g, R);
-      const boss = m.tanks.find((q) => q.parts); if (boss) grow(this.mid, L.h - 8, low, () => this.boss(g, m, boss, st));
+      const boss = m.tanks.find((q) => q.parts); if (boss && !(R.fxOf(boss.i).dead > 3)) grow(this.mid, L.h - 8, low, () => this.boss(g, m, boss, st));
       grow(L.w / 2, 8, big, () => this.wind(g, m, st)); grow(14 + pad, 8, big, () => this.order(g, m, st, boss)); grow(L.w - 14 - pad, 8, big, () => this.mini(g, m, R)); if (t) grow(this.mid, L.h - 8, low, () => this.bottom(g, m, t, st)); grow(14 + pad, 64, big, () => this.speech(g, st)); this.say2(g, st);
     }
     say2(g, st) {
@@ -62,7 +62,7 @@
 
     /* ---------------- around the edge ---------------- */
     boss(g, m, b, st) {
-      const L = this.L, w = min(560, L.w * 0.4), x = this.mid - w / 2; this.up = (this.up ?? 0) + ((m.phase === 'aim' && !(m.activeTank && m.activeTank.parts) ? 1 : 0) - (this.up ?? 0)) * min(1, st.dt * 7); const y = L.h - 66 - 62 * this.up; let hp = this.shown.get('b') ?? b.hp; hp += (b.hp - hp) * min(1, st.dt * 4); this.shown.set('b', hp); const open = !m.covered(b);
+      const L = this.L, w = min(560, L.w * 0.4), x = this.mid - w / 2; this.up = (this.up ?? 0) + ((m.phase === 'aim' && !(m.activeTank && m.activeTank.parts) ? 1 : 0) - (this.up ?? 0)) * min(1, st.dt * 7); const y = L.h - 66 - 71 * this.up; let hp = this.shown.get('b') ?? b.hp; hp += (b.hp - hp) * min(1, st.dt * 4); this.shown.set('b', hp); const open = !m.covered(b);
       outlined(g, b.name, this.mid, y - 6, 22, b.raging ? '#ff6a4a' : '#ffd8a0'); g.fillStyle = INK; TD.roundRect(g, x - 4, y, w + 8, 20, 10); g.fill(); bar(g, x, y + 4, w, 12, hp / b.maxHp, '#ffffff', 'rgba(255,255,255,.12)'); bar(g, x, y + 4, w, 12, b.hp / b.maxHp, open ? '#ff7a3a' : '#9a86b8', 'rgba(0,0,0,0)');
       const n = b.parts.length, pw = (w - 10 * (n - 1)) / n; b.parts.forEach((p, i) => { const X = x + i * (pw + 10); bar(g, X, y + 25, pw, 7, p.hp / p.maxHp, p.armour ? '#ffc94a' : '#ff8ab0'); text(g, p.alive ? p.name : 'broken', X + pw / 2, y + 46, 13.5, p.alive ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.4)', 'center'); });
     }
