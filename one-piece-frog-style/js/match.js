@@ -458,7 +458,9 @@
       // A jump-in normal that hits a grounded opponent keeps them grounded (so you can land and
       // combo) instead of popping them into the air; air-to-air hits still juggle.
       const jumpIn = !proj && props.air && props.kind === 'normal' && !def.air;
-      const airborne = !jumpIn && (def.air || props.launch || props.kb[1] > 0.5 || props.kb[1] < -0.5);
+      // (a plain blow with a little lift in it only rocks somebody who stands: it does not floor him)
+      const lift = props.kind === 'normal' ? 1.5 : 0.5;
+      const airborne = !jumpIn && (def.air || props.launch || props.kb[1] > lift || props.kb[1] < -0.5);
       const drop = props.knockdown && !airborne && !jumpIn;
       const front = dir === -def.facing ? 1 : -1;               // hit from the front or from behind
       const rel = clamp((contact.y - def.y) / def.def.height, 0, 1.1);

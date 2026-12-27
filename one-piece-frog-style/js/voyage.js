@@ -11,14 +11,14 @@
     { place: 'merry', name: 'Warm-Up on Deck', foes: ['usopp', 'chopper'], level: 0, combo: 4, say: 'Sunny skies. Shake off the sleep!' },
     { place: 'merry', name: 'A Following Wind', foes: ['nami', 'usopp'], level: 0.15, combo: 5, rules: { charge: 1.7 }, say: 'Tailwind: the HYPER meter fills faster.' },
     { place: 'harbour', name: 'Lantern Night', foes: ['chopper', 'nami'], level: 0.35, combo: 5, say: 'The whole market has come to watch.' },
-    { place: 'harbour', name: 'Last Boat Out', foes: ['sanji', 'usopp'], level: 0.5, combo: 6, rules: { time: 60 }, say: 'The boat leaves soon: only 60 seconds.' },
+    { place: 'harbour', name: 'Last Boat Out', foes: ['sanji', 'usopp'], level: 0.5, combo: 6, rules: { time: 70 }, say: 'The boat leaves soon: only 70 seconds.' },
     { place: 'ruins', name: 'Crumbling Columns', foes: ['zoro', 'nami'], level: 0.7, combo: 6, rules: { crush: 1.9 }, say: 'Guards wear down fast here. Don\'t just block!' },
     { place: 'ruins', name: 'High Noon', foes: ['luffy', 'chopper'], level: 0.85, combo: 7, rules: { power: 1.25 }, say: 'Hot sand, hot tempers: every blow hits harder.' },
     { place: 'snow', name: 'Slippery When Icy', foes: ['chopper', 'sanji'], level: 1, combo: 7, rules: { grip: 0.32 }, say: 'Ice! Everybody slides.' },
-    { place: 'snow', name: 'Snowball\'s Chance', foes: ['usopp', 'zoro'], level: 1.15, combo: 8, rules: { grip: 0.5, meter: [1000, 1000] }, say: 'Still icy, and everyone starts with a full HYPER bar.' },
+    { place: 'snow', name: 'Snowball\'s Chance', foes: ['usopp', 'zoro'], level: 1.15, combo: 7, rules: { grip: 0.5, meter: [1000, 1000] }, say: 'Still icy, and everyone starts with a full HYPER bar.' },
     { place: 'storm', name: 'Hold On Tight', foes: ['nami', 'sanji'], level: 1.3, combo: 8, rules: { charge: 1.5, power: 1.1 }, say: 'The storm is wild and so are the fighters.' },
-    { place: 'sky', name: 'Thin Air', foes: ['usopp', 'luffy'], level: 1.5, combo: 9, rules: { gravity: 0.68 }, say: 'Up here you jump higher and fall slower.' },
-    { place: 'fire', name: 'Hot Feet', foes: ['zoro', 'sanji'], level: 1.7, combo: 9, rules: { power: 1.25, crush: 1.4 }, say: 'Keep moving. This floor is hot.' },
+    { place: 'sky', name: 'Thin Air', foes: ['usopp', 'luffy'], level: 1.5, combo: 8, rules: { gravity: 0.68 }, say: 'Up here you jump higher and fall slower.' },
+    { place: 'fire', name: 'Hot Feet', foes: ['zoro', 'sanji'], level: 1.7, combo: 8, rules: { power: 1.25, crush: 1.4 }, say: 'Keep moving. This floor is hot.' },
     { place: 'fire', name: 'The Last Battle', foes: ['luffy', 'zoro'], level: 2, combo: 10, rules: { charge: 1.4, meter: [1000, 1000] }, say: 'Everything you have learned. Give it all!' },
   ];
   const STARS = ['Win the battle', 'Keep both of your crew standing', (b) => `Land ${b.combo} hits in a row`];

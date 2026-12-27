@@ -122,6 +122,19 @@
   }
 
   // Nothing sinks into the planks: lift the hips by whatever is missing. y: height of the feet line.
+  // Arms lie down on the deck instead of going through it.
+  function layArms(def, P, J, st, y) {
+    let Q = null; const flat = (a, drop, len) => { // the angle nearest to a at which this bone stays above the deck
+      const most = Math.max(0, drop) / len, w = ((a % 360) + 540) % 360 - 180; if (Math.cos(w * Math.PI / 180) <= most) return a;
+      return a + (Math.acos(most) * 180 / Math.PI) * (w < 0 ? -1 : 1) - w;
+    };
+    for (const s of ['F', 'B']) {
+      const r = 0.025 * J.D.H; if (Math.min(J['el' + s][1], J['ha' + s][1]) + y >= -0.01) continue;
+      const a1 = flat(P['a' + s + '1'], J.sh[1] + y - r, J.D.ua), el = J.sh[1] + OP.limbDir(a1)[1] * J.D.ua, a2 = flat(P['a' + s + '2'], el + y - r, J.D.fa);
+      Q = Q || Object.assign({}, P); Q['a' + s + '1'] = a1; Q['a' + s + '2'] = a2;
+    }
+    return Q ? Dr.joints(def, Q, st) : null;
+  }
   function grounded(def, P, J, st, y) {
     let low = Math.min(J.ftF[1], J.ftB[1], J.knF[1], J.knB[1]) - 0.012;
     if (Math.abs(P.lean) > 45) low = Math.min(low, J.neck[1] - 0.05 * J.D.H, J.head[1] - J.D.headR * 0.8);
@@ -141,5 +154,5 @@
     B.sq.v -= 1.1 * s;
   }
 
-  OP.Body = { massK, make, rotate, blend, sway, aim, aimDrop, grounded, jolt, striker };
+  OP.Body = { massK, make, rotate, blend, sway, aim, aimDrop, grounded, layArms, jolt, striker };
 })(window.OP);

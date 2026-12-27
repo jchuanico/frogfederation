@@ -190,7 +190,9 @@
           if (pad && this.st > 5 && (pad.pressed('S') || pad.pressed('X') || pad.pressed('H') || pad.pressed('L') || pad.dashDir)) { this.state = this.air ? 'air' : 'idle'; this.st = 6; break; }
           if (this.st >= 20) { this.state = this.air ? 'air' : 'idle'; this.st = 0; }
           break;
-        case 'jumpsquat': if (this.st >= 3) this.doJump(pad, m); break;
+        case 'jumpsquat': // up a moment before the special button still means the upward special
+          if (pad && pad.pressed('S')) { pad.consume('S'); if (this.startMove('sU', m)) break; }
+          if (this.st >= 3) this.doJump(pad, m); break;
         case 'land': if (this.st >= 5) { this.state = 'idle'; this.st = 0; } break;
         case 'dash':
           if (this.dashDir < 0) this.invuln = this.st < 9 ? 1 : 0; // the hop back slips past a blow
@@ -554,6 +556,7 @@
       this.P = P;
       this.J = Dr.joints(def, P, this.stretch);
       if (s !== 'attack' || !this.air) { const g = Body.grounded(def, P, this.J, this.stretch, this.y); if (g) { this.J = g; this.P = g.P; } }
+      if (s !== 'attack' && s !== 'throw') { const g = Body.layArms(def, this.P, this.J, this.stretch, this.y); if (g) { this.J = g; this.P = g.P; } }
       // sword swing trail (Zoro): hand→tip positions for the last few frames of the swing
       const mv = this.state === 'attack' ? this.move : null;
       if (mv && mv.bladeTrail && this.mt >= mv.startup - 4 && this.mt < mv.startup + mv.active + 2) {

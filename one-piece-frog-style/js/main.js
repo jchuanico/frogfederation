@@ -84,7 +84,7 @@
     return {
       up: navPad.edge('up'), down: navPad.edge('down'), left: navPad.edge('left'), right: navPad.edge('right'),
       ok: navPad.edge('L') || enter || space || navPad.edge('S'), back: navPad.edge('H') || esc || bs,
-      start: enter || esc || pk || navPad.edge('start') || touchPause,
+      esc, start: enter || esc || pk || navPad.edge('start') || touchPause,
     };
   }
   let touchPause = false;
@@ -235,9 +235,13 @@
       const humans = this.mode === 'versus' ? 2 : 1;
       const R = OP.Roster.length;
       if (this.mode !== 'voyage') { if (n.up) this.nextPlace(1); if (n.down) this.nextPlace(-1); }
+      if (n.esc) { // Escape is also the pause key: here it always means back
+        OP.Audio.sfx('back'); const had = this.humanSides().filter((s) => this.picks[s].length); if (!had.length) { this.leave(); return; }
+        this.picks[had.pop()].pop();
+      }
       for (const side of this.humanSides()) {
         const pad = this.pads[side];
-        pad.update(OP.Input.raw(side, humans));
+        pad.update(OP.Input.raw(side, humans)); if (n.esc || this.t === 1) continue; // (the key that opened this screen is still down)
         if (this.picks[side].length >= 2) { if (pad.edge('H')) { this.picks[side].pop(); OP.Audio.sfx('back'); } continue; }
         if (pad.edge('left')) { this.cur[side] = (this.cur[side] + R - 1) % R; OP.Audio.sfx('cursor'); }
         if (pad.edge('right')) { this.cur[side] = (this.cur[side] + 1) % R; OP.Audio.sfx('cursor'); }
@@ -666,7 +670,7 @@
   }
 
   OP.UI = { button, backdrop, region, go, startSelect, fight, isTouch, Menu, get T() { return T; } };
-  OP.debug = { freeze: false, get scene() { return scene; }, go, Fight, Select, Menu, Title, Results, startFight(cfg) { lastCfg = cfg; go(Fight); } };
+  OP.debug = { freeze: false, menu: MENU_ITEMS.map((it) => it.label), get scene() { return scene; }, go, Fight, Select, Menu, Title, Results, startFight(cfg) { lastCfg = cfg; go(Fight); } };
   go(Title);
   setTimeout(() => { if (!OP.World.want) OP.Stage.use('merry'); }, 250); // the title comes first, then the place behind it
   const start = () => requestAnimationFrame(frame);
