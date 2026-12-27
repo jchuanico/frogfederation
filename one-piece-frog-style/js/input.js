@@ -77,9 +77,10 @@
   // Per-player controller: edge detection, a short press buffer, and a motion history.
   class Pad {
     constructor() { this.cur = blank(); this.prev = blank(); this.buf = {}; this.hist = []; this.tapT = { left: 99, right: 99 }; this.dashDir = 0; for (const b of BTN) this.buf[b] = 0; }
-    update(s) {
+    // hold: a blow is holding everything still, so remembered presses don't get older
+    update(s, hold) {
       this.prev = this.cur; this.cur = s;
-      for (const b of BTN) this.buf[b] = s[b] && !this.prev[b] ? 7 : Math.max(0, this.buf[b] - 1);
+      for (const b of BTN) this.buf[b] = s[b] && !this.prev[b] ? 8 : hold ? this.buf[b] : Math.max(0, this.buf[b] - 1);
       this.hist.push(numDir(s)); if (this.hist.length > 32) this.hist.shift();
       // double-tap detection for dashes
       this.dashDir = 0;

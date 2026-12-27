@@ -438,6 +438,22 @@
     vs() { SFX.don(); tone({ f: 220, slide: 880, dur: 0.3, type: 'sawtooth', g: 0.1, r: 0.2, filter: 2500 }); },
     heart() { tone({ f: 1320, dur: 0.05, type: 'sine', g: 0.12, r: 0.1 }); tone({ t: ctx.currentTime + 0.08, f: 1760, dur: 0.08, type: 'sine', g: 0.12, r: 0.2 }); },
     counter() { tone({ f: 1500, dur: 0.03, type: 'square', g: 0.12, r: 0.1 }); tone({ t: ctx.currentTime + 0.05, f: 2000, dur: 0.05, type: 'square', g: 0.12, r: 0.15 }); },
+    boom() { // the weight under a heavy blow
+      tone({ f: 95, slide: 30, dur: 0.22, type: 'sine', g: 1, r: 0.22 }); noise({ dur: 0.1, g: 0.4, f: 420, fEnd: 90, r: 0.2 });
+    },
+    thud() { // a body on planks
+      tone({ f: 120, slide: 42, dur: 0.12, type: 'sine', g: 0.9, r: 0.12 }); noise({ dur: 0.07, g: 0.4, f: 700, fEnd: 160, r: 0.12 }); tone({ t: ctx.currentTime + 0.02, f: 210, slide: 150, dur: 0.05, type: 'triangle', g: 0.22, r: 0.1 });
+    },
+    crash() { // timber giving way
+      noise({ dur: 0.16, g: 0.7, f: 2600, fEnd: 300, r: 0.35, rev: 0.3 });
+      for (let i = 0; i < 7; i++) { const t = ctx.currentTime + 0.02 + Math.random() * 0.3; tone({ t, f: 300 + Math.random() * 700, slide: 140, dur: 0.02, type: 'triangle', g: 0.16, r: 0.05 }); }
+      tone({ f: 80, slide: 34, dur: 0.24, type: 'sine', g: 0.9, r: 0.25 });
+    },
+    crush() { for (const [f, d] of [[2400, 0], [3300, 0.03], [1900, 0.05], [4200, 0.08], [2900, 0.12]]) tone({ t: ctx.currentTime + d, f, slide: f * 0.8, dur: 0.02, type: 'triangle', g: 0.16, r: 0.35, rev: 0.4 }); noise({ dur: 0.25, g: 0.6, f: 5200, fEnd: 900, r: 0.3, rev: 0.3 }); SFX.boom(); },
+    perfect() { for (const [f, d] of [[1560, 0], [2340, 0.05], [3120, 0.1]]) tone({ t: ctx.currentTime + d, f, dur: 0.04, type: 'sine', g: 0.2, r: 0.35, rev: 0.5 }); noise({ dur: 0.04, g: 0.35, f: 5000, ft: 'highpass', r: 0.08 }); },
+    clash() { for (const f of [1200, 1830, 2750, 3900]) tone({ f, slide: f * 0.94, dur: 0.03, type: 'triangle', g: 0.17, r: 0.8, rev: 0.6 }); noise({ dur: 0.1, g: 0.8, f: 6500, fEnd: 700, r: 0.35, rev: 0.4 }); },
+    grab() { noise({ dur: 0.07, g: 0.35, f: 900, fEnd: 300, r: 0.06 }); tone({ f: 240, slide: 130, dur: 0.07, type: 'triangle', g: 0.3, r: 0.05 }); },
+    burst() { noise({ dur: 0.5, g: 0.6, f: 300, fEnd: 5200, ft: 'bandpass', q: 0.8, r: 0.5, rev: 0.4 }); tone({ f: 70, slide: 210, dur: 0.3, type: 'sawtooth', g: 0.25, r: 0.4, filter: 700, dist: true }); },
     splash() { noise({ dur: 0.4, g: 0.35, f: 1200, fEnd: 300, r: 0.6, rev: 0.3 }); },
   };
 

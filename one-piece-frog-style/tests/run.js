@@ -18,7 +18,7 @@ const vm = require('vm');
 
 const QUICK = process.argv.includes('--quick');
 const ROOT = path.join(__dirname, '..', 'js');
-const FILES = ['core.js', 'audio.js', 'input.js', 'draw.js', 'characters.js', 'fighter.js', 'stage.js', 'ai.js', 'match.js', 'hud.js'];
+const FILES = ['core.js', 'audio.js', 'input.js', 'draw.js', 'characters.js', 'body.js', 'fighter.js', 'stage.js', 'ai.js', 'match.js', 'fx.js', 'hud.js'];
 
 // ---------- sandbox ----------
 function loadGame() {
@@ -280,7 +280,10 @@ test('jumping over a standing opponent crosses up instead of sliding off', () =>
   for (const id of IDS) {
     const env = arena(id, 'zoro', { ax: -0.9, bx: 0 });
     const A = env.A;
-    putInAir(A, 0.01, Math.sqrt(2 * OP.G * A.def.jumpH)); A.vx = 2.6;
+    // a real jump: up and forward on the stick, let go on the way down
+    env.ta.input = { up: true, right: true };
+    run(env.m, 12, () => A.air);
+    env.ta.input = { right: true };
     run(env.m, 120, () => !A.air);
     check(A.x > env.B.x, `${id} could not jump over (landed at ${A.x.toFixed(2)} vs ${env.B.x.toFixed(2)})`);
   }

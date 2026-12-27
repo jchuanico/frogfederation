@@ -5,7 +5,8 @@ window.OP = window.OP || {};
 (function (OP) {
   OP.FPS = 60;
   OP.DT = 1 / 60;
-  OP.G = 9.81;              // Earth gravity, m/s²
+  OP.G = 9.81;              // Earth gravity, m/s² (shots, splinters, drops of water)
+  OP.GF = 24;               // the gravity fighters feel: jumps snap up and come down with weight
   OP.AIR_RHO = 1.225;       // sea-level air density, kg/m³
   OP.REF_MASS = 70;         // knockback values in move data are tuned for a 70 kg body
   OP.W = 1280;              // logical canvas size
@@ -17,7 +18,13 @@ window.OP = window.OP || {};
   OP.lerp = (a, b, t) => a + (b - a) * t;
   OP.approach = (v, t, d) => (v < t ? Math.min(v + d, t) : Math.max(v - d, t));
   OP.rand = (a, b) => a + Math.random() * (b - a);
-  OP.pick = (arr) => arr[(Math.random() * arr.length) | 0];
+  OP.pick = (arr) => arr[(OP.rnd() * arr.length) | 0];
+  // Chance inside the fight (CPU decisions, cries...) comes from here, so a fight can be
+  // replayed exactly from its seed. Looks (sparks, dust) use Math.random and never matter.
+  let seed = 1;
+  OP.seed = (n) => { seed = (n >>> 0) || 1; };
+  OP.rnd = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  OP.wrapDeg = (d) => { d = (d + 180) % 360; return (d < 0 ? d + 360 : d) - 180; };
   OP.rad = (d) => (d * Math.PI) / 180;
   OP.ease = {
     outCubic: (t) => 1 - Math.pow(1 - t, 3),
@@ -81,6 +88,7 @@ window.OP = window.OP || {};
     cutins: 'all',        // 'all' | 'hypers' | 'off'
     hitboxes: false,
     difficulty: 1,        // 0 easy, 1 normal, 2 hard
+    autoGuard: 'easy',    // block by itself when you stand still: 'easy' (only against the easy CPU) | 'on' | 'off'
     vibrate: true,
   }, OP.store.get('settings', {}));
   OP.saveSettings = () => OP.store.set('settings', OP.settings);

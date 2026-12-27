@@ -32,8 +32,24 @@
     getup: { lean: 25, head: -5, hipH: 0.3, fF: [0.16, 0], fB: [-0.2, 0], aF1: 40, aF2: 60, aB1: -10, aB2: 10 },
     dash: { lean: 30, head: -14, hipH: 0.4, fF: [0.28, 0.02], fB: [-0.3, 0.07], aF1: -45, aF2: -10, aB1: -65, aB2: -30 },
     backdash: { lean: -14, head: -4, hipH: 0.46, lF1: 40, lF2: 10, lB1: -10, lB2: -40, aF1: 30, aF2: 100, aB1: -20, aB2: 20 },
+    // reactions
+    hitBody: { lean: 26, head: 20, hipH: 0.4, hx: -0.07, aF1: 42, aF2: 92, aB1: 28, aB2: 78, fF: [0.13, 0], fB: [-0.24, 0] },
+    hitCrouch: { lean: 2, head: -16, hipH: 0.27, fF: [0.22, 0], fB: [-0.15, 0], aF1: 10, aF2: 60, aB1: -20, aB2: 30 },
+    hitAirLow: { lean: 30, head: 14, hipH: 0.5, aF1: 60, aF2: 30, aB1: 30, aB2: 0, lF1: -30, lF2: -60, lB1: -10, lB2: -50 },
+    downF: { lean: 88, head: -14, hipH: 0.085, hx: 0, aF1: 118, aF2: 62, aB1: 104, aB2: 80, lF1: -84, lF2: -92, lB1: -88, lB2: -80 },
+    wall: { lean: -6, head: -16, hipH: 0.5, aF1: 105, aF2: 150, aB1: -110, aB2: -150, lF1: 32, lF2: 6, lB1: -26, lB2: -8 },
+    recoil: { lean: -20, head: 2, hipH: 0.41, fF: [0.24, 0], fB: [-0.24, 0], aF1: 118, aF2: 150, aB1: -40, aB2: -10 },
+    dizzyA: { lean: 14, head: 26, hipH: 0.42, aF1: 4, aF2: 14, aB1: -8, aB2: 4, fF: [0.12, 0], fB: [-0.14, 0], hx: 0.025 },
+    dizzyB: { lean: -10, head: -20, hipH: 0.43, aF1: 14, aF2: 28, aB1: 2, aB2: 16, fF: [0.12, 0], fB: [-0.14, 0], hx: -0.025 },
+    tuck: { lean: 34, head: 26, hipH: 0.5, aF1: 74, aF2: 60, aB1: 60, aB2: 48, lF1: 104, lF2: -6, lB1: 92, lB2: -16 },
+    tuckLow: { lean: 40, head: 30, hipH: 0.21, aF1: 74, aF2: 60, aB1: 60, aB2: 48, lF1: 108, lF2: -10, lB1: 96, lB2: -18 },
     tagIn: { lean: 30, head: -10, hipH: 0.5, aF1: 110, aF2: 60, aB1: -60, aB2: -30, lF1: 70, lF2: 20, lB1: 20, lB2: -10 },
   };
+
+  // A perfectly timed counter folds him up: he doubles over, drops to his knees, then onto his face.
+  P.crumple = [{ f: 0, p: P.hitBody }, { f: 12, p: { lean: 46, head: 30, hipH: 0.36, aF1: 40, aF2: 110, aB1: 30, aB2: 95, fF: [0.12, 0], fB: [-0.18, 0] }, ease: 'outCubic' },
+    { f: 28, p: { lean: 26, head: 34, hipH: 0.25, aF1: 10, aF2: 30, aB1: -5, aB2: 10, lF1: 24, lF2: -84, lB1: 10, lB2: -88 }, ease: 'inCubic' },
+    { f: 52, p: { lean: 34, head: 40, hipH: 0.25, aF1: 5, aF2: 10, aB1: -5, aB2: 5, lF1: 24, lF2: -84, lB1: 10, lB2: -88 } }];
 
   // Keyframe helper: stance → windup → hit → hold → stance.
   function K(windup, strike, startup, active, recovery, extra) {
@@ -50,6 +66,8 @@
     const m = Object.assign({}, dflt, o);
     if (m.kind !== 'normal') { m.chip = m.chip || Math.round(m.dmg * 0.12); }
     m.total = m.startup + m.active + m.recovery;
+    // normal blows thrown standing or crouching come with a step (m/s), bigger for the heavy ones
+    if (m.kind === 'normal' && !m.air && m.step == null && !m.vel && m.box && m.guard !== 'unblockable') m.step = m.launch ? 4.4 : m.dmg >= 65 ? 3 : m.guard === 'low' ? 1.4 : 2;
     return m;
   }
 

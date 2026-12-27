@@ -205,5 +205,6 @@
     }
   }
 
-  OP.Stage = { name: 'Going Merry — East Blue', drawBack, drawShip, drawDeck, drawFront, jolly, cloud };
+  const draw = (ctx, cam, t) => { drawBack(ctx, cam, t); drawDeck(ctx, cam); drawShip(ctx, cam, t); };
+  OP.Stage = { name: 'Going Merry — East Blue', draw, drawBack, drawShip, drawDeck, drawFront, jolly, cloud };
 })(window.OP);
