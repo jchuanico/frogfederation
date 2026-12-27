@@ -1,235 +1,90 @@
 #!/usr/bin/env node
-/* Tank Dynamics — browser play-tests (the real page in headless Chromium).
- * What the engine suite can't cover: the page, menus, audio, touch controls and two real
- * browser tabs playing each other online.
- *   - menus: title → home → tank select → battle, profile card, no page errors
- *   - a human turn driven by the keyboard (aim, hold Space, release) fires a shell
- *   - a whole CPU battle plays to the results screen and the profile records it
- *   - music moves to the pre-rendered loop and audio node churn stays low
- *   - phone: touch pad + FIRE visible and on screen, taps aim/fire, rapid taps never zoom
- *   - online: two tabs find each other via Quick Match, play a full game, end in the identical
- *     state, and their ratings move in opposite directions
- *   - no opponent: after 10 s the "fight the computer" button appears and starts a rated CPU game
- * Needs Playwright + Chromium:  npm i --no-save playwright && npx playwright install chromium
- * Usage: node tank-dynamics/tests/browser.js
- */
+/* Tank Dynamics browser tests: the real page in headless Chromium.
+ *   npm i --no-save playwright && npx playwright install chromium     (once)
+ *   node tank-dynamics/tests/browser.js            everything, up to three at a time (one on GitHub, which draws slowly)
+ *   node tank-dynamics/tests/browser.js phone      only tests whose name contains "phone"
+ *   node tank-dynamics/tests/browser.js 1/3        the first of three equal parts (GitHub runs the parts side by side) */
 'use strict';
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require(path.join(require('child_process').execSync('npm root -g').toString().trim(), 'playwright')); } })();
+const ROOT = path.join(__dirname, '..', '..'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp' }, missing = new Set();
+const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e && !/favicon/.test(f)) missing.add(path.relative(ROOT, f)); r.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
+const tests = [], test = (name, view, fn, o) => tests.push({ name, view, fn, ...o }), ok = (c, m) => { if (!c) throw new Error(m); }, eq = (a, b, m) => ok(a === b, `${m}: expected ${b}, got ${a}`);
+const DESK = { viewport: { width: 640, height: 360 } }, WIDE = { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }, SMALL = { viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true }, TALL = { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true };
+const wait = (p, f, arg, ms = 30000) => p.waitForFunction(f, arg, { timeout: ms, polling: 60 }), screen = (p) => p.evaluate(() => TD.debug.screen), press = (p, sel) => p.evaluate((s) => document.querySelector(s).click(), sel), text = (p, sel) => p.locator(sel).textContent();
+/** Starts a battle and waits until it is on; the entrance is skipped. */
+const fight = async (p, c, b, tank = 'froggo') => { await p.evaluate(([c, b, t]) => { TD.debug.startBattle({ ...TD.debug.campConfig(c, b, [t]), quick: true }); }, [c, b, tank]); await wait(p, () => TD.debug.screen === 'battle'); };
+const myTurn = (p) => wait(p, () => { const b = TD.debug.battle; return b && !b.film && b.m.phase === 'aim' && b.slots[b.m.active].kind === 'local'; });
+/** The computer plays the player's side, fast, until the results are on the screen. */
+const finish = async (p, level = 'hard') => { await p.evaluate((l) => { TD.debug.autopilot(l); TD.debug.speed = 12; }, level); await wait(p, () => TD.debug.screen === 'results' || TD.debug.screen === 'end', null, 100000); await p.evaluate(() => { TD.debug.speed = 1; }); };
+/** One picture: how many colours it has, and what the graphics chip says. */
+const look = (p) => p.evaluate(() => { const D = TD.debug, b = D.battle; for (let i = 0; i < 2; i++) { b.R.update(1 / 30, {}); b.R.draw(); } const c = document.createElement('canvas'); c.width = 64; c.height = 36; const g = c.getContext('2d'); g.drawImage(D.gfx.gl.canvas, 0, 0, 64, 36); const d = g.getImageData(0, 0, 64, 36).data, s = new Set(); let sum = 0; for (let i = 0; i < d.length; i += 4) { s.add((d[i] >> 3) * 1024 + (d[i + 1] >> 3) * 32 + (d[i + 2] >> 3)); sum += d[i] + d[i + 1] + d[i + 2]; } return { colours: s.size, bright: sum / (64 * 36 * 765), error: D.gfx.gl.getError() }; });
+const drawn = (a, what) => { ok(a.colours > 60, `${what} looks blank: ${a.colours} colours`); ok(a.bright > 0.04 && a.bright < 0.95, `${what}: brightness ${a.bright}`); eq(a.error, 0, `${what}: graphics error`); };
+/** Everything a person can press must be on the screen, big enough for a finger, and not under something else. Words must not be cut off. */
+const fits = (p, min = 0) => p.evaluate((m) => {
+  const bad = [], top = [...document.querySelectorAll('.overlay')].find((o) => !o.hidden && o.id !== 'o-toast'), list = [...document.querySelectorAll('button,a,input')].filter((e) => e.offsetParent && (!top || top.contains(e)) && getComputedStyle(e).opacity > 0);
+  for (const e of list) { const r = e.getBoundingClientRect(), n = e.id || e.textContent.trim().slice(0, 24); if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push(`${n} is off the screen`); else if (e.matches('#s-battle button') && Math.min(r.width, r.height) < m) bad.push(`${n} is small: ${Math.min(r.width, r.height) | 0}`); else if (!e.disabled) { const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (t && t !== e && !e.contains(t) && !t.contains(e)) bad.push(`${n} is under ${t.id || t.className || t.tagName}`); } }
+  for (const e of document.querySelectorAll('h1,h2,h3,p,button,li,td')) if (e.offsetParent && !e.closest('.wbtn') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') bad.push('cut off: ' + (e.id || e.textContent.slice(0, 20))); for (const e of document.querySelectorAll('.detail,.place,.results,.card')) if (e.offsetParent && e.scrollHeight > e.clientHeight + 3) bad.push('does not fit in its box: ' + e.className); return bad.join('; ');
+}, min);
 
-function loadPlaywright() {
-  try { return require('playwright'); } catch (e) { /* fall through */ }
-  try { return require(path.join(require('child_process').execSync('npm root -g').toString().trim(), 'playwright')); } catch (e) { /* fall through */ }
-  console.error('Playwright not found. Install it with: npm i --no-save playwright && npx playwright install chromium');
-  process.exit(2);
-}
-const { chromium, devices } = loadPlaywright();
-
-const ROOT = path.join(__dirname, '..', '..');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
-function serve() {
-  return new Promise((res) => {
-    const srv = http.createServer((req, rsp) => {
-      let p = decodeURIComponent(req.url.split('?')[0]);
-      if (p.endsWith('/')) p += 'index.html';
-      const f = path.join(ROOT, p);
-      if (!f.startsWith(ROOT) || !fs.existsSync(f)) { rsp.writeHead(404); rsp.end(); return; }
-      rsp.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
-      fs.createReadStream(f).pipe(rsp);
-    });
-    srv.listen(0, '127.0.0.1', () => res(srv));
-  });
-}
-
-const results = [];
-async function test(name, fn) {
-  const fails = [];
-  const t0 = Date.now();
-  try { await fn((c, m) => { if (!c) fails.push(m); }); } catch (e) { fails.push('threw: ' + (e && e.stack || e)); }
-  results.push({ name, fails });
-  console.log(`${fails.length ? '  ✗' : '  ✓'} ${name} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
-  for (const f of fails) console.log('      - ' + f);
-}
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function waitFor(page, fn, timeout, arg) {
-  const t0 = Date.now();
-  while (Date.now() - t0 < timeout) { if (await page.evaluate(fn, arg)) return true; await sleep(200); }
-  return false;
-}
-const watchErrors = (page) => {
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  // fonts come from Google and may be blocked in CI; everything else must load
-  page.on('requestfailed', (r) => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) errors.push('failed to load ' + r.url()); });
-  return errors;
-};
-const click = (page, sel) => page.click(sel, { force: true });
+test('menus: title, home, how to play, settings, choosing a tank, a battle against the computer', DESK, async (p) => {
+  eq(await screen(p), 'title', 'screen'); eq(await fits(p), '', 'title'); await p.keyboard.press('Enter'); eq(await screen(p), 'home', 'screen'); const n = await text(p, '#p-name'); ok(n.length > 3 && n !== 'Guest', 'a nickname is made: ' + n); await p.waitForTimeout(700); eq(await fits(p), '', 'home');
+  for (const o of ['howto', 'settings']) { await press(p, `[data-go=${o}]`); await p.waitForTimeout(400); eq(await fits(p), '', o); await p.keyboard.press('Escape'); ok(!(await p.locator('#o-' + o).isVisible()), o + ' closes'); }
+  await press(p, '#p-rename'); await p.waitForTimeout(400); eq(await fits(p), '', 'nickname'); await p.fill('#name-in', 'Test Frog'); await p.keyboard.press('Enter'); eq(await text(p, '#p-name'), 'Test Frog', 'the new nickname'); eq(await screen(p), 'home', 'screen'); await press(p, '[data-go=cpu]'); eq(await p.locator('.tcard').count(), 6, 'tanks'); await p.waitForTimeout(100); eq(await fits(p), '', 'choosing'); await press(p, '.tcard:nth-child(4)'); eq(await text(p, '#d-name'), 'Robo Rex', 'chosen'); await press(p, '[data-diff=easy]'); await press(p, '[data-map=canyon]'); await press(p, '#btn-ready'); eq(await screen(p), 'load', 'getting ready'); eq(await text(p, '#l-place'), 'Sunset Canyon', 'place'); await wait(p, () => TD.debug.screen === 'battle');
+  eq(await p.evaluate(() => TD.debug.battle.m.mapId + TD.debug.battle.m.tanks[0].id), 'canyonroborex', 'the battle that was asked for'); await p.evaluate(() => { for (const t of TD.debug.battle.m.tanks) t.hp = 200; }); const g = await p.evaluate(() => FF.Profile.game('tank-dynamics').played); await finish(p); ok(/Victory|So close|Draw/.test(await text(p, '#r-title')), 'title'); eq(await p.locator('#r-table tr').count(), 3, 'both tanks in the table'); eq(await p.evaluate(() => FF.Profile.game('tank-dynamics').played), g + 1, 'counted'); await p.waitForTimeout(700); eq(await fits(p), '', 'results'); await press(p, '#r-home'); eq(await screen(p), 'home', 'screen');
+});
+test('campaign: the map, the talk, the first turn with the keyboard and its coach', DESK, async (p) => {
+  await press(p, '#btn-start'); await press(p, '[data-go=camp]'); await p.waitForTimeout(900); eq(await fits(p), '', 'map'); eq(await p.locator('.fight').count(), 15, 'battles'); eq(await p.locator('.fight:not([disabled])').count(), 1, 'open battles'); await press(p, '.fight.next'); eq(await text(p, '#sel-title'), 'Wind-up Trouble', 'battle'); await press(p, '#btn-ready'); eq(await p.locator('#l-talk .line').count(), 2, 'they talk first'); await wait(p, () => !document.querySelector('#l-go').hidden); await p.waitForTimeout(600); eq(await fits(p), '', 'talk'); await p.keyboard.press('Enter'); await wait(p, () => TD.debug.screen === 'battle' && TD.debug.battle.film > 0); await p.keyboard.press('Space'); ok(await p.evaluate(() => !TD.debug.battle.film), 'a key skips the entrance');
+  await myTurn(p); await wait(p, () => TD.debug.battle.hud.bubble && /arrows/.test(TD.debug.battle.hud.bubble.words)); const a = await p.evaluate(() => TD.debug.battle.m.activeTank.aim); for (let i = 0; i < 4; i++) { await p.keyboard.press('ArrowUp'); await p.waitForTimeout(40); } await wait(p, (a) => TD.debug.battle.m.activeTank.aim === a + 4, a); await wait(p, () => /Space/.test(TD.debug.battle.hud.bubble.words)); ok(await p.evaluate(() => TD.debug.battle.R.guide.length > 10), 'the dotted line'); eq(await fits(p), '', 'buttons');
+  await p.keyboard.down('Space'); await wait(p, () => TD.debug.battle.m.activeTank.power > 45); await p.keyboard.up('Space'); await wait(p, () => TD.debug.battle.m.tanks[0].stats.shots === 1); const q = await p.evaluate(() => TD.debug.battle.m.tanks[0].lastPower); ok(q > 40 && q < 101, 'power ' + q); await p.evaluate(() => { TD.debug.speed = 6; }); await wait(p, () => TD.debug.battle.m.turn > 1); await p.evaluate(() => { TD.debug.speed = 1; });
+  await p.keyboard.press('Escape'); ok(await p.locator('#o-pause').isVisible(), 'paused'); const f = await p.evaluate(() => TD.debug.battle.m.frame); await p.waitForTimeout(400); eq(await p.evaluate(() => TD.debug.battle.m.frame), f, 'time stands still'); eq(await fits(p), '', 'pause box'); await press(p, '#pz-quit'); eq(await screen(p), 'camp', 'back on the map');
+});
+test('campaign: winning gives stars, opens the next battle, and is kept', DESK, async (p) => {
+  await fight(p, 0, 0); await p.evaluate(() => { const m = TD.debug.battle.m; for (const t of m.tanks) if (t.team) t.hp = 1; }); await finish(p); eq(await text(p, '#r-title'), 'Victory!', 'title'); await p.waitForTimeout(1500); eq(await fits(p), '', 'results'); const s = await p.locator('#r-stars li.on').count(); ok(s >= 1, 'stars'); eq(await p.evaluate(() => FF.Profile.game('tank-dynamics').campaign['0-0']), s, 'kept'); await press(p, '#r-next'); eq(await screen(p), 'load', 'next'); await p.reload(); await press(p, '#btn-start'); await press(p, '[data-go=camp]'); eq(await p.locator('.fight:not([disabled])').count(), 2, 'open battles'); eq(await p.locator('.fight .stars i.on').count(), s, 'stars on the map');
+});
+for (const [i, id] of ['lagoon', 'canyon', 'frost', 'neon', 'candy'].entries()) test(`${id}: the place and its boss machine draw, and it breaks apart`, DESK, async (p) => {
+  await fight(p, i, 2, TD_IDS[i]); drawn(await look(p), id); await p.evaluate(() => { const b = TD.debug.battle; for (const q of b.boss.parts) if (q.armour) q.hp = 1; b.boss.hp = Math.min(b.boss.hp, 700); for (const t of b.m.tanks) if (!t.team) t.hp = t.maxHp = 9000; }); await p.evaluate(() => { TD.debug.autopilot('hard'); TD.debug.speed = 5; }); await wait(p, () => TD.debug.battle.boss.parts.some((q) => !q.alive), null, 60000); drawn(await look(p), 'broken'); await finish(p); eq(await text(p, '#r-title') === 'Victory!' || await screen(p) === 'end', true, 'won');
+});
+test('the story ends, then the results', DESK, async (p) => { await fight(p, 4, 2); await p.evaluate(() => { const b = TD.debug.battle; b.boss.hp = 1; for (const q of b.boss.parts) { q.hp = 0; q.alive = false; } }); await finish(p); eq(await screen(p), 'end', 'screen'); eq(await fits(p), '', 'the end'); for (let i = 0; i < 12 && await screen(p) === 'end'; i++) await press(p, '#e-next'); eq(await screen(p), 'results', 'screen'); });
+test('supply crates, storms and lightning', DESK, async (p) => {
+  await fight(p, 0, 0); await p.evaluate(() => { const m = TD.debug.battle.m, t = m.tanks[0]; m.weather = { kind: 'storm', left: 9 }; m.bolt = { x: 80 }; window.seen = []; const E = m.emit.bind(m); m.emit = (e) => { window.seen.push(e.type); E(e); }; for (const [i, k] of ['heal', 'super', 'shield', 'power'].entries()) m.crates.push({ id: 90 + i, kind: k, x: t.x + (i - 1.5) * 9, y: 60, vy: 0, chute: true }); }); await wait(p, () => TD.debug.battle.R.wet > 0.3); drawn(await look(p), 'a storm'); await p.evaluate(() => { TD.debug.autopilot('hard'); TD.debug.speed = 6; }); await wait(p, () => window.seen.includes('bolt') && window.seen.includes('crateLand'), null, 60000); drawn(await look(p), 'after the lightning');
+});
+test('local party: everybody picks, two people take turns, co-op campaign', DESK, async (p) => {
+  await press(p, '#btn-start'); await press(p, '[data-go=party]'); await press(p, '[data-players="3"]'); for (let i = 1; i <= 3; i++) { eq(await text(p, '#sel-who'), `Player ${i}, pick!`, 'who'); await press(p, `.tcard:nth-child(${i})`); await press(p, '#btn-ready'); } await wait(p, () => TD.debug.screen === 'battle'); eq(await p.evaluate(() => TD.debug.battle.slots.map((s) => s.kind).join()), 'local,local,local', 'who plays'); eq(await p.evaluate(() => new Set(TD.debug.battle.m.tanks.map((t) => t.team)).size), 3, 'everyone for themselves'); await p.evaluate(() => { for (const t of TD.debug.battle.m.tanks) t.hp = 120; }); await finish(p); ok(/Player \d wins!/.test(await text(p, '#r-title')), 'winner');
+  await press(p, '#r-home'); await press(p, '[data-go=camp]'); await press(p, '[data-crew="2"]'); await press(p, '.fight.next'); for (let i = 0; i < 2; i++) await press(p, '#btn-ready'); await wait(p, () => !document.querySelector('#l-go').hidden); await press(p, '#l-go'); await wait(p, () => TD.debug.screen === 'battle'); eq(await p.evaluate(() => TD.debug.battle.slots.filter((s) => s.kind === 'local').length), 2, 'two players side by side');
+});
+for (const [view, name] of [[WIDE, 'phone'], [SMALL, 'small phone']]) test(`${name}: every screen fits, buttons are big, aim, drive, fire, look around, no zoom`, view, async (p, c) => {
+  eq(await fits(p), '', 'title'); await press(p, '#btn-start'); await p.waitForTimeout(700); eq(await fits(p), '', 'home'); await press(p, '[data-go=camp]'); await p.waitForTimeout(900); eq(await fits(p), '', 'map'); await press(p, '[data-go=party]'); await p.waitForTimeout(100); eq(await fits(p), '', 'choosing'); await fight(p, 0, 0); await myTurn(p); await p.waitForTimeout(400); eq(await fits(p, name === 'phone' ? 54 : 48), '', 'battle');
+  const at = async (s) => { const b = await p.locator(s).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, id: 1 }; }, s = await c.newCDPSession(p), touch = (type, touchPoints) => s.send('Input.dispatchTouchEvent', { type, touchPoints }), me = () => p.evaluate(() => { const t = TD.debug.battle.m.tanks[0]; return { aim: t.aim, x: t.x, shots: t.stats.shots }; }), a = await me(), up = await at('.pad.up'); for (let i = 0; i < 4; i++) { await p.touchscreen.tap(up.x, up.y); await p.waitForTimeout(60); } await wait(p, (n) => TD.debug.battle.m.tanks[0].aim === n, a.aim + 4); eq(await p.evaluate(() => visualViewport.scale), 1, 'zoom');
+  await touch('touchStart', [await at('.pad.right')]); await wait(p, (x) => TD.debug.battle.m.tanks[0].x > x + 0.4, a.x); await touch('touchEnd', []); const v = await p.evaluate(() => TD.debug.battle.R.cam.x); await touch('touchStart', [{ x: 420, y: 200, id: 2 }]); for (let i = 1; i < 8; i++) { await touch('touchMove', [{ x: 420 - i * 20, y: 200, id: 2 }]); await p.waitForTimeout(30); } await touch('touchEnd', []); await wait(p, (v) => TD.debug.battle.R.cam.x > v + 3, v); await p.tap('.wbtn[data-w="1"]'); await wait(p, () => TD.debug.battle.m.tanks[0].weapon === 1);
+  await touch('touchStart', [await at('#fire-btn')]); await wait(p, () => TD.debug.battle.m.tanks[0].power > 40); await touch('touchEnd', []); await wait(p, () => TD.debug.battle.m.tanks[0].stats.shots === 1); await p.tap('#btn-pause'); ok(await p.locator('#o-pause').isVisible(), 'pause'); await p.waitForTimeout(400); eq(await fits(p), '', 'pause box'); await press(p, '#pz-resume'); await p.evaluate(() => { for (const t of TD.debug.battle.m.tanks) if (t.team) t.hp = 1; }); await finish(p); await p.waitForTimeout(1300); eq(await fits(p), '', 'results');
+});
+test('tablet: every screen fits', { viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true }, async (p) => { await press(p, '#btn-start'); await press(p, '[data-go=camp]'); await p.waitForTimeout(900); eq(await fits(p), '', 'map'); await press(p, '[data-go=party]'); await p.waitForTimeout(100); eq(await fits(p), '', 'choosing'); await fight(p, 0, 2); await myTurn(p); await p.waitForTimeout(400); eq(await fits(p, 54), '', 'battle'); });
+test('phone upright: asks to be turned, and lets you play anyway', TALL, async (p) => { ok(await p.locator('#rotate').isVisible(), 'asks'); await p.tap('#rotate-dismiss'); ok(!(await p.locator('#rotate').isVisible()), 'goes away'); eq(await fits(p), '', 'title'); });
+test('rated match: two tabs find each other and end in the same place', DESK, async (p, c) => {
+  const q = await c.newPage(); q.on('pageerror', (e) => p.errs.push('second tab: ' + e.message)); await q.goto(p.url()); const old = 1000; for (const [t, n] of [[p, 1], [q, 5]]) { await press(t, '#btn-start'); await press(t, '[data-go=quick]'); await press(t, `.tcard:nth-child(${n})`); await press(t, '#btn-ready'); if (t === p) { ok(/other tabs/.test(await text(p, '#mm-where')), 'says honestly who it can find'); eq(await fits(p), '', 'looking'); } }
+  for (const t of [p, q]) await wait(t, () => TD.debug.screen === 'battle'); const setup = await Promise.all([p, q].map((t) => t.evaluate(() => { const b = TD.debug.battle; return [b.cfg.seed, b.m.mapId, b.m.tanks.map((t) => t.id)].join(); }))); eq(setup[0], setup[1], 'the same battle'); ok(/froggo/.test(setup[0]) && /nova/.test(setup[0]), 'both tanks'); for (const t of [p, q]) await t.evaluate(() => { for (const k of TD.debug.battle.m.tanks) k.hp = 420; TD.debug.autopilot('hard'); TD.debug.speed = 6; }); for (const t of [p, q]) await wait(t, () => TD.debug.battle && TD.debug.battle.over, null, 90000);
+  const end = await Promise.all([p, q].map((t) => t.evaluate(() => { const b = TD.debug.battle; return JSON.stringify([b.m.hash(), b.m.winner, b.m.turn, !!b.desync]); }))); eq(end[0], end[1], 'the same end'); ok(/false\]$/.test(end[0]), 'never out of step'); await wait(p, () => TD.debug.screen === 'results'); const now = await p.evaluate(() => FF.Profile.game('tank-dynamics').rating); ok(Math.abs(now - old) <= 64, `rating ${old} to ${now}`);
+});
+test('rated match: the computer is there at once', DESK, async (p) => { await press(p, '#btn-start'); await press(p, '[data-go=quick]'); await press(p, '#btn-ready'); ok(await p.locator('#mm-cpu').isVisible(), 'button'); ok(/Players rated \d+–\d+/.test(await text(p, '#mm-detail')), 'who it looks for'); await press(p, '#mm-cpu'); await wait(p, () => TD.debug.screen === 'battle'); ok(await p.evaluate(() => TD.debug.battle.cfg.rated && !TD.debug.battle.m.extras.crates), 'rated, without surprises'); });
+test('music becomes a ready-made loop and sounds stay few', { viewport: { width: 240, height: 135 } }, async (p) => { /* a tiny picture: slow drawing must not hold up the sound */ await press(p, '#btn-start'); await fight(p, 0, 2); await wait(p, () => TD.debug.audio.musicMode() === 'buffer' && TD.debug.audio.current === 'boss', null, 60000); await wait(p, () => TD.debug.sound.ready, null, 40000); const n = await p.evaluate(() => TD.debug.audio.stats.created); await p.evaluate(() => { TD.debug.autopilot('hard'); TD.debug.speed = 4; }); await wait(p, () => TD.debug.battle.m.turn > 2, null, 60000); const s = await p.evaluate(() => ({ made: TD.debug.audio.stats.created, t: TD.debug.battle.time, played: TD.debug.sound.stats.played })); ok((s.made - n) / s.t < 60, `${(s.made - n) / s.t | 0} sound pieces a second`); ok(s.played > 3, 'bangs are heard: ' + s.played); });
+test('leaving and starting again does not fill up the graphics memory', DESK, async (p) => { await p.evaluate(() => { const g = TD.debug.gfx; window.held = 0; const m = g.mesh.bind(g), f = g.free.bind(g); g.mesh = (...a) => { const x = m(...a); if (x) window.held++; return x; }; g.free = (x, ...a) => { if (x) window.held--; return f(x, ...a); }; }); const seen = []; for (let i = 0; i < 4; i++) { await fight(p, 0, 2); await p.evaluate(() => TD.debug.show('home')); await p.evaluate(() => { document.querySelector('#pz-quit').click(); }); seen.push(await p.evaluate(() => window.held)); } ok(seen[3] <= seen[1] + 4, 'pieces kept after each battle: ' + seen.join(', ')); });
+test('behind the title a battle plays itself, but not for people who ask for less motion', DESK, async (p) => { await wait(p, () => TD.debug.attract && TD.debug.attract.ready && document.querySelector('#game').classList.contains('on')); const f = await p.evaluate(() => TD.debug.attract.m.frame); await wait(p, (f) => TD.debug.attract.m.frame > f, f); await p.emulateMedia({ reducedMotion: 'reduce' }); await p.goto(p.url().split('?')[0]); await p.waitForTimeout(1500); eq(await p.evaluate(() => TD.debug.attract), null, 'battle'); }, { query: '?fx=1' });
+test('no helpers allowed: the page makes everything itself', DESK, async (p) => { await fight(p, 0, 0); drawn(await look(p), 'battle'); }, { init: () => { window.Worker = function () { throw new Error('not allowed'); }; } });
+test('the full picture draws at every level of detail', { viewport: { width: 400, height: 225 } }, async (p) => { await fight(p, 3, 2); for (const fx of [3, 2, 1, 0]) { await p.evaluate((n) => { TD.debug.gfx.fx = n; }, fx); drawn(await look(p), 'level ' + fx); } }, { query: '?detail=full&fx=1' });
+test('an old browser gets a clear message', DESK, async (p) => { ok(await p.locator('#o-bad').isVisible(), 'message'); ok(/WebGL 2/.test(await text(p, '#bad-p')), 'reason'); }, { init: () => { HTMLCanvasElement.prototype.getContext = () => null; } });
+test('the graphics chip gives up: a clear message', DESK, async (p) => { await fight(p, 0, 0); await p.evaluate(() => TD.debug.gfx.gl.getExtension('WEBGL_lose_context').loseContext()); await wait(p, () => !document.querySelector('#o-bad').hidden); });
+const TD_IDS = ['froggo', 'blaze', 'frostbite', 'roborex', 'nova'];
 
 (async () => {
-  const srv = await serve();
-  const URL = `http://127.0.0.1:${srv.address().port}/tank-dynamics/`;
-  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  console.log('Tank Dynamics — browser play-tests');
-
-  await test('desktop: menus, a keyboard turn, a full CPU battle, profile + audio', async (check) => {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-    const errors = watchErrors(page);
-    await page.goto(URL);
-    await sleep(600);
-    check(await page.isVisible('#s-title'), 'title screen not shown');
-    check(await page.evaluate(() => !!TD.debug.attract), 'attract-mode battle is not running behind the title');
-    await click(page, '#btn-start');
-    check(await page.isVisible('#s-home'), 'home screen not shown after start');
-    const name = await page.textContent('#p-name');
-    check(name && name.length > 3 && name !== 'Guest', 'guest profile name not generated: ' + name);
-    check(await waitFor(page, () => TD.debug.audio.musicMode() === 'buffer', 45000), 'menu music never moved to the pre-rendered loop');
-    await click(page, '[data-go=cpu]');
-    check(await page.isVisible('#s-select'), 'tank select not shown');
-    check(await page.locator('.tcard').count() === 6, 'expected 6 tanks');
-    await click(page, '.tcard:nth-child(4)');
-    check((await page.textContent('#d-name')) === 'Robo Rex', 'selecting a tank did not update the details');
-    await click(page, '[data-diff=easy]');
-    await click(page, '[data-map=lagoon]');
-    await click(page, '#btn-ready');
-    check(await page.evaluate(() => TD.debug.screen === 'battle' && TD.debug.battle.m.mapId === 'lagoon'), 'battle did not start on the chosen map');
-    // wait for our turn, then aim up 5° and fire with the keyboard
-    check(await waitFor(page, () => { const b = TD.debug.battle; return b.m.phase === 'aim' && b.slots[b.m.active].kind === 'local'; }, 60000), 'never got a turn');
-    const before = await page.evaluate(() => { const t = TD.debug.battle.m.activeTank; return { aim: t.aim, shots: t.stats.shots }; });
-    for (let i = 0; i < 5; i++) { await page.keyboard.press('ArrowUp'); await sleep(40); }
-    await page.keyboard.down('Space'); await sleep(900); await page.keyboard.up('Space');
-    await sleep(200);
-    const after = await page.evaluate(() => { const t = TD.debug.battle.m.tanks[0]; return { aim: t.aim, shots: t.stats.shots, power: t.lastPower }; });
-    check(after.aim === Math.min(before.aim + 5, 80), `5 taps of ↑ should aim +5° (${before.aim} → ${after.aim})`);
-    check(after.shots === before.shots + 1 && after.power > 30, `holding Space should charge and fire (shots ${after.shots}, power ${after.power})`);
-    // audio: the battle theme must reach the pre-rendered loop, and node churn must stay low
-    check(await waitFor(page, () => TD.debug.audio.musicMode() === 'buffer' && TD.debug.audio.current === TD.THEMES[TD.debug.battle.m.terrain.map.theme].music, 45000), 'battle music never moved to the pre-rendered loop');
-    const a0 = await page.evaluate(() => ({ n: TD.debug.audio.stats.created, f: TD.debug.battle.m.frame }));
-    await sleep(6000);
-    const a1 = await page.evaluate(() => ({ n: TD.debug.audio.stats.created, f: TD.debug.battle.m.frame, mode: TD.debug.audio.musicMode() }));
-    const rate = (a1.n - a0.n) / 6;
-    check(a1.f - a0.f > 200, 'battle barely advanced');
-    check(rate < 60, `audio nodes created ${rate.toFixed(0)}/s during battle`);
-    check(a1.mode === 'buffer', 'battle music fell back to ' + a1.mode);
-    // let the CPU play our side and fast-forward to the end
-    const played0 = await page.evaluate(() => FF.Profile.game('tank-dynamics').played);
-    await page.evaluate(() => { TD.debug.autopilot('hard'); TD.debug.speed = 8; });
-    check(await waitFor(page, () => TD.debug.screen === 'results', 150000), 'battle never reached the results screen');
-    await page.evaluate(() => { TD.debug.speed = 1; });
-    const res = await page.evaluate(() => ({ title: document.getElementById('r-title').textContent, rows: document.querySelectorAll('#r-table tr').length, played: FF.Profile.game('tank-dynamics').played }));
-    check(/VICTORY|DEFEAT|DRAW/.test(res.title), 'results title: ' + res.title);
-    check(res.rows === 3, 'results table should list both tanks');
-    check(res.played === played0 + 1, 'profile did not record the game');
-    await click(page, '#r-home');
-    check(await page.isVisible('#s-home'), 'home button on results');
-    check(errors.length === 0, 'page errors: ' + errors.join(' | '));
-    console.log(`      audio nodes ${rate.toFixed(0)}/s, result "${res.title}"`);
-    await page.close();
-  });
-
-  await test('phone: touch pad and FIRE work, stay on screen, rapid taps never zoom', async (check) => {
-    const ctx = await browser.newContext({ ...devices['iPhone 13 landscape'] });
-    const page = await ctx.newPage();
-    const errors = watchErrors(page);
-    await page.goto(URL + '?auto=cpu');
-    await sleep(600);
-    const vp = page.viewportSize();
-    check(await page.isVisible('#fire-btn') && await page.isVisible('#touch-pad'), 'touch controls hidden on a phone');
-    for (const sel of ['#fire-btn', '.pad.up', '.pad.down', '.pad.left', '.pad.right', '.wbtn[data-w="0"]', '.wbtn[data-w="2"]', '#btn-pause', '#btn-view']) {
-      const bx = await page.locator(sel).boundingBox();
-      check(bx && bx.x >= -1 && bx.y >= -1 && bx.x + bx.width <= vp.width + 1 && bx.y + bx.height <= vp.height + 1, `${sel} is off screen`);
-      check(bx && bx.width >= 28 && bx.height >= 26, `${sel} is too small to tap (${bx && bx.width.toFixed(0)}×${bx && bx.height.toFixed(0)})`);
-    }
-    check(await waitFor(page, () => { const b = TD.debug.battle; return b && b.m.phase === 'aim' && b.slots[b.m.active].kind === 'local'; }, 60000), 'never got a turn');
-    const up = await page.locator('.pad.up').boundingBox();
-    const aim0 = await page.evaluate(() => TD.debug.battle.m.activeTank.aim);
-    for (let i = 0; i < 4; i++) { await page.touchscreen.tap(up.x + up.width / 2, up.y + up.height / 2); await sleep(60); }
-    const aim1 = await page.evaluate(() => TD.debug.battle.m.activeTank.aim);
-    check(aim1 === Math.min(aim0 + 4, 80), `4 taps on ▲ should aim +4° (${aim0} → ${aim1})`);
-    const scale = await page.evaluate(() => (window.visualViewport ? visualViewport.scale : 1));
-    check(Math.abs(scale - 1) < 0.01, `page zoomed to ${scale}x after rapid taps`);
-    // hold FIRE with a real pointer, then let go
-    const fb = await page.locator('#fire-btn').boundingBox();
-    const cdp = await ctx.newCDPSession(page);
-    const pt = { x: fb.x + fb.width / 2, y: fb.y + fb.height / 2, id: 1 };
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt] });
-    await sleep(700);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await sleep(200);
-    const fired = await page.evaluate(() => TD.debug.battle.m.tanks[0].stats.shots);
-    check(fired === 1, 'holding and releasing FIRE did not shoot');
-    const pb = await page.locator('#btn-pause').boundingBox();
-    await page.touchscreen.tap(pb.x + pb.width / 2, pb.y + pb.height / 2); await sleep(200);
-    check(await page.isVisible('#o-pause'), 'pause did not open');
-    await click(page, '#pz-resume');
-    check(errors.length === 0, 'page errors: ' + errors.join(' | '));
-    await ctx.close();
-  });
-
-  await test('phone portrait: shows the rotate hint (dismissable)', async (check) => {
-    const ctx = await browser.newContext({ ...devices['iPhone 13'] });
-    const page = await ctx.newPage();
-    await page.goto(URL);
-    await sleep(400);
-    check(await page.isVisible('#rotate'), 'rotate hint not shown in portrait');
-    await click(page, '#rotate-dismiss');
-    check(!(await page.isVisible('#rotate')), 'rotate hint did not dismiss');
-    await ctx.close();
-  });
-
-  await test('online: two tabs quick-match each other and play an identical full game', async (check) => {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-    const a = await ctx.newPage(), b = await ctx.newPage();
-    const errA = watchErrors(a), errB = watchErrors(b);
-    for (const p of [a, b]) { await p.goto(URL); await sleep(300); await click(p, '#btn-start'); }
-    const r0 = await a.evaluate(() => FF.Profile.game('tank-dynamics').rating);
-    for (const [p, tank] of [[a, 1], [b, 5]]) {
-      await click(p, '[data-go=quick]'); await click(p, `.tcard:nth-child(${tank})`); await click(p, '#btn-ready');
-      if (p === a) { await sleep(300); check(await a.isVisible('#s-mm'), 'matchmaking screen not shown'); }
-    }
-    const matched = await waitFor(a, () => TD.debug.screen === 'battle', 15000) && await waitFor(b, () => TD.debug.screen === 'battle', 5000);
-    check(matched, 'the two tabs never matched');
-    if (matched) {
-      const setup = await Promise.all([a, b].map((p) => p.evaluate(() => ({ seed: TD.debug.battle.cfg.seed, map: TD.debug.battle.m.mapId, kinds: TD.debug.battle.slots.map((s) => s.kind), tanks: TD.debug.battle.m.tanks.map((t) => t.id) }))));
-      check(setup[0].seed === setup[1].seed && setup[0].map === setup[1].map, 'tabs started different games');
-      check(setup[0].tanks.join() === setup[1].tanks.join() && setup[0].tanks.includes('froggo') && setup[0].tanks.includes('nova'), 'tank line-up differs: ' + JSON.stringify(setup));
-      check(setup[0].kinds.join() !== setup[1].kinds.join(), 'each tab should control a different tank');
-      for (const p of [a, b]) await p.evaluate(() => { TD.debug.autopilot('hard'); TD.debug.speed = 6; });
-      const done = await waitFor(a, () => TD.debug.battle && TD.debug.battle.over, 240000) && await waitFor(b, () => TD.debug.battle && TD.debug.battle.over, 20000);
-      check(done, 'online game did not finish');
-      const fin = await Promise.all([a, b].map((p) => p.evaluate(() => { const bt = TD.debug.battle; return { hash: bt.m.hash(), winner: bt.m.winner, turn: bt.m.turn, desync: !!bt.desync }; })));
-      check(fin[0].hash === fin[1].hash && fin[0].winner === fin[1].winner, 'the two tabs ended in different states: ' + JSON.stringify(fin));
-      check(!fin[0].desync && !fin[1].desync, 'desync reported');
-      await waitFor(a, () => TD.debug.screen === 'results', 6000);
-      const r1 = await a.evaluate(() => FF.Profile.game('tank-dynamics').rating);
-      // both tabs share one browser profile, so the shared rating moves by the winner's gain then the loser's loss
-      check(Number.isFinite(r1) && Math.abs(r1 - r0) <= 2 * 32, 'rating update looks wrong: ' + r0 + ' → ' + r1);
-      console.log(`      ${fin[0].turn} turns, winner team ${fin[0].winner}, final hash ${fin[0].hash}`);
-    }
-    check(errA.length === 0 && errB.length === 0, 'page errors: ' + errA.concat(errB).join(' | '));
-    await ctx.close();
-  });
-
-  await test('no opponent: "fight the computer" appears after 10 s and starts a rated game', async (check) => {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-    const errors = watchErrors(page);
-    await page.goto(URL); await sleep(300);
-    await click(page, '#btn-start'); await click(page, '[data-go=quick]'); await click(page, '#btn-ready');
-    await sleep(3000);
-    check(!(await page.isVisible('#mm-cpu')), 'computer option shown too early');
-    check(await waitFor(page, () => !document.getElementById('mm-cpu').hidden, 12000), 'computer option never appeared');
-    const detail = await page.textContent('#mm-detail');
-    check(/Players rated \d+–\d+/.test(detail), 'rating window not shown: ' + detail);
-    await click(page, '#mm-cpu');
-    const cfg = await page.evaluate(() => ({ screen: TD.debug.screen, mode: TD.debug.battle && TD.debug.battle.cfg.mode, rated: TD.debug.battle && TD.debug.battle.cfg.rated }));
-    check(cfg.screen === 'battle' && cfg.mode === 'cpu' && cfg.rated, 'did not start a rated CPU game: ' + JSON.stringify(cfg));
-    check(errors.length === 0, 'page errors: ' + errors.join(' | '));
-    await page.close();
-  });
-
-  await browser.close();
-  srv.close();
-  const failed = results.filter((r) => r.fails.length);
-  console.log(`\n${results.length - failed.length}/${results.length} passed` + (failed.length ? ` — FAILED: ${failed.map((f) => f.name).join('; ')}` : ''));
-  process.exit(failed.length ? 1 : 0);
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/tank-dynamics/`, only = process.argv[2];
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
+  const cut = /^(\d+)\/(\d+)$/.exec(only || ''), todo = tests.filter((t, i) => (cut ? i % +cut[2] === +cut[1] - 1 : !only || t.name.includes(only))), total = todo.length; let bad = 0;
+  const worker = async () => { for (let t; (t = todo.shift());) {
+    const t0 = Date.now(), c = await b.newContext(t.view); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort()); if (t.init) await c.addInitScript(t.init);
+    const p = await c.newPage(); p.errs = []; p.setDefaultTimeout(30000); p.on('pageerror', (e) => p.errs.push(e.message)); let fail = '';
+    try { await p.goto(url + (t.query ?? '?fx=0')); await t.fn(p, c); if (p.errs.length) fail = 'page error: ' + p.errs[0]; } catch (e) { fail = e.message + (p.errs.length ? '\n      page error: ' + p.errs[0] : ''); }
+    if (fail) bad++; console.log(`  ${fail ? 'XX' : 'ok'}  ${t.name} (${((Date.now() - t0) / 1000).toFixed(1)} s)${fail ? '\n      ' + fail : ''}`); await c.close();
+  } };
+  await Promise.all(Array.from({ length: Math.min(3, Math.max(1, process.env.CI ? 1 : require('os').cpus().length - 1)) }, worker)); await b.close(); srv.close(); if (missing.size) { bad++; console.log('  XX  files that are missing: ' + [...missing].join(', ')); } console.log(bad ? `${bad} failed, of ${total}` : `all ${total} passed`); process.exit(bad ? 1 : 0);
 })();

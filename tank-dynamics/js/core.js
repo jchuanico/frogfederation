@@ -10,7 +10,7 @@
   const TD = (root.TD = root.TD || {});
 
   TD.VERSION = '1.0.0';
-  TD.PROTOCOL = 1;          // bump when the sim changes in a way that would desync older clients
+  TD.PROTOCOL = 2;          // bump when the sim changes in a way that would desync older clients
 
   // World: metres, y up. The whole battlefield is visible at once (8 px per metre on a 1280 wide
   // screen), so nobody on a phone has to hunt for their opponent.

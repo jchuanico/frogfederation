@@ -75,5 +75,7 @@
       ],
     },
   ];
-  TD.tankById = (id) => TD.TANKS.find((t) => t.id === id) || TD.TANKS[0];
+  TD.OTHERS = []; // enemies you can meet but not drive: see bosses.js
+  TD.tankById = (id) => TD.TANKS.find((t) => t.id === id) || TD.OTHERS.find((t) => t.id === id) || TD.TANKS[0];
+  TD.weapon = W;
 })(globalThis.TD);

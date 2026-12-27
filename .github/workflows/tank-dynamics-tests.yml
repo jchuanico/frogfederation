@@ -2,9 +2,9 @@ name: Tank Dynamics tests
 
 on:
   push:
-    paths: ['tank-dynamics/**', 'shared/**', '.github/workflows/tank-dynamics-tests.yml']
+    paths: ['tank-dynamics/**', 'shared/**', 'war-of-the-warts/js/**', '.github/workflows/tank-dynamics-tests.yml']
   pull_request:
-    paths: ['tank-dynamics/**', 'shared/**', '.github/workflows/tank-dynamics-tests.yml']
+    paths: ['tank-dynamics/**', 'shared/**', 'war-of-the-warts/js/**', '.github/workflows/tank-dynamics-tests.yml']
 
 jobs:
   engine:
@@ -20,9 +20,13 @@ jobs:
         run: node tank-dynamics/tests/run.js
 
   browser:
-    name: Browser play-tests (menus, touch, audio, two-tab online game)
+    name: Browser play-tests (screens, drawing, phone, sound, two tabs), part ${{ matrix.part }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1/6', '2/6', '3/6', '4/6', '5/6', '6/6']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,7 +37,7 @@ jobs:
           npm i --no-save playwright@1.56.1
           npx playwright install --with-deps chromium
       - name: Run browser play-tests
-        run: node tank-dynamics/tests/browser.js
+        run: node tank-dynamics/tests/browser.js ${{ matrix.part }}
 
   balance:
     name: Balance play-test (every tank vs every tank, every map)
@@ -46,3 +50,5 @@ jobs:
           node-version: 22
       - name: CPU vs CPU round robin
         run: node tank-dynamics/tools/playtest.js --check
+      - name: Can the whole campaign be won
+        run: node tank-dynamics/tools/campaign.js --check

@@ -14,6 +14,7 @@ const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 function assert(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); }
 const near = (a, b, tol, msg) => assert(Math.abs(a - b) <= tol, `${msg || ''} expected ${b} ± ${tol}, got ${a}`);
+const eqv = (a, b, msg) => assert(a === b, `${msg || ''}: expected ${b}, got ${a}`);
 const B = TD.BITS;
 
 /** A flat test arena: ground at `h` metres everywhere (optionally a rock layer). */
@@ -362,6 +363,34 @@ test('determinism: same seed + same inputs = same game, every turn', () => {
   assert(a.join() !== c.join(), 'different seeds should differ');
 });
 
+/* ---------------- crates, weather, machines, campaign ---------------- */
+const arena = (o = {}) => { const m = new TD.Match({ seed: 3, map: 'lagoon', noRise: true, ...o, players: o.players || [{ tank: 'froggo', team: 0 }, { tank: 'blaze', team: 1 }] }), h = 20, c = m.terrain.cells; c.fill(0); for (let x = 0; x < TD.COLS; x++) for (let y = 0; y < h / TD.CELL; y++) c[y * TD.COLS + x] = 1; m.tanks.forEach((t, i) => { t.x = [30, 110][i] ?? 60 + i * 12; t.y = t.fallFrom = h; t.vy = 0; t.tilt = 0; }); m.wind = { x: 0, y: 0 }; m.events.length = 0; return m; };
+test('crates: float down, land, and a tank that drives over one gets what is inside', () => {
+  for (const [kind, got] of [['heal', (t) => t.hp > 300], ['super', (t) => t.ss >= TD.SS_MAX], ['shield', (t) => t.shield > 0], ['power', (t) => t.boost === 1]]) {
+    const m = arena({ extras: { crates: true } }), t = m.tanks[0]; t.hp = 300; m.crates.push({ id: 1, x: t.x + 3, y: 50, vy: 0, kind, chute: true }); until(m, () => collect(m, 'crateLand').length > 0, 600); const c = m.crates[0]; near(c.y, 20, 0.6, 'it lands on the ground'); assert(!got(t), 'nothing yet'); m.active = 0; m.phase = 'aim'; until(m, () => collect(m, 'gift').length > 0, 400, () => B.RIGHT); assert(got(t), kind + ' was not given'); eqv(m.crates.length, 0, 'it is used up');
+  }
+});
+test('crates: a blast nearby opens one for whoever fired, and a shield takes the next hit', () => {
+  const m = arena({ extras: { crates: true } }), t = m.tanks[0]; m.crates.push({ id: 1, x: 70, y: 20, vy: 0, kind: 'shield', chute: false }); m.takeCrates(71, 20.4, 2.5, t); eqv(m.crates.length, 0, 'opened'); assert(t.shield > 0, 'shield'); const hp = t.hp, s = t.shield; m.hurtBy(t, t.x, t.y + 0.5, 4, 120, m.tanks[1], null, 1); eqv(t.hp, hp, 'health is safe'); assert(t.shield < s, 'the shield wears off');
+});
+test('weather: a storm marks the spot first, then lightning strikes there and hurts', () => {
+  const m = arena({ extras: { weather: true }, weather: 'storm' }); m.weather.left = 5; m.nextWeather(); assert(m.bolt, 'a marked spot'); m.bolt = { x: m.tanks[1].x }; const hp = m.tanks[1].hp; m.active = 0; m.phase = 'aim'; m.step(B.SKIP); until(m, () => collect(m, 'bolt').length > 0, 600); assert(collect(m, 'bolt').length === 1, 'it strikes'); assert(m.tanks[1].hp < hp - 20, 'it hurts'); assert(m.terrain.top(110) < 20, 'it digs'); const p = new TD.Match({ seed: 4, map: 'lagoon', extras: { weather: true }, weather: 'gale', players: [{ tank: 'froggo', team: 0 }, { tank: 'blaze', team: 1 }] }); assert(Math.hypot(p.wind.x, p.wind.y) >= 6, 'a gale blows hard');
+});
+test('extras are off unless asked for, and a game with them replays exactly', () => {
+  const plain = cpuMatch(TD, { seed: 21, map: 'lagoon', players: [{ tank: 'froggo', team: 0 }, { tank: 'blaze', team: 1 }], onFrame: (m) => assert(!m.crates.length && !m.bolt, 'extras in a plain game') }); assert(plain.phase === 'over'); const go = () => { const h = []; cpuMatch(TD, { seed: 22, map: 'candy', extras: { crates: true, weather: true }, players: [{ tank: 'nova', team: 0 }, { tank: 'bubbles', team: 1 }], onFrame: (m) => { if (m.events.some((e) => e.type === 'turn')) h.push(m.turnHash); } }); return h.join(); }; eqv(go(), go(), 'replay');
+});
+for (const d of TD.OTHERS.filter((t) => t.parts)) test(`machine ${d.name}: armour covers the middle, parts break and take their weapon with them`, () => {
+  const m = arena({ players: [{ tank: 'froggo', team: 0 }, { tank: d.id, team: 1, cpu: true }] }), b = m.tanks[1], me = m.tanks[0]; assert(m.covered(b), 'covered at first'); const hp = b.hp; m.hurtPart(b, 'core', 200, me, true); near(hp - b.hp, 50, 2, 'a quarter gets through'); assert(d.weapons.every((w) => w.part === null || d.parts.some((p) => p.id === w.part)), 'every weapon hangs on a part that exists');
+  for (const p of b.parts.filter((q) => q.armour)) { m.hurtPart(b, p.id, 9999, me, true); assert(!p.alive, p.name + ' breaks'); const i = d.weapons.findIndex((w) => w.part === p.id); if (i >= 0) assert(!TD.canUse(b, i), 'its weapon is gone'); } assert(!m.covered(b), 'the middle is open'); assert(collect(m, 'coreOpen').length === 1, 'and it is announced once'); assert(b.alive, 'still standing'); const h2 = b.hp; m.hurtPart(b, 'core', 100, me, true); near(h2 - b.hp, 100, 2, 'full damage now'); m.hurtPart(b, 'core', 9999, me, true); assert(!b.alive, 'down');
+});
+test('machine eggs hatch Snapbots, never more than two', () => { const m = arena({ players: [{ tank: 'froggo', team: 0 }, { tank: 'mole', team: 1, cpu: true }] }); assert(m.hatch(70, 20, m.tanks[1]) && m.hatch(80, 20, m.tanks[1]), 'two'); assert(!m.hatch(90, 20, m.tanks[1]), 'a third'); eqv(m.tanks.length, 4, 'tanks'); eqv(m.tanks[2].team, 1, 'on its side'); });
+test('campaign: five places, three battles each, the last with a machine; everything it names exists', () => {
+  eqv(TD.CAMPAIGN.length, 5, 'places'); eqv(new Set(TD.CAMPAIGN.map((c) => c.map)).size, 5, 'all different'); const who = ['me', 'prof', 'friend']; for (const [i, c] of TD.CAMPAIGN.entries()) { assert(TD.MAPS.some((m) => m.id === c.map), c.map); eqv(c.battles.length, 3, 'battles'); c.battles.forEach((b, k) => { eqv(!!b.boss, k === 2, b.name + ' boss'); assert(b.name.length < 20 && b.par > 2 && b.brief.length >= 1 && b.brief.every(([w, s]) => who.includes(w) && s.length < 150), b.name + ' words'); for (const crew of [['froggo'], ['nova', 'blaze']]) { const o = TD.campaignMatch(i, k, crew, 'normal'), m = new TD.Match({ ...o, players: o.players.map((p) => ({ ...p, cpu: true })) }); eqv(m.tanks.filter((t) => t.hero).length, crew.length, 'heroes'); assert(m.tanks.some((t) => t.team === 1), 'enemies'); for (const t of m.tanks) assert(t.y > m.water, `${b.name}: ${t.name} starts in the water`); } }); } assert(TD.CAMPAIGN_END.length >= 3 && TD.CAMPAIGN_END.every(([w]) => who.includes(w)), 'the end');
+});
+test('campaign: stars for winning, for health, and for few shots; Easy is kinder than Hard', () => {
+  const m = arena(); m.tanks[0].hero = true; m.tanks[0].stats.shots = 3; eqv(TD.campaignStars(m, 0, 0).stars, 3, 'all'); m.tanks[0].hp *= 0.4; eqv(TD.campaignStars(m, 0, 0).stars, 2, 'hurt'); m.tanks[0].stats.shots = 40; eqv(TD.campaignStars(m, 0, 0).stars, 1, 'slow'); const E = TD.campaignMatch(1, 0, ['froggo'], 'easy').players[1], H = TD.campaignMatch(1, 0, ['froggo'], 'hard').players[1]; assert(E.hpMul < H.hpMul && E.dmgMul < H.dmgMul, 'levels');
+});
+
 /* ---------------- ratings + matchmaking ---------------- */
 test('Elo: symmetric, zero-sum, upsets pay more', () => {
   near(TD.Elo.expected(1000, 1000), 0.5, 1e-12);
@@ -509,7 +538,7 @@ test('audio: every song compiles with matching track lengths; every sound the ga
   for (const t of TD.TANKS) { used.add('voice_' + t.id); for (const w of t.weapons) used.add('fire_' + w.fx); }
   for (const n of used) assert(new RegExp('\\b' + n + '\\(a').test(src), 'missing sound effect: ' + n);
   for (const theme of Object.values({ lagoon: 'battle', canyon: 'battle2' })) assert(S[theme], 'battle music');
-  for (const n of ['menu', 'battle', 'battle2', 'lobby', 'victory', 'defeat']) assert(S[n], 'song ' + n);
+  for (const n of ['menu', 'battle', 'battle2', 'boss', 'lobby', 'victory', 'defeat']) assert(S[n], 'song ' + n);
 });
 
 /* ---------------- runner ---------------- */

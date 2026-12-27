@@ -28,8 +28,8 @@ https://frogfederation.ca/one-piece-frog-style/ on a keyboard, gamepad, or phone
 ONE PIECE © Eiichiro Oda / Shueisha, Toei Animation.
 
 ### Tank Dynamics
-A turn-based artillery game (like GunBound) with six cartoon tanks, destructible landscapes, wind
-and real ballistics. Play the computer, a local party, or rated quick matches:
+A turn-based artillery game (like GunBound) in 3D with six cartoon tanks, landscapes you can blast to pieces, wind
+and real ballistics. A campaign with five giant machines, battles against the computer, and local parties:
 [`tank-dynamics/`](tank-dynamics/), https://frogfederation.ca/tank-dynamics/
 
 ### Hop Ontario
