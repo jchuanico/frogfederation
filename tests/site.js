@@ -9,6 +9,7 @@ const srv = http.createServer((q, r) => {
   if (f.endsWith('/')) f += 'index.html';
   fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
 });
+const OUTSIDE = ['mailto:hello@frogfederation.ca', 'https://stripe.com/privacy']; // the only links that may leave the site
 const bad = [], check = (ok, m) => { console.log(ok ? '  ok ' : 'FAIL ', m); if (!ok) bad.push(m); };
 (async () => {
   await new Promise((r) => srv.listen(0, r));
@@ -27,6 +28,7 @@ const bad = [], check = (ok, m) => { console.log(ok ? '  ok ' : 'FAIL ', m); if 
     if (shots) for (const [n, s] of [['m', { width: 390, height: 780 }], ['d', { width: 1200, height: 760 }]]) { await p.setViewportSize(s); await p.waitForTimeout(250); await p.screenshot({ path: `${shots}/${u.replace(/\//g, '_') || 'home'}.${n}.png` }); }
     await p.close();
     for (const l of r.l) {
+      if (OUTSIDE.includes(l)) continue;
       if (!l.startsWith(base)) { bad.push(`${u}: outside link ${l}`); continue; }
       const t = l.slice(base.length).split('#')[0];
       if (seen.has(t)) continue; seen.add(t);
@@ -75,6 +77,7 @@ const bad = [], check = (ok, m) => { console.log(ok ? '  ok ' : 'FAIL ', m); if 
   reply = { ok: true, url: 'https://evil.example/' }; await p.click('#go'); await p.waitForFunction(() => /nothing was charged/.test(document.querySelector('#oops').textContent)); check(p.url() === base + 'buy-frogs/', 'only ever goes to Stripe');
   for (let i = 0; i < 20; i++) await more('green tank frog'); check(await p.isVisible('#many') && await p.isDisabled('#go'), 'no more than 20 frogs in one envelope');
   await p.goto(base + 'buy-frogs/?paid=FROG-AB2CD'); check(/FROG-AB2CD/.test(await p.innerText('#paid')) && !(await p.isVisible('#shop')) && !p.url().includes('paid'), 'thank-you page after paying'); await p.click('#again'); check(/Pick a frog/.test(await total()), 'and the basket is empty again');
+  check(await p.locator('#shop a[href="mailto:hello@frogfederation.ca"]').count() === 2 && await p.isVisible('#privacy'), 'the shop says how to reach us and what we keep');
   await p.goto(base + 'buy-frogs/?paid=%3Cimg%3E'); check(!(await p.isVisible('#paid')), 'a made-up code shows nothing');
   for (mode of ['refuse', 'offline']) { p = await at('rate/'); await p.locator('fieldset label').first().click(); await p.click('form button'); await p.waitForSelector('.slip:not([hidden])'); check(/did not send/.test(await p.innerText('.slip')), `says so when sending fails (${mode})`); }
   mode = 'ok';
