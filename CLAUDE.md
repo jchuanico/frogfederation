@@ -13,7 +13,8 @@ Static GitHub Pages site (served from `main`). No build step: every page is plai
 
 Tests (run the ones for what you touched):
 ```
-node tests/site.js                          # site pages (links, forms, phone width)
+node tests/site.js                          # site pages (links, forms, shop, phone width)
+node --experimental-strip-types tests/shop.js   # card payments (plays the part of Stripe)
 node one-piece-frog-style/tests/run.js      # engine
 node one-piece-frog-style/tests/browser.js  # Playwright; or 1/3 to 3/3: one part
 node one-piece-frog-style/tools/playtest.js --check

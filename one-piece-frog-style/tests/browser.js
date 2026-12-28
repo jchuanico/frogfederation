@@ -159,8 +159,12 @@ const INSTRUMENT = () => {
     await stick('pointermove', 20, -80); check(await waitFor(page, () => OP.debug.Fight.m.teams[0].point.air, 5000), 'pushing up does not jump'); await stick('pointerup', 20, -80);
     check(await waitFor(page, () => ['idle', 'guard'].includes(OP.debug.Fight.m.teams[0].point.state), 5000), `still ${(await me()).state} after letting go`);
     const mid = (n) => { const [, w, h, l, t] = sizes.find((s) => s[0] === n); return [l + w / 2, t + h / 2]; };
-    await page.evaluate(([[a, b], [c, d]]) => { window.__moves = []; const m = OP.debug.Fight.m, on = m.on; m.on = (w, f, i) => { if (w === 'move' && f === m.teams[0].point) __moves.push(i); if (on) on(w, f, i); }; thumb('#buttons .b-l', 'pointerdown', a, b, 8); setTimeout(() => thumb('#buttons .b-l', 'pointermove', c, d, 8), 700); setTimeout(() => thumb('#buttons .b-l', 'pointerup', c, d, 8), 1100); }, [mid('L'), mid('H')]);
-    check(await waitFor(page, () => __moves.includes('L') && __moves.includes('H'), 6000), 'sliding from L to H gives ' + await page.evaluate(() => __moves.join(' ')));
+    await page.evaluate(() => { window.__moves = []; const m = OP.debug.Fight.m, on = m.on; m.on = (w, f, i) => { if (w === 'move' && f === m.teams[0].point) __moves.push(i); if (on) on(w, f, i); }; });
+    // down on L, wait until that punch is over (by the game's clock: this machine may be slow), then slide to H and lift
+    const thumb = (type, [x, y]) => page.evaluate(([t, a, b]) => window.thumb('#buttons .b-l', t, a, b, 8), [type, x, y]);
+    await thumb('pointerdown', mid('L')); check(await waitFor(page, () => __moves.includes('L') && OP.debug.Fight.m.teams[0].point.actionable(), 8000), 'touching L does not punch');
+    await thumb('pointermove', mid('H')); check(await waitFor(page, () => __moves.includes('H'), 8000), 'sliding from L to H gives ' + await page.evaluate(() => __moves.join(' '))); await thumb('pointerup', mid('H'));
+    check(await waitFor(page, () => !OP.Input.touch.L && !OP.Input.touch.H, 3000), 'a button stays down after the thumb is lifted');
     check(errors.length === 0, 'page errors: ' + errors.join(' | ')); await ctx.close();
   });
 
