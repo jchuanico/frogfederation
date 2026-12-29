@@ -25,6 +25,7 @@
       if (progs[name]) return progs[name]; const p = gl.createProgram(), made = [];
       for (const [type, src] of [[gl.VERTEX_SHADER, vs()], [gl.FRAGMENT_SHADER, fs()]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); made.push([s, src]); }
       gl.linkProgram(p);
+      if (gl.isContextLost()) return { p, u: {} }; // the chip gave up in the middle of a frame: nothing draws now, and the page is about to say so
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { for (const [s, src] of made) { const log = gl.getShaderInfoLog(s); if (log) { const ln = +(/0:(\d+)/.exec(log) || [])[1]; throw new Error(`${name}: ${log}\n${src.split('\n').slice(Math.max(0, ln - 2), ln + 1).join('\n').slice(0, 1500)}`); } } throw new Error(name + ': ' + gl.getProgramInfoLog(p)); }
       const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i), key = a.name.replace(/\[0\]$/, ''); u[key] = { l: gl.getUniformLocation(p, a.name), set: size[a.type] || size[gl.INT] }; } return (progs[name] = { p, u });
     };

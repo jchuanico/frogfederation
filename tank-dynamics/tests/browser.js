@@ -73,7 +73,11 @@ test('behind the title a battle plays itself, but not for people who ask for les
 test('no helpers allowed: the page makes everything itself', DESK, async (p) => { await fight(p, 0, 0); drawn(await look(p), 'battle'); }, { init: () => { window.Worker = function () { throw new Error('not allowed'); }; } });
 test('the full picture draws at every level of detail', { viewport: { width: 400, height: 225 } }, async (p) => { await fight(p, 3, 2); for (const fx of [3, 2, 1, 0]) { await p.evaluate((n) => { TD.debug.gfx.fx = n; }, fx); drawn(await look(p), 'level ' + fx); } }, { query: '?detail=full&fx=1' });
 test('an old browser gets a clear message', DESK, async (p) => { ok(await p.locator('#o-bad').isVisible(), 'message'); ok(/WebGL 2/.test(await text(p, '#bad-p')), 'reason'); }, { init: () => { HTMLCanvasElement.prototype.getContext = () => null; } });
-test('the graphics chip gives up: a clear message', DESK, async (p) => { await fight(p, 0, 0); await p.evaluate(() => TD.debug.gfx.gl.getExtension('WEBGL_lose_context').loseContext()); await wait(p, () => !document.querySelector('#o-bad').hidden); });
+test('the graphics chip gives up: a clear message', DESK, async (p) => {
+  await p.evaluate(() => { const G = TD.debug.gfx; window.__spark = G.spark; G.spark = () => {}; }); await fight(p, 0, 0); // no spark yet, so that shader is not loaded
+  await p.evaluate(() => { const G = TD.debug.gfx; G.gl.getExtension('WEBGL_lose_context').loseContext(); __spark(0, 1, 0, 1, 1, 1, 1, 1, 1); G.end(); }); // a frame that was already on its way asks for it
+  await wait(p, () => !document.querySelector('#o-bad').hidden);
+});
 const TD_IDS = ['froggo', 'blaze', 'frostbite', 'roborex', 'nova'];
 
 (async () => {
