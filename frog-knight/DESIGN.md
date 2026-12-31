@@ -21,6 +21,15 @@ so somebody has to wake the Stone. But who put the Stone to sleep? *Paper covers
 * **The Scissor Empire** lives beyond the Tin Mountains. Its people are scissors, shears, clippers and pins. Most of them
   are tailors, barbers and gardeners who have never hurt anyone. **Emperor Shear** rules them.
 
+* **The red thread.** The Emperor has far more servants than scissors. He owns a reel of red basting thread that never runs
+  out. Tailors use red thread for stitches that are *not meant to stay*. Whatever is tied with it cannot leave: wolves, boars, ravens,
+  armour nobody is wearing, trolls, stone gargoyles, paper dragons. A red loop round the neck, a loose end pulling toward the
+  capital. You never kill a creature: you crumple it until the thread snaps, and it blinks, and it runs home. The small word on
+  the thread is **"stay"**. He ties the things he is afraid will leave him.
+* **The seven Quires.** The Folder made one great paper dragon on every day of the first week. The Emperor tied them all, one
+  in each chapter from 1 to 7. Every dragon you free remembers something about the Folder's hands. In Chapter 8 there is no land
+  left to walk on, and the seven carry you across the White.
+
 ### The secret (Chapter 6)
 Stone did not leave. Long ago Queen Ninefold of the frogs was winning the game, and to stay the winner she
 wrapped Stone up in a thousand folds and never let go. The holy **Wrapped Hill** where frogs pray is his prison. With no
@@ -29,7 +38,7 @@ Stone to stop them, nothing could stop Scissors. The war is the frogs' fault too
 ### The other secret (Chapter 8)
 Emperor Shear was the Folder's own pair of scissors, the first friend paper ever had. Left alone, he waited a thousand
 years. He is cutting out the most beautiful pieces of the world to make a **paper figure of the Folder**, because he misses
-them. The Folder is not coming back: they folded *themselves* into the world. Every crease-light is a little of them.
+them. The reel in his hand has no end because he never dared to look for it. The Folder is not coming back: they folded *themselves* into the world. Every crease-light is a little of them.
 Everyone he cut was the friend he was looking for.
 
 ### The ending
@@ -58,7 +67,7 @@ Twins, Lord Rust, Baron Trim.
 | # | Name | Place | Levels | What happens | Edge / big boss |
 |---|---|---|---|---|---|
 | 0 | The Longest Morning | Reedwick | 1 | Squire's day. The Empire comes. A strip of the marsh is cut away. Croakley saves you and becomes a Flat. | (cannot win) |
-| 1 | The Edge of the Marsh | Reedwick, Lilymarsh, Old Mill, Sunken Chapel | 1-6 | Pip and Brindle join. You find out what the Empire takes and get the marsh its mill bell back. | Sergeant Nick |
+| 1 | The Edge of the Marsh | Reedwick, Lilymarsh, Old Mill, Sunken Chapel | 1-6 | Pip and Brindle join. You find out what the Empire takes and get the marsh its mill bell back. | Sergeant Nick, then **Quire**, the first paper dragon |
 | 2 | The Whispering Folds | Mossgrove, tree city of Canopy | 6-11 | The forest is being trimmed into neat shapes and its voices are going quiet. Snips joins; nobody trusts them. | The Hedger |
 | 3 | A Crown of Creases | Parchment Plains, capital Lilyhold | 11-16 | You are knighted. Ball, spies, siege. The capital is cut in half and the Queen is taken. | General Pinking |
 | 4 | Salt and String | Saltwhistle Coast and islands | 16-21 | A ship! Salla joins. Chase the Queen across the Cutting Sea. The Empire's maps are signed by Salla. | Admiral Tinsnip |
@@ -70,6 +79,21 @@ Twins, Lord Rust, Baron Trim.
 
 Each chapter has a town with a forge, folding table, kettle, shop and quest board; one big zone; two or three
 dungeons; about 5 story quests, 7 side quests, 3 rare foes and 1 world boss.
+
+### Who the Empire sends
+
+Scissors are the officers. Nearly everything else is a creature of that place on the red thread, and it goes free when you win.
+
+| Chapter | The Empire's own | Tied: animals | Tied: old monsters and magic | Paper dragon |
+|---|---|---|---|---|
+| 1 Marsh | nippers, pinners, staplers, tin hounds, guards | wolf, boar, raven, adder, moth, bat | mudling, wisp, gargoyle, empty armour, bridge troll | Quire, the first day (light) |
+| 2 Forest | hedge clippers, leaf rakers | stag, owl, bear, badger | dryad gone sour, moss giant, will-o'-wisps | the second day (sky) |
+| 3 Plains | lancers, siege drums, banner men | war horse with no rider, hawk, siege boar | griffin, knights under the hill, wyvern | the third day (land) |
+| 4 Coast | sailors, hook divers | shark, gull, crab | sea serpent, drowned crew, kraken | the fourth day (stars) |
+| 5 Desert | firemen with tongs | scorpion, lion, vulture | salamander, sphinx, ash phoenix | the fifth day (sea and wing) |
+| 6 Stone | miners, drills | mole, cave bear, spider | golem, basilisk, stone wyrm | the sixth day (beasts and frogs) |
+| 7 City | tailors, clockwork, the guard | guard dogs, rats, cab horse | chimney drake, tailor's dummies, clock tower ogre | the seventh day (rest), asleep |
+| 8 White | the Emperor | things he began and never finished | the Great Picture | all seven, on your side |
 
 ## 5. Battles
 
@@ -108,7 +132,7 @@ than one time in three, or if the party has to fight the same foes again to keep
 
 ## 8. The look
 
-* A tile is 24 dots wide. Everything (sprites, ground, walls) uses the same size of dot.
+* A tile is 32 dots wide. Everything (sprites, ground, walls) uses the same size of dot.
 * Sprites are painted by code from soft shapes (`js/pix.js`). Each dot also knows **which way it faces**, so lamps, spells and
   the sun light the pixel art for real.
 * The ground is mixed dot by dot from materials with ragged edges, so it never looks like squares.
@@ -120,7 +144,7 @@ than one time in three, or if the party has to fight the same foes again to keep
 
 ```
 js/core.js      names, dice, settings, saving            js/pix.js      paints sprites with light directions
-js/kit.js       items, colours, crafting                 js/art.js      frogs, scissors, beasts, props, icons
+js/kit.js       items, colours, crafting                 js/art-*.js   frogs, foes, beasts, things, story pictures
 js/heroes.js    party, levels, skills, talents           js/gl.js       the renderer
 js/foes.js      foes and bosses                          js/scene.js    draws a map and who is on it
 js/battle.js    the battle rules                         js/stage.js    draws a battle
@@ -133,5 +157,9 @@ Everything in the left column runs without a screen, so the tests can play the s
 
 ## 10. State of the work
 
-* [ ] Chapter 0 and 1
+* [x] Prologue and Chapter 1: playable from beginning to end. The stand-in player needs between 1 h 45 (story only, expert) and 4 h
+  (everything, beginner); usual players 2 h 30 to 3 h 20 with half or all of the side stories.
 * [ ] Chapters 2 to 8
+
+To add a chapter: `js/chN.js` (items, foes, maps, quests), `js/chN-tale.js` (words), new creatures in `js/art-beasts.js`, script tags in
+`index.html`, names in `tests/load.js`. Then `tests/run.js` checks every word, way and fight, and `tools/playtest.js` the hours.

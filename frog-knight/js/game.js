@@ -72,11 +72,11 @@
     listOf(a) { return a.def.list.map(([id, up = 0]) => [id, Math.max(1, (a.lv || this.groupLv(a.def)) + up)]); }
 
     /* ---------------- reaching for things ---------------- */
-    /** What the use button would do here, or null: { a, word }. */
+    /** What the use button would do here, or null: { a, word }. Only for something in front of you, or under your feet: players turn round themselves. */
     near() {
       if (this.mode !== 'walk' || this.ui || this.stack.length) return null; const { me } = this, d = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }[me.dir]; let best = null, bs = 9;
       const WORD = { npc: 'Talk', chest: 'Open', node: 'Gather', pond: 'Rest', bench: 'Work', sign: 'Read', look: 'Look', lever: 'Pull', board: 'Read' };
-      for (const a of this.actors) { if (!WORD[a.type] || (a.type === 'chest' && a.open) || (a.type === 'node' && a.empty)) continue; const x = a.x - me.x, y = a.y - me.y, l = Math.hypot(x, y); if (l > (a.def.reach || REACH)) continue; const s = l - (x * d[0] + y * d[1]) / Math.max(0.3, l) * 0.5; if (s < bs) { bs = s; best = a; } }
+      for (const a of this.actors) { if (!WORD[a.type] || (a.type === 'chest' && a.open) || (a.type === 'node' && a.empty)) continue; const x = a.x - me.x, y = a.y - me.y, l = Math.hypot(x, y); if (l > (a.def.reach || REACH) || (l > 0.5 && x * d[0] + y * d[1] < l * 0.4)) continue; const s = l - (x * d[0] + y * d[1]) / Math.max(0.3, l) * 0.5; if (s < bs) { bs = s; best = a; } }
       return best && { a: best, word: best.def.word || WORD[best.type] };
     }
     use() {
