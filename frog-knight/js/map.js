@@ -13,10 +13,11 @@
   /** Soft bumps: the same place always gives the same number, 0 to 1. */
   FK.noise = (seed) => { const h = (x, y) => { let n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(seed | 0, 1274126177); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }; const s = (t) => t * t * (3 - 2 * t); const at = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), u = s(x - X), v = s(y - Y); return FK.lerp(FK.lerp(h(X, Y), h(X + 1, Y), u), FK.lerp(h(X, Y + 1), h(X + 1, Y + 1), u), v); }; at.dot = h; return at; };
 
+  const MORE = {};
   class Map {
     constructor(id, def) {
       this.id = id; this.def = def; this.w = def.w; this.h = def.h; const n = this.w * this.h; this.g = new Uint8Array(n).fill(ID[def.ground || 'grass']); this.z = new Int8Array(n); this.solid = new Uint8Array(n); this.ramp = new Uint8Array(n); this.keep = new Uint8Array(n); // keep: nothing grows here
-      this.props = []; this.houses = []; this.lights = []; this.actors = []; this.exits = []; this.zones = []; this.gates = []; this.rnd = FK.dice(FK.hash(id)); this.noise = FK.noise(FK.hash(id)); def.build(this); this.edge(); this.settle();
+      this.props = []; this.houses = []; this.lights = []; this.actors = []; this.exits = []; this.links = []; this.zones = []; this.gates = []; this.rnd = FK.dice(FK.hash(id)); this.noise = FK.noise(FK.hash(id)); def.build(this); for (const f of MORE[id] || []) f(this); this.edge(); this.settle();
     }
     i(x, y) { return (y | 0) * this.w + (x | 0); } in(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h; }
     each(x, y, w, h, f) { for (let j = Math.max(0, y); j < Math.min(this.h, y + h); j++) for (let i = Math.max(0, x); i < Math.min(this.w, x + w); i++) f(this.i(i, j), i, j); }
@@ -71,6 +72,8 @@
     plate(id, x, y, group) { return this.actor(id, x, y, { type: 'plate', group }); }
     /** A wall that opens (or a bridge that appears: bridge: true) when a flag is set. */
     gate(flag, x, y, w, h, o = {}) { this.gates.push({ flag, x, y, w, h, k: o.k || 'bars', bridge: !!o.bridge, g: ID[o.g || 'plank'] }); this.each(x, y, w, h, (i) => { this.keep[i] = 1; }); return this; }
+    /** A way to another map that goes through a scene: somebody or something here takes you there. The arrow points at it. */
+    link(id, to, need) { this.links.push({ link: id, to: [to], need }); return this; }
     exit(x, y, w, h, to, o = {}) { this.exits.push({ x, y, w, h, to, ...o }); this.each(x, y, w, h, (i) => { this.keep[i] = 1; if (!o.door) this.solid[i] = 0; }); return this; }
     zone(id, x, y, w, h, scene, when) { this.zones.push({ id, x, y, w, h, scene, when }); return this; }
     /** Names a part of the map, shown when you walk in. */
@@ -80,7 +83,7 @@
     /** The height of the ground at a point, slopes included. */
     height(x, y) { const X = FK.clamp(Math.floor(x), 0, this.w - 1), Y = FK.clamp(Math.floor(y), 0, this.h - 1), i = Y * this.w + X, r = this.ramp[i]; if (!r) return this.z[i]; const u = x - X, v = y - Y; return this.z[i] + FK.clamp(r === 1 ? 1 - v : r === 2 ? u : r === 3 ? v : 1 - u, 0, 1); }
     /** Can someone who stands at height z be at this point? flags: which gates are open. */
-    free(x, y, z, flags = {}) { if (x < 0 || y < 0 || x >= this.w || y >= this.h) return false; const X = Math.floor(x), Y = Math.floor(y), i = Y * this.w + X; let walk = GROUND[this.g[i]].walk; for (const g of this.gates) if (X >= g.x && Y >= g.y && X < g.x + g.w && Y < g.y + g.h) { if (g.bridge) { if (flags[g.flag]) walk = 1; } else if (!flags[g.flag]) return false; } return !this.solid[i] && !!walk && Math.abs(this.height(x, y) - z) < 0.55; }
+    free(x, y, z, flags = {}) { if (x < 0 || y < 0 || x >= this.w || y >= this.h) return false; const X = Math.floor(x), Y = Math.floor(y), i = Y * this.w + X; let walk = this.def.sail ? (this.g[i] === ID.water ? 1 : 0) : GROUND[this.g[i]].walk; for (const g of this.gates) if (X >= g.x && Y >= g.y && X < g.x + g.w && Y < g.y + g.h) { if (g.bridge) { if (flags[g.flag]) walk = 1; } else if (!flags[g.flag]) return false; } return !this.solid[i] && !!walk && Math.abs(this.height(x, y) - z) < 0.55; }
     /** Moves a round body of radius r, sliding along whatever is in the way. */
     move(o, dx, dy, flags, r = 0.27, blocked) { const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 0.2)); let gone = 0; for (let s = 0; s < n; s++) for (const [ax, ay] of [[dx / n, 0], [0, dy / n]]) { if (!ax && !ay) continue; const x = o.x + ax, y = o.y + ay, z = this.height(o.x, o.y); let ok = !(blocked && blocked(x, y)); for (let k = 0; ok && k < 8; k++) { const a = k * Math.PI / 4; if (!this.free(x + Math.cos(a) * r, y + Math.sin(a) * r, z, flags)) ok = false; } if (ok) { o.x = x; o.y = y; gone += Math.abs(ax) + Math.abs(ay); } } return gone; }
     /** The shortest way from cell to cell: a list of [x, y] cell middles, or null. stop: come this close. */
@@ -95,5 +98,5 @@
     /** The height at the edge of a cell on the way to a neighbour. */
     edgeZ(x, y, dx, dy) { return this.height(FK.clamp(x + 0.5 + dx * 0.5, x + 0.001, x + 0.999), FK.clamp(y + 0.5 + dy * 0.5, y + 0.001, y + 0.999)); }
   }
-  FK.Map = Map; const DEFS = (FK.MAPS = {}), built = {}; FK.addMap = (id, def) => { DEFS[id] = def; delete built[id]; }; FK.mapOf = (id) => { if (!DEFS[id]) throw new Error('no map ' + id); return built[id] || (built[id] = new Map(id, DEFS[id])); };
+  FK.Map = Map; const DEFS = (FK.MAPS = {}), built = {}; /** Later chapters may bring people and things to an earlier map. */ FK.addTo = (id, f) => { (MORE[id] = MORE[id] || []).push(f); delete built[id]; }; FK.addMap = (id, def) => { DEFS[id] = def; delete built[id]; }; FK.mapOf = (id) => { if (!DEFS[id]) throw new Error('no map ' + id); return built[id] || (built[id] = new Map(id, DEFS[id])); };
 })(globalThis.FK);

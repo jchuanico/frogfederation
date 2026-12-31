@@ -1263,6 +1263,7 @@ pleat: Sir {me}. Dame. Whichever it is. There were forty of you once, and I thou
 * Behind them half a city sat on the edge of the paper, with its lamps lit, and a dragon's chin on it. And along the edge, very small, somebody was sewing.
 @picture none
 @end ch3
+@quest saltroad
 
 === c3.pleatcut
 pleat: The door is open. The floor is done. The other half of the floor will be done when there is another half.

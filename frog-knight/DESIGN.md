@@ -197,3 +197,34 @@ and a ship. Nick asked "Which line?" in the Tailor's City and is in the cellars 
 stopped asking." Something answered from the hill on the night of the cut. Brindle is sixty-one. The player is Sir (the vow is `vow.friends`,
 `vow.door` or `vow.still`) and has a pony, Pudding, on maps with `ride`. Snips: "I am a pair, so it is 'they'." Tock goes on to Saltwhistle. Croakley's hook
 in the barracks says "Out", in pencil.
+
+## 12. Chapter 4 in detail: Salt and String
+
+**In one breath.** The Queen's coach came to Saltwhistle and she went aboard an iron ship. The town lives on knots, nets and not asking. The one captain
+who will follow her is the one who drew the Empire's maps. It is the middle of the story, and the first time that the big shears do not get what they came for.
+
+**New to play.** You sail. The Cutting Sea is an open map, the party is on board *The Good Faith*, and islands, wrecks and foes lie all over it.
+Fights at sea are on deck. **Salla Mander** joins (bow, Paper).
+
+| Story quest | What happens |
+|---|---|
+| Where the Land Stops | Over the coast road to Saltwhistle. The Queen left two days ago. Red thread lies across the harbour mouth. Nobody saw anything. |
+| Paid in Advance | "S. Mander" is Salla, captain. She says that she never asked what the maps were for. Then she says that she did ask: how much. |
+| The Harbour Chain | Through the Whistling Caves to the winch that holds the chain. The drowned crew walk there. Boss: the Bosun. Salla joins. |
+| Seven Ducks | The Queen has been throwing bottles overboard, each with a duck in it. Three islands, three ducks, one heading. Boss: the sea serpent. |
+| The Straight Line | Aboard the iron ship. Admiral Tinsnip hates waves and is afraid of rust. The Queen has gone ashore already, in the burnt land. Fourth order. |
+| The Fourth Day | A night with no stars in it. **Octavo** is tied to the tide and pulls. The big shears come up. Salla steers her own ship between the blades. |
+
+**The fourth order:** the place in the middle of the sea where the tide goes in and out, like breathing. "It must go in and out. I have tried bellows. E. S."
+**The turn:** the shears close on *The Good Faith* and jam. The piece is not cut. The ship is in two halves, the blades have a notch, and the Emperor asks
+for the first time: "Who was on that ship?" The party comes ashore in Ashfold on a piece of deck.
+
+**People.** Bollard (harbour mistress), Brine (inn, The Dry Newt), Twill (sailmaker, folding table), Caulk (shipwright, forge), Dipper (chowder, kettle),
+Halfpenny (shop, cousin of Miss Tuppence), Wick (lighthouse), Limpet (eleven, Salla's niece), Mr. Splice (first mate), Mr. Rule (customs, a ruler), Tock.
+
+**Foes.** Empire: deckhand, hook diver, net man. Animals: shark, gull, crab. Old and paper: drowned sailor, lantern fish, tide drake, siren.
+Rare: Old Blue, the White Fin, the Ferryman. Great: Bosun, sea serpent, Old Glim, Master Gunner, Admiral Tinsnip, Octavo, and the Kraken.
+
+**Side stories.** The Thursday Boat (a widow on the quay, a husband in the drowned crew); The Light That Looks Back; Scissors Sink (Snips learns to
+swim); Red Sails; The Island That Moved; The Crab Court; What Is in the Chowder; Race the Gull; The Knot; Nearly Twelve (Limpet and Pip); True North
+(Salla gives the money back, one family at a time).
