@@ -70,7 +70,7 @@ Twins, Lord Rust, Baron Trim.
 | 1 | The Edge of the Marsh | Reedwick, Lilymarsh, Old Mill, Sunken Chapel | 1-8 | Pip and Brindle join. You find out what the Empire takes and get the marsh its mill bell back. | Sergeant Nick, then **Quire**, the first paper dragon |
 | 2 | The Whispering Folds | Mossgrove, tree city of Canopy | 8-13 | The forest is being trimmed into neat shapes and its voices are going quiet. Snips joins; nobody trusts them. | The Hedger |
 | 3 | A Crown of Creases | Parchment Plains, capital Lilyhold | 13-18 | You are knighted. Ball, spies, siege. The capital is cut in half. To stop the shears the Queen goes with them, on her own feet. | General Pinking, then Quarto |
-| 4 | Salt and String | Saltwhistle Coast and islands | 18-23 | A ship! Salla joins. Chase the Queen across the Cutting Sea. The Empire's maps are signed by Salla. | Admiral Tinsnip |
+| 4 | Salt and String | Saltwhistle Coast and islands | 18-24 | A ship! Salla joins. Chase the Queen across the Cutting Sea. The Empire's maps are signed by Salla. | Admiral Tinsnip |
 | 5 | Ashfold | burnt desert | 23-28 | Paper's one fear is fire. Old letters tell of the Three Hands. | The Thinning Twins |
 | 6 | Paper Covers Rock | Wrapped Hill, Stoneroot | 28-32 | Brindle tells the truth. Unwrap the Stone. Cobble joins. He is awake, and he is hurt. | Lord Rust, then Stone |
 | 7 | The Tailor's City | Tin Mountains, Shearhold | 32-36 | Undercover among ordinary scissors who fold their children to sleep. Free the Queen. | Baron Trim |
@@ -162,7 +162,9 @@ Everything in the left column runs without a screen, so the tests can play the s
 * [x] Chapter 2: the wood, the tree city, the library, the garden. 3 h 35 for the usual player who does everything, 2 h for the story alone.
 * [x] Chapter 3: the plains, the city of Lilyhold, the hill of the first forty knights, the archive, the crag, the siege camp, the Middle Bridge.
   4 h 20 for the usual player who does everything, 2 h 30 for the story alone. A pony to ride. After the cut the plains and the city are other maps (`turns`).
-* [ ] Chapters 4 to 8
+* [x] Chapter 4: the coast, the harbour of Saltwhistle, the caves, an open sea with islands, the iron ship, the breathing place. 4 h 10 for the
+  usual player who does everything, 2 h 30 for the story alone. A map with `sail: true` is sailed: the party is one ship, and people on it come in rowing boats.
+* [ ] Chapters 5 to 8
 
 **Levels by chapter** (measured; experience is left as it is): Chapter 1 ends at 8, 2 at 13, 3 at 18, 4 at 23, 5 at 28, 6 at 32, 7 at 36, 8 at 40.
 A chapter should take the usual player who does everything 205 to 225 minutes, so that the whole story comes to about 30 hours.
@@ -197,6 +199,19 @@ and a ship. Nick asked "Which line?" in the Tailor's City and is in the cellars 
 stopped asking." Something answered from the hill on the night of the cut. Brindle is sixty-one. The player is Sir (the vow is `vow.friends`,
 `vow.door` or `vow.still`) and has a pony, Pudding, on maps with `ride`. Snips: "I am a pair, so it is 'they'." Tock goes on to Saltwhistle. Croakley's hook
 in the barracks says "Out", in pencil.
+
+**Chapter 4.** The Queen left Saltwhistle barefoot. Old Nell gave her shoes (Snips has them back: "I tied them."). She asks everybody how they are, and even
+the Admiral's crew carried her bottles up on deck. A small boat took her to Ashfold: the two who are in charge there "finish each other's sentences".
+Salla drew four maps for the Empire (marsh, wood, plains, coast) and refused the fifth. Her sister Tansy lived in Eft Cove, cut on the ninth, and wrote on the
+door "THE KETTLE IS ON THE LEFT"; Tansy's daughter Limpet sails with nobody yet. Pip turned thirteen on the day of the siege. Snips cut a paper star for
+Pip, eight points and one of them longer, learned to swim, and asks about the Emperor: "What if I like him?" Brindle will tell the truth at the Hill:
+"I shall say it out loud, in front of it." The song that was used for wrapping is four notes (G B D G), the same as the old mill tune: it is the Folder's
+humming. Scissors pricked every star. Fourth order: a round piece of sea that goes in and out. "I have tried bellows. E. S." and "Do not spill it." The
+great shears closed on *The Good Faith* (nine thousand nails), got a notch and got nothing. In a far room somebody very large turned the notch in the
+lamplight, wanted to hear about the small scissors with the round tips, and said "...Say that again." The pieces so far: a shape of marsh, a hand of
+wood, a face of city, no breath. The front half of the ship went home with Mr. Splice; Caulk built her up again as *The Good*. Admiral Tinsnip is
+on dry land, in The Dry Newt, and happy. The party has the nameboard "FAITH", and `starfold`, which hums. Salla's coin (`truecoin`): "If I ever tell you
+that I do not need to know what a thing is for, put that on the table." They wake up on the shore of Ashfold.
 
 ## 12. Chapter 4 in detail: Salt and String
 

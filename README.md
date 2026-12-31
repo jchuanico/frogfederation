@@ -44,7 +44,7 @@ A ride-along arcade shooter: monster frogs invade Ontario, five missions and fiv
 or two players: [`war-of-the-warts/`](war-of-the-warts/), https://frogfederation.ca/war-of-the-warts/
 
 ### Frog Knight
-A story role-playing game: a folded paper land, the Scissor Empire, levels, talents and crafting. Chapters 1 to 3 of 8:
+A story role-playing game: a folded paper land, the Scissor Empire, levels, talents and crafting. Chapters 1 to 4 of 8:
 [`frog-knight/`](frog-knight/), https://frogfederation.ca/frog-knight/
 
 ### Making more games

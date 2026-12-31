@@ -24,7 +24,7 @@
     /** Can this be done now? */
     can(u, a) { if (a.do === 'skill') { const s = FK.SKILLS[a.id]; return u.ink >= this.cost(u, s); } if (a.do === 'grand') return this.courage >= 100; if (a.do === 'item') return (this.bag[a.id] || 0) > 0; if (a.do === 'flee') return !this.noFlee; return true; }
     /** How many taps this asks for. */
-    blows(u, a) { const s = a.do === 'attack' ? { pow: 1 } : a.do === 'item' ? FK.ITEMS[a.id].use : FK.SKILLS[a.id]; if (!s || !(s.pow || s.mend)) return 0; const m = (u.mods.sk && u.mods.sk[s.id]) || {}; return (s.hits || 1) + (m.hits || 0); }
+    blows(u, a) { const s = a.do === 'attack' ? { pow: 1 } : a.do === 'item' ? FK.ITEMS[a.id].use : a.do === 'grand' ? FK.HEROES[u.id].grand : FK.SKILLS[a.id]; if (!s || !(s.pow || s.mend)) return 0; const m = (u.mods.sk && u.mods.sk[s.id]) || {}; return (s.hits || 1) + (m.hits || 0); }
     targets(to, side, t) { const mine = this.up(side), other = this.up(side === 'h' ? 'f' : 'h'); if (to === 'foe' || to === 'hero') return [t && !t.flat ? t : other[0]].filter(Boolean); if (to === 'foes' && side === 'h') return other; if (to === 'heroes') return other; if (to === 'allies' || to === 'foes') return mine; return [t || mine[0]]; }
 
     give(v, [name, turns, amount], from, ev) { const M = FK.might(from.lv); if (name === 'shield') { const x = Math.round(M * (amount || 1)); v.st.shield = { n: turns, v: Math.max(x, v.st.shield ? v.st.shield.v : 0) }; } else v.st[name] = { n: turns + (v === from ? 1 : 0), v: amount || 0 }; ev.push({ t: 'state', to: v, name, good: FK.STATES[name].good }); }
