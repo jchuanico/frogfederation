@@ -1,7 +1,7 @@
 # Frog Knight
 
 A story role-playing game. Frogland is folded out of one sheet of paper, and the Scissor Empire is cutting it to pieces.
-Serve the repo root and open `/frog-knight/`. **In the making:** the prologue and Chapter 1 can be played to the end. Chapters 2 to 8 are planned.
+Serve the repo root and open `/frog-knight/`. **In the making:** the prologue and Chapters 1 and 2 can be played to the end. Chapters 3 to 8 are planned.
 
 ## Design note
 - **Pitch:** the party, turns and big feelings of a classic console RPG, with the open zones, quest boards, coloured loot, trades and
@@ -34,7 +34,9 @@ Three stories can be saved. The game saves by itself, in the browser.
 | `js/heroes.js`, `js/kit.js`, `js/foes.js` | heroes, skills and talents; items and crafting; what a foe is |
 | `js/battle.js` | the battle rules, without any drawing |
 | `js/map.js`, `js/tale.js`, `js/game.js` | places from short instructions; the story language and quests; everything together |
-| `js/ch1.js`, `js/ch1-tale.js` | the prologue and Chapter 1: maps, foes, quests, and all the words |
+| `js/ch1.js`, `js/ch2.js` | a chapter each: items, foes, maps, quests |
+| `js/ch1-tale.js`, `js/ch2-tale.js` | all the words of a chapter |
+| `js/ch2-look.js` | what a chapter adds to the pictures and the music: people, creatures, things, skies, songs |
 | `js/pix.js`, `js/art-*.js` | paints every sprite from soft shapes and folded sheets. Each dot knows which way it faces |
 | `js/gl.js`, `js/scene.js`, `js/stage.js` | the renderer (WebGL 2), the world, and fights |
 | `js/sound.js` | songs and sounds for the shared engine `../shared/ff-audio.js` |

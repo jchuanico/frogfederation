@@ -159,7 +159,11 @@ Everything in the left column runs without a screen, so the tests can play the s
 
 * [x] Prologue and Chapter 1: playable from beginning to end. The stand-in player needs between 1 h 45 (story only, expert) and 4 h
   (everything, beginner); usual players 2 h 30 to 3 h 20 with half or all of the side stories.
-* [ ] Chapters 2 to 8
+* [x] Chapter 2: the wood, the tree city, the library, the garden. 3 h 35 for the usual player who does everything, 2 h for the story alone.
+* [ ] Chapters 3 to 8
 
-To add a chapter: `js/chN.js` (items, foes, maps, quests), `js/chN-tale.js` (words), new creatures in `js/art-beasts.js`, script tags in
-`index.html`, names in `tests/load.js`. Then `tests/run.js` checks every word, way and fight, and `tools/playtest.js` the hours.
+**Levels by chapter** (measured; experience is left as it is): Chapter 1 ends at 8, 2 at 13, 3 at 18, 4 at 23, 5 at 28, 6 at 32, 7 at 36, 8 at 40.
+A chapter should take the usual player who does everything 205 to 225 minutes, so that the whole story comes to about 30 hours.
+
+To add a chapter: `js/chN.js` (items, foes, maps, quests), `js/chN-tale.js` (words), `js/chN-look.js` (people, creatures, things, skies, songs, places
+for fights), script tags in `index.html`, names in `tests/load.js`, a line in `PLAN` in `tools/playtest.js`, its places in `tests/browser.js`. Then `tests/run.js` checks every word, way and fight, and `tools/playtest.js` the hours.

@@ -139,7 +139,7 @@ void main(){ vec2 u=vU; vec3 c=texture(uT,u).rgb; float d=abs(u.y-uLens.x); if(u
     /** Where a place in the world is on the screen, 0 to 1 from the top left. */
     see(x, y, z = 0) { const m = this.VP, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w * 0.5 + 0.5, 0.5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * 0.5, w]; }
     /** The part of the ground that can be seen: [x0, y0, x1, y1]. */
-    range(pad = 0) { const k = this.cam, h = k.tall / S(k.pitch), up = h * 0.5 * (1 + h * 0.5 * C(k.pitch) / this.dist * 1.1) + 0.5, w = this.wide * 0.5 * (1 + h * 0.5 * C(k.pitch) / this.dist) + 0.5; return [k.x - w - pad, k.y - up - pad, k.x + w + pad, k.y + h * 0.5 + 3.5 + pad]; }
+    range(pad = 0) { const k = this.cam, h = k.tall / S(k.pitch), up = h * 0.5 * (1 + h * 0.5 * C(k.pitch) / this.dist * 1.1) + 0.5, w = this.wide * 0.5 * (1 + h * 0.5 * C(k.pitch) / this.dist) + 0.5; return [k.x - w - pad, k.y - up - pad - Math.max(0, (k.z || 0) - 1.5), k.x + w + pad, k.y + h * 0.5 + 3.5 + pad]; }
 
     /* ---------------- one picture ---------------- */
     /** o: { sky, land: {mesh, map, soft, w, h, bands, extra}, spr: Float32Array, n, sil, sn, fx, fn, lights, cut, fade, wipe, focusY } */

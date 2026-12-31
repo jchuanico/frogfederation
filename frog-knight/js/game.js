@@ -5,7 +5,7 @@
 'use strict';
 (function (FK) {
   const RUN = 4.5, REACH = 1.35, BACK = 600; // tiles a second; how far an arm is; seconds until beaten foes are back
-  FK.SHOPS = {}; FK.CHAPTERS = {}; FK.RUN = RUN;
+  FK.SHOPS = {}; FK.CHAPTERS = {}; FK.NEXT = []; FK.RUN = RUN;
   const dirOf = (dx, dy, old) => (Math.abs(dx) > Math.abs(dy) * 1.1 ? (dx > 0 ? 'e' : 'w') : Math.abs(dy) > 0.01 ? (dy > 0 ? 's' : 'n') : old);
 
   class Game {
@@ -15,7 +15,7 @@
     /* ---------------- starting, saving ---------------- */
     fresh(name = 'Fenn') { this.S = { name, map: FK.START.map, x: FK.START.x, y: FK.START.y, dir: 's', flags: {}, quests: {}, counts: {}, party: ['fenn'], heroes: { fenn: FK.newHero('fenn', 1) }, bag: { lilytea: 2 }, gear: [], buttons: 20, time: 0, recipes: [], ponds: [], home: null, gone: {}, uid: 1, track: null, chapter: 0, seen: {}, fights: 0, falls: 0 }; this.S.heroes.fenn.name = name; const f = this.S.heroes.fenn; f.gear = { weapon: FK.Kit.make('stick'), armour: FK.Kit.make('tunic') }; FK.rest(f); this.mode = 'walk'; this.stack = []; this.ui = null; const T = FK.START; this.stack.push({ list: FK.SCENES[T.scene], i: 0, id: T.scene }); this.enter(T.map, T.x, T.y, 's'); this.run(); return this; }
     save() { const me = this.me; if (me) { this.S.x = me.x; this.S.y = me.y; this.S.dir = me.dir; } return JSON.parse(JSON.stringify(this.S)); }
-    load(s) { this.S = JSON.parse(JSON.stringify(s)); this.mode = 'walk'; this.stack = []; this.ui = null; this.battle = null; this.enter(this.S.map, this.S.x, this.S.y, this.S.dir, true); return this; }
+    load(s) { this.S = JSON.parse(JSON.stringify(s)); this.mode = 'walk'; this.stack = []; this.ui = null; this.battle = null; this.enter(this.S.map, this.S.x, this.S.y, this.S.dir, true); for (const [when, q] of FK.NEXT) if (FK.ok(this.S, when)) this.quest(q); return this; }
     get lv() { const l = this.S.party.map((h) => this.S.heroes[h].lv); return Math.max(...l); }
     get team() { return this.S.party.map((h) => this.S.heroes[h]); }
 
@@ -30,7 +30,7 @@
       for (const d of this.map.actors) { if (d.when && !FK.ok(S, d.when)) continue; const k = this.key(d); if (d.type === 'foes' && this.isGone(d)) continue; let a = old.find((o) => o.def === d); if (!a) { a = { def: d, id: d.id, type: d.type, x: d.x, y: d.y, hx: d.x, hy: d.y, dir: d.dir, art: d.art, solid: d.solid, t: this.dice() * 3, going: 0 }; if (d.type === 'foes') { const f = FK.FOES[d.list[0][0]]; a.art = f.art || d.list[0][0]; a.lv = this.groupLv(d); a.solid = false; } if (d.type === 'block' && this.stay[d.id]) [a.x, a.y] = this.stay[d.id]; } if (d.type === 'chest') a.open = !!S.gone[k]; if (d.type === 'node') a.empty = S.gone[k] !== undefined && S.time - S.gone[k] < BACK; if (d.type === 'lever') a.on = !!S.flags[d.flag]; this.actors.push(a); }
       for (const o of old) if (o.extra) this.actors.push(o);
     }
-    key(d) { return this.S.map + ':' + d.id; } groupLv(d) { return d.lv || FK.clamp(this.lv, this.map.def.lv ? this.map.def.lv[0] : 1, this.map.def.lv ? this.map.def.lv[1] : 40); }
+    key(d) { return this.S.map + ':' + d.id; } groupLv(d) { if (d.lv > 0) return d.lv; const r = d.lv || this.map.def.lv || [1, 40]; return FK.clamp(this.lv, r[0], r[1]); }
     isGone(d) { const t = this.S.gone[this.key(d)]; return t !== undefined && (d.once || t === -1 || this.S.time - t < (d.rare ? BACK * 3 : BACK)); }
     find(id) { return id === 'me' ? this.me : this.actors.find((a) => a.id === id) || (this.S.heroes[id] ? this.friend(id) : null); }
     /** Friends walk behind you; in a scene they can step out. */
@@ -131,11 +131,13 @@
 
     /* ---------------- quests ---------------- */
     quest(id, step = 0) { const S = this.S, Q = FK.QUESTS[id]; if (!Q) throw new Error('no quest ' + id); const fresh = S.quests[id] === undefined; if (S.quests[id] === 'done') return; S.quests[id] = step; S.counts['q.' + id] = this.baseFor(Q.steps[step]); if (fresh) { this.ev('quest', { id, how: 'new' }); if (Q.main || !S.track || S.quests[S.track] === 'done') S.track = id; } else this.ev('quest', { id, how: 'step' }); this.changed(); }
-    baseFor(st) { const g = st && st.goal; return g && g[0] === 'slay' ? this.S.counts['slay.' + g[1]] || 0 : g && g[0] === 'make' ? 0 : 0; }
+    baseFor(st) { const g = st && st.goal; return g && g[0] === 'slay' ? [].concat(g[1]).reduce((a, k) => a + (this.S.counts['slay.' + k] || 0), 0) : g && g[0] === 'make' && g[3] ? this.S.counts['make.' + g[1]] || 0 : 0; }
     /** How far a step is: [have, need]. */
-    progress(id, i = this.S.quests[id]) { const S = this.S, st = FK.QUESTS[id].steps[i], g = st && st.goal; if (!g) return [0, 1]; const n = g[2] || 1; if (g[0] === 'slay') return [Math.min(n, [].concat(g[1]).reduce((a, k) => a + (S.counts['slay.' + k] || 0), 0) - (S.counts['q.' + id] || 0)), n]; if (g[0] === 'have') return [Math.min(n, S.bag[g[1]] || 0), n]; if (g[0] === 'flag') return [S.flags[g[1]] ? 1 : 0, 1]; if (g[0] === 'go') return [S.map === g[1] ? 1 : 0, 1]; if (g[0] === 'make') return [Math.min(n, S.counts['make.' + g[1]] || 0), n]; if (g[0] === 'each') return [g[1].filter((k) => S.counts['slay.' + k]).length, g[1].length]; if (g[0] === 'count') return [Math.min(n, S.counts[g[1]] || 0), n]; return [0, 1]; }
-    check() { const S = this.S; for (let again = true; again;) { again = false; for (const id in S.quests) { const i = S.quests[id]; if (i === 'done') continue; const st = FK.QUESTS[id].steps[i]; if (!st || !st.goal || st.goal[0] === 'talk') continue; const [a, b] = this.progress(id); if (a >= b && i + 1 < FK.QUESTS[id].steps.length) { this.quest(id, i + 1); again = true; } } } }
+    progress(id, i = this.S.quests[id]) { const S = this.S, st = FK.QUESTS[id].steps[i], g = st && st.goal; if (!g) return [0, 1]; const n = g[2] || 1; if (g[0] === 'slay') return [Math.min(n, [].concat(g[1]).reduce((a, k) => a + (S.counts['slay.' + k] || 0), 0) - (S.counts['q.' + id] || 0)), n]; if (g[0] === 'have') return [Math.min(n, S.bag[g[1]] || 0), n]; if (g[0] === 'flag') return [S.flags[g[1]] ? 1 : 0, 1]; if (g[0] === 'go') return [S.map === g[1] ? 1 : 0, 1]; if (g[0] === 'make') return [Math.min(n, (S.counts['make.' + g[1]] || 0) - (g[3] ? S.counts['q.' + id] || 0 : 0)), n]; if (g[0] === 'each') return [g[1].filter((k) => S.counts['slay.' + k]).length, g[1].length]; if (g[0] === 'count') return [Math.min(n, S.counts[g[1]] || 0), n]; return [0, 1]; }
+    check() { const S = this.S; for (let again = true; again;) { again = false; for (const id in S.quests) { const i = S.quests[id]; if (i === 'done') continue; const st = FK.QUESTS[id].steps[i]; if (!st || !st.goal || st.goal[0] === 'talk') continue; const [a, b] = this.progress(id); if (a >= b && i + 1 < FK.QUESTS[id].steps.length) { this.quest(id, i + 1); const e = this.events; for (let k = e.length - 2; k >= 0; k--) if (e[k].t === 'quest' && e[k].id === id && e[k].how === 'step') e.splice(k, 1); again = true; } } } }
     done(id) { const S = this.S, Q = FK.QUESTS[id]; if (S.quests[id] === 'done') return; S.quests[id] = 'done'; if (S.track === id) S.track = Object.keys(S.quests).find((q) => S.quests[q] !== 'done' && FK.QUESTS[q].main) || Object.keys(S.quests).find((q) => S.quests[q] !== 'done') || null; const r = Q.reward || {}, { xp, ...rest } = r; if (Object.keys(rest).length) this.give(rest); const n = Math.round(FK.foeXp(Q.lv || 1) * (xp || 0)); const up = n ? this.xp(n) : []; this.ev('quest', { id, how: 'done', reward: r, n, up }); this.changed(); }
+    /** Three go, the others rest. Who rests takes the place of who goes. {me} always goes. */
+    swap(out, inn) { const S = this.S, i = S.party.indexOf(out); if (!S.heroes[inn] || S.party.includes(inn)) return false; if (S.party.length < 3) S.party.push(inn); else if (i > 0) S.party[i] = inn; else return false; this.refresh(); this.ev('swap', { out, inn }); return true; }
     /** The quest board: what is on it now. */
     board() { const S = this.S; return Object.values(FK.QUESTS).filter((q) => q.board && q.ch <= S.chapter && FK.ok(S, q.when) && S.quests[q.id] !== 'done').map((q) => { const i = S.quests[q.id], on = i !== undefined; return { q, on, ready: on && i === q.steps.length - 1, have: on && i < q.steps.length - 1 ? this.progress(q.id) : null }; }); }
     post(id) { const e = this.board().find((b) => b.q.id === id); if (!e) return; if (!e.on) this.quest(id); else if (e.ready) this.done(id); }
@@ -172,7 +174,7 @@
         case 'xp': this.xp(Math.round(FK.foeXp(this.lv) * +a)); break; case 'heal': for (const h in S.heroes) FK.rest(S.heroes[h]); break;
         case 'quest': this.quest(a, +(b || 0)); break; case 'next': this.quest(a, S.quests[a] + 1); break; case 'done': this.done(a); break;
         case 'join': if (!S.heroes[a]) { S.heroes[a] = FK.newHero(a, Math.max(+(b || 1), this.lv)); const k = FK.HEROES[a].start || {}; for (const s in k) S.heroes[a].gear[s] = FK.Kit.make(k[s], 0, S.uid++); FK.rest(S.heroes[a]); } if (!S.party.includes(a) && S.party.length < 3) S.party.push(a); this.ev('join', { id: a }); this.refresh(); break;
-        case 'leave': S.party = S.party.filter((h) => h !== a); this.ev('leave', { id: a }); break; case 'equip': S.heroes[a].gear[b] = FK.Kit.make(c, +(d || 0), S.uid++); FK.rest(S.heroes[a]); this.ev('gear', { id: a }); break;
+        case 'swap': this.swap(a, b); break; case 'leave': S.party = S.party.filter((h) => h !== a); this.ev('leave', { id: a }); break; case 'equip': S.heroes[a].gear[b] = FK.Kit.make(c, +(d || 0), S.uid++); FK.rest(S.heroes[a]); this.ev('gear', { id: a }); break;
         case 'battle': { const t = this.actors.find((q) => q.id === a && q.type === 'foes'); if (t) this.fight(this.listOf(t), { group: t, boss: t.def.boss, noFlee: true, song: t.def.song, scene: t.def.after }); else throw new Error('no foes ' + a); break; }
         case 'duel': { const f = []; for (let k = 1; k + 1 < l.length; k += 2) f.push([l[k], +l[k + 1]]); this.fight(f, { noFlee: true, lose: l.includes('lose') }); break; } case 'count': S.counts[a] = (S.counts[a] || 0) + 1; this.changed(); break; case 'unpush': this.unpush(); break; case 'equipbest': this.best(a); break;
         case 'warp': this.enter(a, +b + 0.5, +c + 0.5, d || 's'); break; case 'shop': this.ui = { kind: 'shop', id: a }; break; case 'bench': this.ui = { kind: 'bench', at: a }; break; case 'board': this.ui = { kind: 'board', id: a }; break;

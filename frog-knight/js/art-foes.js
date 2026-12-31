@@ -15,7 +15,7 @@
   const thread = (m, c, rx, ry, rot = [0, 0, 0], end = [0, -8, 12], k = 1) => { if (Art.loose) return; m.group().push(c, rot); for (let i = 0; i < 18; i++) { const a = i / 18 * PI * 2; m.ball([C(a) * rx, S(a) * ry, 0], 0.95 * k, '#ff2f4a', { glow: 0.42, lift: 0.1 }); } m.ball([0, -ry, 0.6], 1.6 * k, '#ff2f4a', { glow: 0.42 }); m.pop(); if (end) { const b = [c[0], c[1] - ry * 0.9, c[2] + 0.4]; m.rope([b, [b[0] + end[0] * 0.3 + 1.4, b[1] + end[1] * 0.6, b[2] + end[2] * 0.3], [b[0] + end[0], b[1] + end[1], b[2] + end[2]]], 0.7 * k, 0.45 * k, '#ff2f4a', { glow: 0.42 }); } };
     const hop = (t, act, k = 1) => (act === 'walk' ? Math.abs(S(t * PI * 2)) * 3 * k : S(t * PI * 2) * 0.7 * k);
 
-  Art.kit = { look, blade, ring, hop, thread };
+  Art.kit = { look, blade, ring, hop, thread }; Art.kitMore = () => ({ snipper, trooper, winged, thorn, cap, ruler, halberd });
 
   /** A small pair of scissors: the finger rings are its feet, the blades are its mouth. */
   const snipper = (o = {}) => (t, act) => {

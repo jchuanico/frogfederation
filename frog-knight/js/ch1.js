@@ -130,7 +130,7 @@
     m.house('chapel', 86, 17, 9, 6, { wall: 'chapel', roof: 'slate', h: 3, big: true, door: 4, to: ['chapel1', 15, 24, 'n'], name: 'The Sunken Chapel', need: 'q:bell>1', locked: 'c1.chapelshut' });
     m.house('farm', 17, 76, 6, 4, { wall: 'timber', roof: 'thatch', door: 3 }); m.puts('fence', [[24, 77], [25, 77], [26, 77], [27, 77], [14, 84], [15, 84], [16, 84], [17, 84]]); m.puts('hay', [[15, 80], [16, 80]]); m.put('cart', 28, 79);
     m.exit(100, 60, 3, 1, ['camp', 18, 25, 'n'], { need: 'has:peg*4', locked: 'c1.campshut' }); m.put('banner', 99, 61, { empire: true }); m.put('banner', 103, 61, { empire: true }); m.each(94, 60, 6, 1, (i, x, y) => { if (!m.solid[i]) m.put('fence', x, y, { empire: true }); }); m.each(103, 60, 6, 1, (i, x, y) => { if (!m.solid[i]) m.put('fence', x, y, { empire: true }); });
-    m.exit(61, 0, 4, 1, ['marsh', 62, 3], { need: 'never', locked: 'c1.roadshut' }); m.exit(59, 99, 4, 1, ['reedwick', 27, 2, 's']);
+    m.exit(61, 0, 4, 1, ['mossgrove', 62, 108, 'n'], { need: 'd:dotted', locked: 'c1.roadshut' }); m.exit(59, 99, 4, 1, ['reedwick', 27, 2, 's']);
     // the cut
     m.each(0, 0, m.w, m.h, (i, x, y) => { const e = 110 + (y - 60) * 0.1; if (x > e) { m.g[i] = 0; m.z[i] = 0; m.keep[i] = 1; m.solid[i] = x > e + 2 ? 1 : 0; } });
     // people

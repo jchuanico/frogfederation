@@ -88,6 +88,6 @@
   const f0 = { fenn: 330, pip: 420, brindle: 250, croakley: 150, sedge: 230, marl: 130, teasel: 480, buttonby: 290, tock: 210, nick: 190, stitch: 540, nipper: 500, bulrush: 140, fern: 310, hum: 200, damp: 110, dill: 360, corporal: 170 };
   /** How high somebody's voice is. */
   FK.voiceOf = (who) => f0[who === 'me' ? 'fenn' : who] || 180 + (FK.hash(who) % 220);
-  FK.SONGS = SONGS; FK.SFX = SFX;
+  FK.SONGS = SONGS; FK.SFX = SFX; FK.songKit = { b, K, f0 };
   FK.createSound = () => { const A = globalThis.FF && FF.Audio ? FF.Audio.create({ songs: SONGS, sfx: SFX, instruments: INST, volumes: () => ({ music: FK.settings.music, sfx: FK.settings.sfx }), prerender: ['title', 'village', 'battle', 'won'], chunk: 64, renderRate: 22050 }) : null; let song = null; return { A, get song() { return song; }, init() { if (A) A.init(); }, play(id, o) { if (A) A.sfx(id, o); }, music(id) { if (id === 'none') { song = null; if (A) A.stopMusic(); return; } if (!SONGS[id] || song === id) return; song = id; if (A) A.playMusic(id); }, again() { if (A && song) A.playMusic(song); }, volumes() { if (A) A.applyVolumes(); }, suspend() { if (A && A.suspend) A.suspend(); }, resume() { if (A && A.resume) A.resume(); } }; };
 })(globalThis.FK);

@@ -340,6 +340,7 @@ sedge: He would be proud. He would not say so. He would say: that was adequate, 
 @picture none
 @set ch1done
 @end ch1
+@quest whisper
 
 === c1.sedge4
 sedge: Still here? Good. There is always something that needs doing before a long road. When you are ready, Mossgrove will wait. It is trees. They are good at it.
@@ -572,11 +573,7 @@ pip: The mill is west and up the hill. Scissors hate marbles, by the way. Rock b
 corporal: Halt! Nobody comes in while we are measuring. If the measuring goes wrong, it is everybody's holiday!
 * If the pegs in the marsh were gone, they would all come running out to look for them.
 === c1.roadshut
-@if d:dotted
-* The road to Mossgrove. The trees lean together over it as if they were telling a secret. It goes on in Chapter 2.
-@else
 * The road to Mossgrove. The marsh needs you first.
-@end
 === c1.cutlook
 * This is where Frogland stops. The grass goes up to the edge and leans away from it.
 * You drop a pebble over. You do not hear it land. After a while you understand that you are not going to.

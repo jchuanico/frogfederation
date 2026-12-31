@@ -69,6 +69,7 @@
       const mk = (u.mods.sk && u.mods.sk[s.id]) || {}, T = s.wake && s.to === 'ally' ? [a.to] : s.wake ? this.heroes.slice() : this.targets(s.to, 'h', a.to); ev.push({ t: 'do', from: u, name: s.name, do: a.do, id: s.id, kind: s.kind, to: T.slice() });
       if (s.pow) { const n = (s.hits || 1) + (mk.hits || 0); for (let i = 0; i < n; i++) for (const v of s.spread && i ? [this.dice.pick(this.up('f'))].filter(Boolean) : T) if (v) this.hit(u, v.flat && s.spread ? this.up('f')[0] || v : v, s, tap(i), ev); }
       if (s.mend || mk.mend && !s.mend) for (const v of T) { if (s.wake) this.wake(v, 0.4, ev); this.heal(u, v, FK.might(u.lv) * ((s.mend || 0) + (s.mend ? s.mend * (mk.mend || 0) : mk.mend)), ev, tap(0)); }
+      if (s.steal) for (const v of T) if (v && v.side === 'f' && !v.robbed) { const L = Object.keys(v.def0.drops || {}); v.robbed = true; if (!L.length) continue; const k = this.dice.pick(L); (this.stolen = this.stolen || {})[k] = (this.stolen[k] || 0) + 1 + (this.dice() < (mk.steal || 0) ? 1 : 0); ev.push({ t: 'steal', to: v, id: k }); }
       if (s.mendAll) for (const v of this.up('h')) this.heal(u, v, FK.might(u.lv) * s.mendAll, ev, tap(0));
       if (s.clean) for (const v of T) for (const k in v.st) if (!FK.STATES[k].good) { delete v.st[k]; ev.push({ t: 'clean', to: v, name: k }); }
       if (s.st && !s.pow) for (const v of T) for (const st of Array.isArray(s.st[0]) ? s.st : [s.st]) if (!v.flat) this.give(v, st, u, ev);
@@ -93,7 +94,7 @@
     /** Brings the results back to the heroes. */
     after() { for (const u of this.heroes) { u.hero.hp = this.over === 'won' ? Math.min(u.max, Math.round(Math.max(u.hp + u.max * 0.25, u.max * 0.3))) : u.hp; u.hero.ink = Math.min(u.inkMax, u.ink + (this.over === 'won' ? Math.ceil(u.inkMax * 0.2) : 0)); } }
     /** What the party gets. lv: its level. */
-    prize(lv, luck = 0) { const out = { xp: 0, buttons: 0, loot: {}, gear: [] }; for (const f of this.foes) { const d = f.def0; out.xp += FK.xpFor(lv, f.lv, d.worth); out.buttons += Math.round((d.buttons ?? 1) * FK.might(f.lv) * 0.34 * (0.8 + this.dice() * 0.4) * Math.sqrt(d.worth)); for (const k in d.drops || {}) { let c = d.drops[k] * (FK.ITEMS[k].type === 'mat' ? 1 + luck : 1); while (c > 0) { if (c >= 1 || this.dice() < c) out.loot[k] = (out.loot[k] || 0) + 1; c--; } } for (const [b, q, c] of d.gear || []) if (this.dice() < c) out.gear.push(FK.Kit.make(b, q, this.dice.int(1e9))); } return out; }
+    prize(lv, luck = 0) { const out = { xp: 0, buttons: 0, loot: { ...(this.stolen || {}) }, gear: [] }; for (const f of this.foes) { const d = f.def0; out.xp += FK.xpFor(lv, f.lv, d.worth); out.buttons += Math.round((d.buttons ?? 1) * FK.might(f.lv) * 0.34 * (0.8 + this.dice() * 0.4) * Math.sqrt(d.worth)); for (const k in d.drops || {}) { let c = d.drops[k] * (FK.ITEMS[k].type === 'mat' ? 1 + luck : 1); while (c > 0) { if (c >= 1 || this.dice() < c) out.loot[k] = (out.loot[k] || 0) + 1; c--; } } for (const [b, q, c] of d.gear || []) if (this.dice() < c) out.gear.push(FK.Kit.make(b, q, this.dice.int(1e9))); } return out; }
   }
   FK.Battle = Battle;
 
