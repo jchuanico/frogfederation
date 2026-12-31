@@ -17,7 +17,7 @@
   });
   /** Chapters bring their own skies. */
   FK.addSkies = (o) => { for (const k in o) { o[k].sunDir = unit(o[k].sunDir); SKY[k] = o[k]; } }; FK.addSkies(SKY);
-  const CLIFFS = ['earth', 'rock', 'wood', 'chapel', 'cave', 'camp', 'hedge', 'bark'], HARD = ['plank', 'slab', 'carpet', 'steel', 'dark'], RANK = { white: 0, water: 0, shallow: 0.5, pads: 1, mud: 2, sand: 2.5, ash: 2.5, dirt: 3, cobble: 4, moor: 5, grass: 5.1, leaves: 5.2, moss: 5.3, snow: 5.5, wheat: 5.6, plank: 7, slab: 6, steel: 6.5, carpet: 8, dark: 9 };
+  const CLIFFS = ['earth', 'rock', 'wood', 'chapel', 'cave', 'camp', 'hedge', 'bark', 'chalk'], HARD = ['plank', 'slab', 'carpet', 'steel', 'dark', 'marble'], RANK = { white: 0, water: 0, shallow: 0.5, pads: 1, mud: 2, sand: 2.5, ash: 2.5, dirt: 3, cobble: 4, moor: 5, grass: 5.1, leaves: 5.2, moss: 5.3, snow: 5.5, wheat: 5.6, plank: 7, slab: 6, steel: 6.5, carpet: 8, dark: 9, stubble: 4.5, marble: 6.2 };
 
   /** Paints the ground and wall pictures once. */
   FK.paintStacks = (P) => {
@@ -25,7 +25,7 @@
     const all = [...g, ...CLIFFS.map((c) => rep(Art.cliff(c)))]; P.gc = P.stack(all.map((t) => t.col), 128, 128); P.gn = P.stack(all.map((t) => t.nor), 128, 128, true);
     P.hard = new Float32Array(32); P.rank = new Float32Array(32); FK.GROUND.forEach((x, i) => { P.hard[i] = HARD.includes(x.name) ? 1 : 0; P.rank[i] = RANK[x.name]; });
     const L = (P.cells = {}), pics = [], put = (k, t) => { const c = new Uint8Array(32 * 48 * 4), n = new Uint8Array(32 * 48 * 4); for (let y = 0; y < 48; y++) { const s = (y % t.h) * 32 * 4; c.set(t.col.subarray(s, s + 128), y * 128); n.set(t.nor.subarray(s, s + 128), y * 128); } L[k] = pics.length; pics.push([c, n]); };
-    for (const t of ['plaster', 'timber', 'stone', 'chapel', 'mill', 'cave', 'bark', 'glass', 'books']) { for (const k of ['plain', 'window', 'dim', 'beam', 'beams', 'base', 'button']) put(`${t}.${k}`, Art.wall(t, k)); put(`${t}.door`, Art.door(t)); } for (const t of ['thatch', 'shingle', 'tile', 'slate', 'mill', 'cave', 'leaf', 'glass']) put('roof.' + t, Art.roof(t));
+    for (const t of ['plaster', 'timber', 'stone', 'chapel', 'mill', 'cave', 'bark', 'glass', 'books', 'palace']) { for (const k of ['plain', 'window', 'dim', 'beam', 'beams', 'base', 'button']) put(`${t}.${k}`, Art.wall(t, k)); put(`${t}.door`, Art.door(t)); } for (const t of ['thatch', 'shingle', 'tile', 'slate', 'mill', 'cave', 'leaf', 'glass', 'royal', 'turf']) put('roof.' + t, Art.roof(t));
     put('plaster:green.plain', Art.wall('plaster', 'plain', '#c4d8a8')); for (const [c, h] of [['green', '#c4d8a8'], ['blue', '#b4cfe0'], ['pink', '#ecc4c4']]) for (const k of ['plain', 'window', 'dim', 'beam', 'beams', 'base']) put(`plaster:${c}.${k}`, Art.wall('plaster', k, h)); put('wood', Art.tile(32, (x, y) => [x % 8 === 0 ? '#5a3822' : y % 32 === 1 ? '#b58050' : '#8a5f3c', x % 8 === 0 ? 0 : 1]));
     P.wc = P.stack(pics.map((p) => p[0]), 32, 48); P.wn = P.stack(pics.map((p) => p[1]), 32, 48, true);
   };
@@ -65,7 +65,7 @@
   const WALLH = 2;
   /** Everything the painter needs to know about a map. */
   FK.landOf = (P, m) => {
-    const w = m.w, h = m.h, M = new Mesh(), at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x), look = SKY[m.def.sky || 'day'], cliff = 20 + CLIFFS.indexOf(m.def.cliff || look.cliff || 'earth'), isWall = (x, y) => { const i = at(x, y); return !!m.walled && (i < 0 || m.g[i] === G.dark); }, open = (x, y) => at(x, y) >= 0 && !isWall(x, y), skin = m.def.skin || look.wall;
+    const w = m.w, h = m.h, M = new Mesh(), at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x), look = SKY[m.def.sky || 'day'], cliff = FK.GROUND.length + CLIFFS.indexOf(m.def.cliff || look.cliff || 'earth'), isWall = (x, y) => { const i = at(x, y); return !!m.walled && (i < 0 || m.g[i] === G.dark); }, open = (x, y) => at(x, y) >= 0 && !isWall(x, y), skin = m.def.skin || look.wall;
     const LOW = 0.2, wh = (x, y) => { const c = open(x, y + 1), e = open(x - 1, y + 1) || open(x + 1, y + 1); if (!(c || e) || open(x, y - 1) || (!c && (open(x - 1, y) || open(x + 1, y)) && (open(x - 1, y - 1) || open(x + 1, y - 1)))) return LOW; return open(x, y - 2) || (!c && (open(x - 1, y - 2) || open(x + 1, y - 2))) ? 1 : WALLH; }, bands = [0], smoke = [];
     const cr = (x, y) => { if (isWall(x, y)) { const z = at(x, y) < 0 ? LOW : wh(x, y); return [z, z, z, z]; } const i = at(clamp(x, 0, w - 1), clamp(y, 0, h - 1)), z = m.z[i], r = m.ramp[i]; return r === 1 ? [z + 1, z + 1, z, z] : r === 2 ? [z, z + 1, z, z + 1] : r === 3 ? [z, z, z + 1, z + 1] : r === 4 ? [z + 1, z, z + 1, z] : [z, z, z, z]; };
     for (let y = 0; y < h; y++) {

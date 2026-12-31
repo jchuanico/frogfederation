@@ -95,11 +95,7 @@ pip: Not what?
 brindle: Not yet. We do not know what we would be walking into.
 
 === c2.eastshut
-@if d:hedger
-* The road to Lilyhold. Two days, says the sign, and somebody has added: one, if you are late for a ball. It goes on in Chapter 3.
-@else
 * The road is closed for tidying. Somebody has raked it, all of it, in one direction, as far as you can see. The wood behind you is not done with you yet.
-@end
 
 === c2.canopy
 * The rope goes up, and the dark goes up, and then there is light, green on one side and gold on the other, and you are standing on top of the forest.
@@ -458,6 +454,7 @@ linden: Two days east, and the road is open. Go in the morning. Tonight there is
 * They left at first light, in the rain, and nobody minded. Four of them now. One was singing, one was telling her not to, and one was walking twice as far as the others, because of running ahead and coming back.
 * The wood said goodbye. It had never said that before, not first.
 @end ch2
+@quest crownroad
 
 === c2.sorrel1
 sorrel: Oh good, a hero. I am Sorrel, I am learning to be the next Listener, and the first rule is not to talk so much, and I am not very good at it yet.

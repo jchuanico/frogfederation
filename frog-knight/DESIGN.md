@@ -67,13 +67,13 @@ Twins, Lord Rust, Baron Trim.
 | # | Name | Place | Levels | What happens | Edge / big boss |
 |---|---|---|---|---|---|
 | 0 | The Longest Morning | Reedwick | 1 | Squire's day. The Empire comes. A strip of the marsh is cut away. Croakley saves you and becomes a Flat. | (cannot win) |
-| 1 | The Edge of the Marsh | Reedwick, Lilymarsh, Old Mill, Sunken Chapel | 1-6 | Pip and Brindle join. You find out what the Empire takes and get the marsh its mill bell back. | Sergeant Nick, then **Quire**, the first paper dragon |
-| 2 | The Whispering Folds | Mossgrove, tree city of Canopy | 6-11 | The forest is being trimmed into neat shapes and its voices are going quiet. Snips joins; nobody trusts them. | The Hedger |
-| 3 | A Crown of Creases | Parchment Plains, capital Lilyhold | 11-16 | You are knighted. Ball, spies, siege. The capital is cut in half and the Queen is taken. | General Pinking |
-| 4 | Salt and String | Saltwhistle Coast and islands | 16-21 | A ship! Salla joins. Chase the Queen across the Cutting Sea. The Empire's maps are signed by Salla. | Admiral Tinsnip |
-| 5 | Ashfold | burnt desert | 21-26 | Paper's one fear is fire. Old letters tell of the Three Hands. | The Thinning Twins |
-| 6 | Paper Covers Rock | Wrapped Hill, Stoneroot | 26-31 | Brindle tells the truth. Unwrap the Stone. Cobble joins. He is awake, and he is hurt. | Lord Rust, then Stone |
-| 7 | The Tailor's City | Tin Mountains, Shearhold | 31-36 | Undercover among ordinary scissors who fold their children to sleep. Free the Queen. | Baron Trim |
+| 1 | The Edge of the Marsh | Reedwick, Lilymarsh, Old Mill, Sunken Chapel | 1-8 | Pip and Brindle join. You find out what the Empire takes and get the marsh its mill bell back. | Sergeant Nick, then **Quire**, the first paper dragon |
+| 2 | The Whispering Folds | Mossgrove, tree city of Canopy | 8-13 | The forest is being trimmed into neat shapes and its voices are going quiet. Snips joins; nobody trusts them. | The Hedger |
+| 3 | A Crown of Creases | Parchment Plains, capital Lilyhold | 13-18 | You are knighted. Ball, spies, siege. The capital is cut in half. To stop the shears the Queen goes with them, on her own feet. | General Pinking, then Quarto |
+| 4 | Salt and String | Saltwhistle Coast and islands | 18-23 | A ship! Salla joins. Chase the Queen across the Cutting Sea. The Empire's maps are signed by Salla. | Admiral Tinsnip |
+| 5 | Ashfold | burnt desert | 23-28 | Paper's one fear is fire. Old letters tell of the Three Hands. | The Thinning Twins |
+| 6 | Paper Covers Rock | Wrapped Hill, Stoneroot | 28-32 | Brindle tells the truth. Unwrap the Stone. Cobble joins. He is awake, and he is hurt. | Lord Rust, then Stone |
+| 7 | The Tailor's City | Tin Mountains, Shearhold | 32-36 | Undercover among ordinary scissors who fold their children to sleep. Free the Queen. | Baron Trim |
 | 8 | The White | the Great Picture | 36-40 | Walk into the nothing over a bridge of everyone's own creases. | Emperor Shear, the Great Picture |
 | | Gold Thread | everywhere | 40 | The mending, goodbyes, and side stories that only open now. | |
 
@@ -160,10 +160,40 @@ Everything in the left column runs without a screen, so the tests can play the s
 * [x] Prologue and Chapter 1: playable from beginning to end. The stand-in player needs between 1 h 45 (story only, expert) and 4 h
   (everything, beginner); usual players 2 h 30 to 3 h 20 with half or all of the side stories.
 * [x] Chapter 2: the wood, the tree city, the library, the garden. 3 h 35 for the usual player who does everything, 2 h for the story alone.
-* [ ] Chapters 3 to 8
+* [x] Chapter 3: the plains, the city of Lilyhold, the hill of the first forty knights, the archive, the crag, the siege camp, the Middle Bridge.
+  4 h 20 for the usual player who does everything, 2 h 30 for the story alone. A pony to ride. After the cut the plains and the city are other maps (`turns`).
+* [ ] Chapters 4 to 8
 
 **Levels by chapter** (measured; experience is left as it is): Chapter 1 ends at 8, 2 at 13, 3 at 18, 4 at 23, 5 at 28, 6 at 32, 7 at 36, 8 at 40.
 A chapter should take the usual player who does everything 205 to 225 minutes, so that the whole story comes to about 30 hours.
 
 To add a chapter: `js/chN.js` (items, foes, maps, quests), `js/chN-tale.js` (words), `js/chN-look.js` (people, creatures, things, skies, songs, places
 for fights), script tags in `index.html`, names in `tests/load.js`, a line in `PLAN` in `tools/playtest.js`, its places in `tests/browser.js`. Then `tests/run.js` checks every word, way and fight, and `tools/playtest.js` the hours.
+
+## 11. What the finished chapters have already said
+
+Later chapters must agree with all of this.
+
+**Chapter 1.** Croakley was one of the forty Lily Guards and stood eleven years at a little princess's door. "A knight stands between. All the rest
+is polish." They lie by the fire in Reedwick's hall now, a Flat, with the light asleep in their creases. Pip writes to the Tinkers' Guild every month.
+The cutting orders are signed E. S. and the pieces go to Shearhold whole. Sergeant Nick: "I cut along the line." The player wears Croakley's lily
+brooch. Brindle is a Sister of the Folded Lily and comes from the Wrapped Hill: "Good sisters do not ask."
+
+**Chapter 2.** The wood repeats every word that was ever said in it. The Hedger's books of "Pretty Things" went to Shearhold, and the Emperor listens to
+them at night. Queen Ninefold's voice: "Wrap it well. Nine times nine. And tell them it is a hill." / "Then we had better have been right." Brindle:
+"Ask me at the Hill" (`toldsorrel` or `keptsecret`). The second cut piece looks like a hand. Folio saw the missing pieces from above: a shoulder in the
+marsh, one in the mountains, one off the coast "as big as a country. And it is lying on its back."
+
+**Chapter 3.** Queen Lilavere (about 19) knew about the boots at her door and pushed drawings of ducks under it for eleven years so that Croakley would not
+worry. The first forty knights stood nine years round the hill while it was wrapped, facing outward, "and behind us, all that time, it was breathing."
+"Nothing that was folded with love goes out." To wake a Flat takes all seven folds in order: light, sky, land, stars, sea and wing, beast and frog,
+rest. Eleven pages of Ninefold's reign are torn out of the oldest book, carefully, "by somebody who was sorry". The missing sheet is the paper crown
+itself (`papercrown`): nobody ever unfolds a crown. It is to be unfolded in Chapter 6. The Folder's portrait has small silver scissors with a ribbon;
+the statue has no face, and two small round holes by the foot. Third order: half a city with two round places like eyes, and "bring me the Queen. Do
+not hurt her. I need to see how she smiles. I have forgotten how it goes." The sea map was drawn "in good faith, paid in advance" by S. Mander.
+General Pinking is polite, cuts zigzag so that nothing frays, and stays to hem the edge. Everybody (4,211) was on the west side, for a pie, when the
+east half went; Quarto had dragged it to the Tin Mountains, lamps still on. The Queen chose herself ("I choose me") and went by coach to Saltwhistle
+and a ship. Nick asked "Which line?" in the Tailor's City and is in the cellars there. The Hill Book: "Year nine of Ninefold. Wrapped. All well. It has
+stopped asking." Something answered from the hill on the night of the cut. Brindle is sixty-one. The player is Sir (the vow is `vow.friends`,
+`vow.door` or `vow.still`) and has a pony, Pudding, on maps with `ride`. Snips: "I am a pair, so it is 'they'." Tock goes on to Saltwhistle. Croakley's hook
+in the barracks says "Out", in pencil.

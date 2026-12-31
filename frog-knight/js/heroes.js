@@ -34,7 +34,9 @@
     talents: [
       [['Steady blade', 'Sword blows and Scissors skills +12%', { kS: 0.12 }], ['Broad shoulders', 'Health +12%', { hpP: 0.12 }]],
       [['First in line', 'Start every fight with a folded guard', { ward: 0.8 }], ['Eager', 'Speed +12%', { spdP: 0.12 }]],
-      [['Bumper', 'Shield Bump opens another fold', { sk: { shieldbump: { fold: 1 } } }], ['Second wind', 'Get 3 ink back each turn', { inkTurn: 3 }]]],
+      [['Bumper', 'Shield Bump opens another fold', { sk: { shieldbump: { fold: 1 } } }], ['Second wind', 'Get 3 ink back each turn', { inkTurn: 3 }]],
+      [['Knight’s oath', 'Health +8% and blocks 10% better', { hpP: 0.08, blockP: 0.1 }], ['Long practice', 'Perfect taps hit 12% harder', { perfP: 0.12 }]],
+      [['Wide swing', 'Round Cut opens another fold', { sk: { roundcut: { fold: 1 } } }], ['Kept promise', 'Paper Promise hits 25% harder', { sk: { promise: { pow: 0.25 } } }]]],
   });
   FK.addHero('pip', {
     name: 'Pip', job: 'Tinkerer', kind: 'R', wears: 'sling', armour: 'cloth', start: { weapon: 'twigsling', armour: 'apron' }, base: { hp: 0.86, atk: 1.02, mag: 0.95, def: 0.85, spd: 13 }, about: 'Slingshot, bombs and bright ideas. Quick, and rude to scissors.',
@@ -53,7 +55,9 @@
     talents: [
       [['Louder', 'Rock blows and skills +12%', { kR: 0.12 }], ['Good listener', 'Perfect taps fill courage faster', { perfC: 3 }]],
       [['Sticky fingers', 'More materials from every fight', { loot: 0.35 }], ['Better glue', 'Patch Up heals 40% more', { sk: { patch: { mend: 0.4 } } }]],
-      [['Extra marble', 'Marble Storm throws one more', { sk: { marbles: { hits: 1 } } }], ['Light feet', 'Speed +12%', { spdP: 0.12 }]]],
+      [['Extra marble', 'Marble Storm throws one more', { sk: { marbles: { hits: 1 } } }], ['Light feet', 'Speed +12%', { spdP: 0.12 }]],
+      [['Spare parts', 'Health +10%, and 1 ink back each turn', { hpP: 0.1, inkTurn: 1 }], ['Short fuse', 'Tap Bomb hits 25% harder', { sk: { tapbomb: { pow: 0.25 } } }]],
+      [['Rude noise', 'Tin Snap opens another fold', { sk: { tinsnap: { fold: 1 } } }], ['Never misses', 'Perfect taps hit 14% harder', { perfP: 0.14 }]]],
   });
   FK.addHero('brindle', {
     name: 'Brindle', job: 'Sister of the Folded Lily', kind: 'P', wears: 'staff', armour: 'cloth', start: { weapon: 'sisterstaff', armour: 'sisterrobe' }, magic: true, base: { hp: 0.92, atk: 0.8, mag: 1.12, def: 0.9, spd: 9.5 }, about: 'Folding magic and mending. Dry as old parchment, and twice as tough.',
@@ -73,7 +77,9 @@
     talents: [
       [['Kind hands', 'Healing +15%', { healP: 0.15 }], ['Sharp paper', 'Paper blows and skills +12%', { kP: 0.12 }]],
       [['Deep inkwell', '8 more ink', { ink: 8 }], ['Calm', 'Blocks are 15% better', { blockP: 0.15 }]],
-      [['Double fold', 'Fold Ward also mends', { sk: { foldward: { mend: 1 } } }], ['Rustle', 'Thousand Leaves opens another fold', { sk: { leaves: { fold: 1 } } }]]],
+      [['Double fold', 'Fold Ward also mends', { sk: { foldward: { mend: 1 } } }], ['Rustle', 'Thousand Leaves opens another fold', { sk: { leaves: { fold: 1 } } }]],
+      [['Long prayers', 'Get 2 ink back each turn', { inkTurn: 2 }], ['Short prayers', 'Speed +12%', { spdP: 0.12 }]],
+      [['Warm rain', 'Soft Rain heals 30% more', { sk: { softrain: { mend: 0.3 } } }], ['Paper cut', 'Paper Wind hits 25% harder', { sk: { paperwind: { pow: 0.25 } } }]]],
   });
 
   /** A new member of the party at level lv. */

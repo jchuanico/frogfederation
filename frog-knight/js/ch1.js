@@ -114,7 +114,7 @@
   FK.addMap('kettle', inside({ name: 'The kettle house', build(m) { den(m, 12, 5); m.put('hearth', 8, 3); m.light(9, 4.2, { r: 7, i: 1.9, flick: 0.25 }); m.bench('kettle', 5, 4); m.bench('table', 2, 6); m.puts('shelf', [[1, 3], [11, 3]]); m.puts('pot', [[3, 3], [12, 6]]); m.npc('sedge2', 7, 6, { art: 'sedge', talk: [['n:soup d:carry', 'c1.soup1', '!'], ['q:soup=2', 'c1.soup2', '?'], ['q:soup=4', 'c1.soup3', '?'], ['learned.brindle !learned.fold', 'c1.foldtable'], ['', 'c1.soupchat']] }); m.exit(6, 8, 1, 1, ['reedwick', 17, 30, 's']); m.room(6, 8, 1, 1, 'plank'); } }));
 
   /* ---------------- Lilymarsh ---------------- */
-  FK.addMap('marsh', { name: 'Lilymarsh', cut: [1, -0.1, 104], w: 122, h: 100, ground: 'grass', sky: 'marsh', song: 'marsh', lv: [2, 6], first: 'c1.marsh', build(m) {
+  FK.addMap('marsh', { name: 'Lilymarsh', ride: true, cut: [1, -0.1, 104], w: 122, h: 100, ground: 'grass', sky: 'marsh', song: 'marsh', lv: [2, 6], first: 'c1.marsh', build(m) {
     m.speckle('moss', 'grass', 0.42, 0.09); m.speckle('water', 'grass', 0.36, 0.075); m.speckle('water', 'moss', 0.2, 0.075); m.speckle('mud', 'grass', 0.3, 0.11);
     m.blob('water', 40, 66, 15, 8); m.blob('water', 74, 14, 14, 7); m.blob('water', 88, 26, 12, 9);
     // high ground: the mill hill and the hollow

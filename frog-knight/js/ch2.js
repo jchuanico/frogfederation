@@ -2,7 +2,7 @@
  * Items, foes, quests and maps. The words are in ch2-tale.js, what it all looks and sounds like in ch2-look.js. */
 'use strict';
 (function (FK) {
-  FK.CHAPTERS[2] = 'The Whispering Folds'; FK.NEXT.push(['d:dotted n:whisper', 'whisper']); FK.ENDS = { ...(FK.ENDS || {}), ch1: 'The road north goes into Mossgrove, and Mossgrove is listening.', ch2: 'Lilyhold is waiting, with a throne, a ball and a great many forks. The next chapter is being folded.' };
+  FK.CHAPTERS[2] = 'The Whispering Folds'; FK.NEXT.push(['d:dotted n:whisper', 'whisper']); FK.ENDS = { ...(FK.ENDS || {}), ch1: 'The road north goes into Mossgrove, and Mossgrove is listening.', ch2: 'Lilyhold is waiting, with a throne, a ball and a great many forks.' };
   FK.addCast({ linden: ['Linden', 'linden'], wick: ['Old Wick', 'wick'], thistle: ['Captain Thistle', 'thistle'], burl: ['Burl', 'burl'], fig: ['Auntie Fig', 'fig'], madder: ['Madder', 'madder'], dot: ['Dot', 'dot'], umber: ['Old Umber', 'umber'], sallow: ['Sallow', 'sallow'], sorrel: ['Sorrel', 'sorrel'], tines: ['Mr. Tines', 'tines'], tawny: ['Mr. Tawny', 'tawny*'], hawthorn: ['Lady Hawthorn', 'hawthorn*'], hedger: ['The Hedger', 'hedger'], snips: ['Snips', 'snips'], folio: ['Folio', 'folio*'], bruin: ['Mother Bruin', 'bruin*'], cub: ['The cub', 'cub'], oakguard: ['Branch guard', 'branchguard'], oldvoice: ['An old voice', null], youngvoice: ['A young voice', null], wood: ['The wood', null], hummock: ['Hummock', 'hummock*'], post: ['The owl post', 'owl*'], clipperman: ['Clipper', 'clipper'] });
 
   FK.addItems({
@@ -46,7 +46,9 @@
     talents: [
       [['Deep pockets', 'Light Fingers often finds two', { sk: { lightfingers: { steal: 0.7 }, allpockets: { steal: 0.7 } } }], ['Keen edge', 'Scissors blows and skills +12%', { kS: 0.12 }]],
       [['Never there', 'Speed +14%', { spdP: 0.14 }], ['Padded handles', 'Health +14%', { hpP: 0.14 }]],
-      [['Snip, snip, snip', 'Quick Snip snips once more', { sk: { quicksnip: { hits: 1 } } }], ['BOO!', 'Boo! hits 40% harder and opens a fold', { sk: { boo: { pow: 0.4, fold: 1 } } }]]],
+      [['Snip, snip, snip', 'Quick Snip snips once more', { sk: { quicksnip: { hits: 1 } } }], ['BOO!', 'Boo! hits 40% harder and opens a fold', { sk: { boo: { pow: 0.4, fold: 1 } } }]],
+      [['On your toes', 'Perfect taps fill courage faster', { perfC: 3 }], ['Good hiding', 'Blocks are 15% better', { blockP: 0.15 }]],
+      [['Blunt words', 'Round Tips hits 30% harder', { sk: { roundtips: { pow: 0.3 } } }], ['Zig, zag, zig', 'Zigzag snips once more', { sk: { zigzag: { hits: 1 } } }]]],
   });
 
   /* ================ foes ================ */
@@ -113,7 +115,7 @@
   { const one = { s: [1, 1] }, two = { s: [2, 1] }, none = { s: 0 }; Object.assign(FK.PROPS, { grand: two, trunk: one, fern: none, hedge: one, topball: one, topcone: one, topswan: one, topfrog: one, paperlamp: one, rail: none, eartrunk: two, bookcase: two, bookpile: one, fountain: { s: [2, 2] }, press: { s: [2, 1] }, voiceshelf: two, hearttree: { s: [3, 2] }, ladder: one }); }
   const TALL = ['tree', 'pine', 'grand', 'tree'], D = { ground: 'dark', sky: 'dungeon', indoor: true, ch: 2 };
   const lawn = (m, x, y, w, h) => m.each(x, y, w, h, (i) => { if (FK.GROUND[m.g[i]].name === 'moss' || FK.GROUND[m.g[i]].name === 'leaves') { m.g[i] = FK.G.grass; } });
-  FK.addMap('mossgrove', { name: 'Mossgrove', w: 130, h: 112, ground: 'moss', sky: 'grove', skies: [['d:hedger', 'rainwood']], song: 'grove', arena: 'grove', ch: 2, lv: [7, 13], first: 'c2.first', build(m) {
+  FK.addMap('mossgrove', { name: 'Mossgrove', ride: true, w: 130, h: 112, ground: 'moss', sky: 'grove', skies: [['d:hedger', 'rainwood']], song: 'grove', arena: 'grove', ch: 2, lv: [7, 13], first: 'c2.first', build(m) {
     m.speckle('leaves', 'moss', 0.42, 0.085); m.speckle('mud', 'moss', 0.22, 0.12);
     // the brook, and Echo Pool
     m.path('water', [[31, 0], [36, 22], [45, 42], [41, 62], [49, 84], [42, 111]], 4, 1.4); m.blob('water', 86, 80, 9, 5.5); m.blob('water', 14, 98, 9, 5); m.blob('water', 60, 34, 5, 3); m.blob('shallow', 80, 82, 4, 2, 'moss'); for (const [x, y] of [[84, 78], [88, 81], [90, 78]]) m.blob('pads', x, y, 1.6, 1.3);
@@ -129,7 +131,7 @@
     m.house('deadtree', 22, 26, 9, 7, { wall: 'bark', roof: 'shingle', h: 6, door: 4, lit: true, to: ['library1', 16, 26, 'n'], name: 'The Hollow Library', need: 'libopen', locked: 'c2.libshut' }); m.path('dirt', [[26, 34], [27, 37]], 3, 0);
     // the Clipped Garden's outer hedge, and the lawns that creep out of it
     lawn(m, 94, 34, 36, 40); m.blob('grass', 84, 36, 5, 3); m.blob('grass', 92, 40, 6, 4); for (let y = 36; y < 70; y++) if (y < 51 || y > 53) m.put('hedge', 111, y); m.exit(111, 51, 1, 3, ['garden1', 2, 20, 'e'], { need: 'gardenopen', locked: 'c2.gardenshut' }); for (const y of [38, 42, 46, 57, 61, 65]) for (const x of [97, 101, 105]) m.put((x + y) % 3 ? 'topball' : 'topcone', x, y); m.puts('topball', [[108, 49], [108, 55]]);
-    m.exit(60, 111, 4, 1, ['marsh', 62, 3, 's']); m.exit(65, 0, 4, 1, ['heart', 17, 29, 'n'], { need: 'heartopen', locked: 'c2.heartshut' }); m.exit(129, 89, 1, 4, ['mossgrove', 127, 90, 'w'], { need: 'never', locked: 'c2.eastshut' });
+    m.exit(60, 111, 4, 1, ['marsh', 62, 3, 's']); m.exit(65, 0, 4, 1, ['heart', 17, 29, 'n'], { need: 'heartopen', locked: 'c2.heartshut' }); m.exit(129, 89, 1, 4, ['plains', 2, 90, 'e'], { need: 'd:hedger', locked: 'c2.eastshut' });
     // folk
     m.npc('oakguard', 60, 63, { art: 'branchguard', talk: [['!oakopen', 'c2.oak1', '!'], ['d:hedger', 'c2.oakrain'], ['', 'c2.oak2']] }); m.npc('tock3', 58, 90, { art: 'tock', talk: [['!gotcard', 'c2.tock1', '!'], ['n:owlpost', 'c2.tock2', '!'], ['q:owlpost=0', 'c2.tock3', '!'], ['q:owlpost=1', 'c2.tock4', '?'], ['', 'c2.tockchat']] }); m.look('postbox', 21, 79, 'c2.postbox', { art: 'postbox', solid: true, word: 'Look' }); m.npc('postowl', 60, 88, { art: 'owl*', when: 'q:owlpost', talk: [['', 'c2.postowl']] });
     m.npc('sallow', 52, 72, { when: '!poemdone', talk: [['n:poet', 'c2.sallow1', '!'], ['', 'c2.sallow2', '?']] }); m.npc('tines', 94, 60, { when: '!tineswork', talk: [['n:deserter', 'c2.tines1', '!'], ['q:deserter=1', 'c2.tines2', '?'], ['q:deserter=2', 'c2.tines3'], ['', 'c2.tineswait']] });
