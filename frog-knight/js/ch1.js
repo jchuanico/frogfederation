@@ -89,7 +89,7 @@
     }
   };
   const V = { name: 'Reedwick', w: 56, h: 46, ground: 'grass', song: 'village' };
-  FK.addMap('reedwick0', { ...V, sky: 'morning', skies: [['q:lanterns=2', 'dusk']], lv: [1, 1], build: people(false) }); FK.addMap('reedwick', { ...V, sky: 'day', build: people(true), first: 'c1.morning' });
+  FK.addMap('reedwick0', { ...V, sky: 'morning', skies: [['q:lanterns=2', 'dusk']], lv: [1, 1], build: people(false) }); FK.addMap('reedwick', { ...V, sky: 'day', cut: [1, -0.12, 40.36], build: people(true), first: 'c1.morning' });
 
   const inside = (o) => ({ w: 14, h: 11, ground: 'dark', sky: 'inside', song: 'village', indoor: true, ...o });
   const den = (m, w, h, g = 'plank') => { m.rock(); m.room(1, 3, w, h, g); };
@@ -101,7 +101,7 @@
   FK.addMap('kettle', inside({ name: 'The kettle house', build(m) { den(m, 12, 5); m.put('hearth', 8, 3); m.light(9, 4.2, { r: 7, i: 1.9, flick: 0.25 }); m.bench('kettle', 5, 4); m.bench('table', 2, 6); m.puts('shelf', [[1, 3], [11, 3]]); m.puts('pot', [[3, 3], [12, 6]]); m.npc('sedge2', 7, 6, { art: 'sedge', talk: [['n:soup d:carry', 'c1.soup1', '!'], ['q:soup=2', 'c1.soup2', '?'], ['q:soup=4', 'c1.soup3', '?'], ['learned.brindle !learned.fold', 'c1.foldtable'], ['', 'c1.soupchat']] }); m.exit(6, 8, 1, 1, ['reedwick', 17, 30, 's']); m.room(6, 8, 1, 1, 'plank'); } }));
 
   /* ---------------- Lilymarsh ---------------- */
-  FK.addMap('marsh', { name: 'Lilymarsh', w: 122, h: 100, ground: 'grass', sky: 'marsh', song: 'marsh', lv: [2, 6], first: 'c1.marsh', build(m) {
+  FK.addMap('marsh', { name: 'Lilymarsh', cut: [1, -0.1, 104], w: 122, h: 100, ground: 'grass', sky: 'marsh', song: 'marsh', lv: [2, 6], first: 'c1.marsh', build(m) {
     m.speckle('moss', 'grass', 0.42, 0.09); m.speckle('water', 'grass', 0.36, 0.075); m.speckle('water', 'moss', 0.2, 0.075); m.speckle('mud', 'grass', 0.3, 0.11);
     m.blob('water', 40, 66, 15, 8); m.blob('water', 74, 14, 14, 7); m.blob('water', 88, 26, 12, 9);
     // high ground: the mill hill and the hollow
@@ -166,7 +166,7 @@
     [[7, 12], [30, 11], [26, 21]].forEach(([x, y], i) => m.look('cage' + (i + 1), x, y, 'c1.cage' + (i + 1), { when: `!cage${i + 1}`, art: 'cage', solid: true, word: 'Open' })); m.foes('ca1', 18, 21, [['nipper'], ['pinner'], ['nipper']]); m.foes('ca2', 9, 14, [['snipguard'], ['nipper']]); m.foes('ca3', 28, 14, [['hound'], ['hound']]); m.foes('ca4', 18, 9, [['snipguard'], ['pinner'], ['pinner']]); m.foes('ca5', 8, 23, [['stapler'], ['nipper']]); m.foes('ca6', 28, 22, [['snipguard'], ['hound']]); m.foes('ca7', 32, 13, [['pinner'], ['nipper'], ['pinner']]);
     m.chest('cc1', 5, 24, { gear: [['bogsword', 1]] }); m.chest('cc2', 33, 24, { scrap: 6, buttons: 60 }); m.chest('cc3', 33, 6, { brightcrease: 1, smoothstone: 1 }); m.look('orders', 13, 12, 'c1.orders', { art: 'letter', when: '!readorders', word: 'Read' }); m.pond('camppond', 24, 24, 'Muddy puddle'); for (const [x, y] of [[16, 12], [21, 12], [16, 18], [21, 18], [8, 17], [30, 15]]) m.lamp(x, y, { c: [0.75, 0.9, 1], r: 6 }); m.sow('scraps', 50, 0, 0, 38, 29, ['mud', 'grass']); m.sow('tuft', 40, 0, 0, 38, 29, ['grass', 'mud']);
   } });
-  FK.addMap('edge', { name: 'The Edge', w: 30, h: 25, ground: 'grass', sky: 'dusk', song: 'edge', lv: [5, 6], build(m) {
+  FK.addMap('edge', { name: 'The Edge', cut: [-0.08, -1, -10.2], w: 30, h: 25, ground: 'grass', sky: 'dusk', song: 'edge', lv: [5, 6], build(m) {
     m.speckle('moss', 'grass', 0.4, 0.1); m.path('dirt', [[14, 24], [14, 10]], 3); m.each(0, 0, m.w, m.h, (i, x, y) => { if (y < 9 - (x - 15) * 0.08) { m.g[i] = 0; m.solid[i] = y < 7 - (x - 15) * 0.08 ? 1 : 0; m.keep[i] = 1; } }); m.exit(13, 24, 4, 1, ['camp', 18, 2, 's']); m.foes('nick', 15, 11, [['nick']], { boss: true, once: true, lv: 7, song: 'boss', after: 'c1.nickend', when: '!beat.nick' }); m.zone('nick', 10, 15, 12, 1, 'c1.nick', '!beat.nick'); m.puts('banner', [[9, 11], [21, 11]], { empire: true }); m.pond('edgepond', 19, 20, 'Last pond'); m.border(['willow', 'pine'], 2); m.sow('willow', 10, 0, 13, 30, 11); m.sow('tuft', 60); m.sow('flower', 30); m.sow('rock', 6);
   } });
 
