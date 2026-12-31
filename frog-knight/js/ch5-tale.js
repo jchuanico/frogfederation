@@ -395,7 +395,7 @@ overdue: There is the one that you posted. The last one. It is against the rules
 * Snips puts one round tip on the page, next to the full stop. There is a tiny hole there. He had pressed very hard.
 salla: And then he stopped writing letters, and started signing orders.
 brindle: Overdue. You were a boy here. Before the fire.
-overdue: I was. I had a wheelbarrow, and a girl in the orchard who threw apples at me. The best ones. She had a very good arm.
+overdue: I was. I had a wheelbarrow, and a girl in the orchard who threw apples at me. The best ones. She had a very good arm. They tell me that somebody has painted us, on a wall under the well.
 brindle: Who burnt it?
 * The stamp stops. He takes a while.
 overdue: The Empire, everybody says. It must have been. But I will tell you a thing that never got out of my head. They came at the OFFICE. Six of them, with one lantern. There was a whole garden, and they walked right through it, and they did not touch a twig. They wanted the letters. They wanted those, there, to burn.
@@ -1159,6 +1159,7 @@ parch: I have been standing in this queue for nine years, and now it is falling 
 * He has not got his hat on. He has not got his boots on, either.
 === c5.bucketkid
 bucketkid: I am holding the place for my dad. He is holding the place for my gran. She is at home. She says that we are doing very well.
+bucketkid: If you are too hot, there is a cool room under the well. It is the little door over there. There is a PICTURE in it. I am allowed to touch the bottom bit.
 === c5.bucketrain
 bucketkid: I have got a WHOLE bucket. I did not even queue. I am going to pour it out, and get ANOTHER one.
 === c5.spark

@@ -17,7 +17,7 @@
   });
   /** Chapters bring their own skies. */
   FK.addSkies = (o) => { for (const k in o) { o[k].sunDir = unit(o[k].sunDir); SKY[k] = o[k]; } }; FK.addSkies(SKY);
-  const CLIFFS = ['earth', 'rock', 'wood', 'chapel', 'cave', 'camp', 'hedge', 'bark', 'chalk', 'sandstone'], HARD = ['plank', 'slab', 'carpet', 'steel', 'dark', 'marble'], RANK = { white: 0, water: 0, shallow: 0.5, pads: 1, mud: 2, sand: 2.5, ash: 2.5, dirt: 3, cobble: 4, moor: 5, grass: 5.1, leaves: 5.2, moss: 5.3, snow: 5.5, wheat: 5.6, plank: 7, slab: 6, steel: 6.5, carpet: 8, dark: 9, stubble: 4.5, marble: 6.2, embers: 1.5, clay: 2.8, bloom: 5.15, letters: 8.5 };
+  const CLIFFS = ['earth', 'rock', 'wood', 'chapel', 'cave', 'camp', 'hedge', 'bark', 'chalk', 'sandstone'], HARD = ['plank', 'slab', 'carpet', 'steel', 'dark', 'marble', 'paving'], RANK = { white: 0, water: 0, shallow: 0.5, pads: 1, mud: 2, sand: 2.5, ash: 2.5, dirt: 3, cobble: 4, moor: 5, grass: 5.1, leaves: 5.2, moss: 5.3, snow: 5.5, wheat: 5.6, plank: 7, slab: 6, steel: 6.5, carpet: 8, dark: 9, stubble: 4.5, marble: 6.2, embers: 1.5, clay: 2.8, paving: 6.05, bloom: 5.15, letters: 8.5 };
 
   /** Paints the ground and wall pictures once. */
   FK.paintStacks = (P) => {
