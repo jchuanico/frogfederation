@@ -887,6 +887,7 @@ snips: We have got her shoes. I tied them.
 * On the inside of a tinkerer's hat there was a paper star with eight points, one longer than the rest. It was soaked through. He had put it on a stone to dry.
 @picture none
 @end ch4
+@quest hotsand
 
 === c4.bollard
 bollard: Harbour is open. Reason: open. I have been saying it all day. Open. Open.
