@@ -13,7 +13,7 @@
   const HEROES = (FK.HEROES = {}); FK.addHero = (id, h) => { h.id = id; HEROES[id] = h; for (const s of h.skills) { s.who = id; FK.SKILLS[s.id] = s; } FK.SKILLS[h.grand.id] = h.grand; h.grand.grand = true; h.grand.who = id; };
   FK.SKILLS = {};
   FK.STATES = {
-    torn: { name: 'Torn', good: false, say: 'loses health each turn' }, soggy: { name: 'Soggy', good: false, say: 'weaker armour' }, slow: { name: 'Sticky', good: false, say: 'moves less often' }, faint: { name: 'Shaky', good: false, say: 'weaker blows' },
+    torn: { name: 'Torn', good: false, say: 'loses health each turn' }, soggy: { name: 'Soggy', good: false, say: 'weaker armour' }, alight: { name: 'Alight', good: false, say: 'burns each turn: guard to put it out' }, slow: { name: 'Sticky', good: false, say: 'moves less often' }, faint: { name: 'Shaky', good: false, say: 'weaker blows' },
     shield: { name: 'Folded guard', good: true, say: 'soaks up damage' }, brave: { name: 'Brave', good: true, say: 'stronger blows' }, quick: { name: 'Quick', good: true, say: 'moves more often' }, mending: { name: 'Mending', good: true, say: 'heals each turn' }, dare: { name: 'Here I am!', good: true, say: 'foes aim here' },
   };
 

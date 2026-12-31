@@ -243,3 +243,42 @@ Rare: Old Blue, the White Fin, the Ferryman. Great: Bosun, sea serpent, Old Glim
 **Side stories.** The Thursday Boat (a widow on the quay, a husband in the drowned crew); The Light That Looks Back; Scissors Sink (Snips learns to
 swim); Red Sails; The Island That Moved; The Crab Court; What Is in the Chowder; Race the Gull; The Knot; Nearly Twelve (Limpet and Pip); True North
 (Salla gives the money back, one family at a time).
+
+## 13. Chapter 5 in detail: Ashfold
+
+**In one breath.** Ashfold was a garden once, and it was called Applefold. Everybody says that the Empire burnt it. In a post office under the sand lie
+a hundred thousand letters, all from one person, all to one address, and the Queen has read them. It is the chapter in which the other side gets a voice.
+
+**New to play.** **Alight**: fire is what paper folk fear. It takes health every turn until you guard, or something wet comes along. Cold water works
+one and a half times on anything hot. **Sunbeams**: turn mirrors (and push them) until the light falls on the right glass. **The sand skiff**, built on the plank
+that says FAITH, is the pony of the desert.
+
+**Time.** The garden burnt a thousand years ago, in Ninefold's time. Since then it rained on one night a year, the sleepers under the sand woke up,
+danced, had children and went to sleep again. Nine years ago the Twins tied the dragon to the Hearth, and it has not rained since. Spark is nine,
+and has never seen their mother awake.
+
+| Story quest | What happens |
+|---|---|
+| Hot Sand | From the beach to Tinderwell, a town round a well, where nobody may light a fire. The Queen was here. She drew water for the whole queue and asked where letters go when nobody can deliver them. |
+| Return to Sender | The Dead Letter Office opens only to somebody who posts a letter that cannot arrive. Tock has one, he has always had one: "The Folder, wherever." Boss: the Sphinx, at the desk for Enquiries. Overdue the tortoise (a thousand and nineteen). Three bundles of letters. |
+| Who Burnt Applefold | A seal, a lantern and six graves in the burnt orchard. Brindle knows the lantern. Then there is smoke over Tinderwell. Boss: the Fire Chief, who starts them. |
+| The Burning Glass | The Twins' tower: three floors of mirrors. Boss: Fewer and Less. Fifth order: "a round piece of the place where it is always warm. I have tried candles. E. S." |
+| Where It Is Always Warm | The Hearth, the Folder's first campfire, as big as a town. Boss: **Vellum**, tied there to fan the last coal. The Queen gives the coal away before it can be cut, in the lantern that burnt Applefold. The shears come down, and stop, and go up again. |
+| Rain | It rains. Everybody wakes up. Spark's mother asks who this is. Snips writes to the Emperor, and Tock posts it. |
+
+**What the letters say.** Stone's are on pebbles ("Yes." "No." "Your turn."), Paper's are folded birds, Scissors' are very neat. The last ones are all from
+Scissors: "Stone does not answer. Have I done something?" / "I went to look at the hill. It is a nice hill. It was not there before. I said good
+morning to it." / "The frogs say that Stone has left. Did you both go?" / "I shall keep the next thing that I love on a thread."
+**The turn:** Queen Ninefold sent six riders with a lantern to burn that post office, so that Scissors should never find out where Stone was. The wind
+got up. The riders stayed and tried to put it out. It was the frogs. Brindle's order kept the empty hook.
+
+**People.** Spark (nine, a spadefoot toad; nobody says the name indoors), Mother Cinder (mayor, whispers), Bullseye (glass smith, forge with a lens), Simmer
+(kettle on hot sand), Selvedge (a moth, awnings, folding table), Farthing (shop, cousin of Tuppence and Halfpenny), Dew (inn, The Last Drop), Pith (an old
+gardener who waters a black stump), Overdue (postmaster), Knuckles (a desert crab who plays rock, paper, scissors), Tock.
+
+**Foes.** Empire: snuffer, firetongs, stoker, bellowsman. Animals: scorpion, lion, vulture, jackal. Old and paper: salamander, dust devil, ash wisp,
+scorch drake. Rare: the Glass Scorpion, the Mirage, Old Baldy. Great: Sphinx, Fire Chief, Fewer and Less, Vellum, and the Ash Phoenix.
+
+**Side stories.** Half a Name (the skiff); Tuck Them In (four sleepers whom the wind has uncovered); A Candle for Mother Cinder (a light that is not hot);
+Heavy Letters (three of them, a thousand years late, to places we have been); New Glasses for Overdue; On Your Account (the Mirage); Afraid of the Dark
+(a lion); One Apple; Faster Than the Wind; Best of Three; Sand Tea; A Little Off the Top (the Twins open a barber's shop).
