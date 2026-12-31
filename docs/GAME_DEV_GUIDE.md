@@ -265,6 +265,16 @@ npx http-server -p 8123 -s -c-1 .     # then open http://localhost:8123/<game>/
 * **Bosses with parts**: armour that covers the middle, and a weapon on every part. Breaking things off changes the fight and shows
   progress. A computer player on each level (`tank-dynamics/tools/campaign.js`) tells you which battles are too hard.
 
+* **A long story game** (`frog-knight/`): write maps, quests and words as data, and run the whole story without a screen. A stand-in
+  player (`tools/playtest.js`) then walks, talks, crafts and fights through a chapter in about a second. It measures hours and shows where
+  people would lose. Run it as a beginner, a usual player and an expert, with all, some and none of the side stories.
+* **Check the words by program**: every scene exists and is used, every order names something real, every place can be walked to. The one
+  mistake those checks missed was a scene *after* a boss that was never told. Test that every scene is told, not only that it is there.
+* **Lit pixel art** (`frog-knight/js/pix.js`): paint sprites from soft shapes in code, and keep for every dot which way it faces. Then lamps
+  and the sun light the pixels for real. Everything must share one size of dot.
+* **Read what the user pictures.** "Enemies are only scissors?" meant a richer world. One idea (the red thread) let wolves, trolls and paper
+  dragons belong to the same story.
+
 ## 11. How Tank Dynamics was built (worked example)
 
 The original request: *"a multiplayer tank game like GunBound. Different skill/skin tanks take

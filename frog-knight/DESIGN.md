@@ -1,0 +1,245 @@
+# Frog Knight: the plan for the whole game (spoilers!)
+
+A story role-playing game: the party, turns and big feelings of a classic Japanese RPG, with the open zones, quest
+boards, coloured loot, trades and talents of an online world. One player, about **30 hours**, no grinding.
+Look: **lit pixel art in a 3D paper world**. All names, art, words and music are our own.
+
+## 1. The idea in one breath
+
+Frogland is a world **folded out of one sheet of paper**. The Scissor Empire is cutting it up. Rock beats scissors,
+so somebody has to wake the Stone. But who put the Stone to sleep? *Paper covers rock.* We did.
+
+## 2. The world
+
+* **The First Sheet.** In the beginning the Folder folded a blank sheet into hills, rivers and frogs. The fold lines in
+  every living thing glow faintly: **crease-light**. Folding magic bends those lines.
+* **The Three Hands.** The Folder had three helpers and best friends: **Stone** held the sheet still, **Paper** became
+  the land and its folk, **Scissors** cut the edges true. When they disagreed they played *rock, paper, scissors*, so
+  nobody could ever rule. Then one day the Folder went away, and nobody knows why.
+* **Being cut.** Nobody dies. Folk who are cut go flat and still, like a picture: **a Flat**. Their crease-light is asleep.
+* **The White.** Where the Empire has cut out a piece of land there is nothing: clean white, no wind, no sound.
+* **The Scissor Empire** lives beyond the Tin Mountains. Its people are scissors, shears, clippers and pins. Most of them
+  are tailors, barbers and gardeners who have never hurt anyone. **Emperor Shear** rules them.
+
+* **The red thread.** The Emperor has far more servants than scissors. He owns a reel of red basting thread that never runs
+  out. Tailors use red thread for stitches that are *not meant to stay*. Whatever is tied with it cannot leave: wolves, boars, ravens,
+  armour nobody is wearing, trolls, stone gargoyles, paper dragons. A red loop round the neck, a loose end pulling toward the
+  capital. You never kill a creature: you crumple it until the thread snaps, and it blinks, and it runs home. The small word on
+  the thread is **"stay"**. He ties the things he is afraid will leave him.
+* **The seven Quires.** The Folder made one great paper dragon on every day of the first week. The Emperor tied them all, one
+  in each chapter from 1 to 7. Every dragon you free remembers something about the Folder's hands. In Chapter 8 there is no land
+  left to walk on, and the seven carry you across the White.
+
+### The secret (Chapter 6)
+Stone did not leave. Long ago Queen Ninefold of the frogs was winning the game, and to stay the winner she
+wrapped Stone up in a thousand folds and never let go. The holy **Wrapped Hill** where frogs pray is his prison. With no
+Stone to stop them, nothing could stop Scissors. The war is the frogs' fault too.
+
+### The other secret (Chapter 8)
+Emperor Shear was the Folder's own pair of scissors, the first friend paper ever had. Left alone, he waited a thousand
+years. He is cutting out the most beautiful pieces of the world to make a **paper figure of the Folder**, because he misses
+them. The reel in his hand has no end because he never dared to look for it. The Folder is not coming back: they folded *themselves* into the world. Every crease-light is a little of them.
+Everyone he cut was the friend he was looking for.
+
+### The ending
+You do not kill the Emperor. You break the Great Picture, win one last round of rock, paper, scissors, and then
+he helps you put the world back. The seams are mended with gold thread, and they show. The three play their game again.
+
+## 3. The party (three fight, everyone learns)
+
+| Who | What they are | Role | Kind | Heart of the story |
+|---|---|---|---|---|
+| **You** (default Fenn) | squire of Reedwick, then Frog Knight | sword and shield | Scissors (sword) | What is a knight for, if not winning? |
+| **Pip** | tree frog tinkerer, "nearly thirteen" | slingshot, bombs, gadgets | Rock | Wants to fix everything. Has to learn that some things you mend, not fix. |
+| **Brindle** | sister of the Folded Lily | healer, folding magic | Paper | Knows the secret of the Wrapped Hill and is afraid to tell. |
+| **Snips** | a runaway pair of safety scissors | fast, tricks, steals | Scissors | Round tips, never been allowed to cut. Wants to be good at something other than cutting. |
+| **Salla Mander** | newt captain | bow, wind and water | Paper | Sold maps to the Empire. Did not ask what for. |
+| **Cobble** | a pebble, child of Stone | takes the blows, slow and huge | Rock | Has waited for its father for a thousand years, and is not angry. That is the hard part. |
+
+Others: **Sir Oswin Croakley** (your old teacher, last of the Lily Guard, made a Flat at the end of the prologue),
+**Queen Lilavere** (young, brave, does not know what her family did), **Marl** (blacksmith of Reedwick), **Granny Sedge**
+(kettle, knows everything), **Tock** (a snail who carries the mail and turns up everywhere), **Emperor Shear**.
+The Empire's captains are **the Edges**: Sergeant Nick, the Hedger, General Pinking, Admiral Tinsnip, the Thinning
+Twins, Lord Rust, Baron Trim.
+
+## 4. Eight chapters
+
+| # | Name | Place | Levels | What happens | Edge / big boss |
+|---|---|---|---|---|---|
+| 0 | The Longest Morning | Reedwick | 1 | Squire's day. The Empire comes. A strip of the marsh is cut away. Croakley saves you and becomes a Flat. | (cannot win) |
+| 1 | The Edge of the Marsh | Reedwick, Lilymarsh, Old Mill, Sunken Chapel | 1-8 | Pip and Brindle join. You find out what the Empire takes and get the marsh its mill bell back. | Sergeant Nick, then **Quire**, the first paper dragon |
+| 2 | The Whispering Folds | Mossgrove, tree city of Canopy | 8-13 | The forest is being trimmed into neat shapes and its voices are going quiet. Snips joins; nobody trusts them. | The Hedger |
+| 3 | A Crown of Creases | Parchment Plains, capital Lilyhold | 13-18 | You are knighted. Ball, spies, siege. The capital is cut in half. To stop the shears the Queen goes with them, on her own feet. | General Pinking, then Quarto |
+| 4 | Salt and String | Saltwhistle Coast and islands | 18-24 | A ship! Salla joins. Chase the Queen across the Cutting Sea. The Empire's maps are signed by Salla. | Admiral Tinsnip |
+| 5 | Ashfold | burnt desert | 23-28 | Paper's one fear is fire. Old letters tell of the Three Hands. | The Thinning Twins |
+| 6 | Paper Covers Rock | Wrapped Hill, Stoneroot | 28-32 | Brindle tells the truth. Unwrap the Stone. Cobble joins. He is awake, and he is hurt. | Lord Rust, then Stone |
+| 7 | The Tailor's City | Tin Mountains, Shearhold | 32-36 | Undercover among ordinary scissors who fold their children to sleep. Free the Queen. | Baron Trim |
+| 8 | The White | the Great Picture | 36-40 | Walk into the nothing over a bridge of everyone's own creases. | Emperor Shear, the Great Picture |
+| | Gold Thread | everywhere | 40 | The mending, goodbyes, and side stories that only open now. | |
+
+Each chapter has a town with a forge, folding table, kettle, shop and quest board; one big zone; two or three
+dungeons; about 5 story quests, 7 side quests, 3 rare foes and 1 world boss.
+
+### Who the Empire sends
+
+Scissors are the officers. Nearly everything else is a creature of that place on the red thread, and it goes free when you win.
+
+| Chapter | The Empire's own | Tied: animals | Tied: old monsters and magic | Paper dragon |
+|---|---|---|---|---|
+| 1 Marsh | nippers, pinners, staplers, tin hounds, guards | wolf, boar, raven, adder, moth, bat | mudling, wisp, gargoyle, empty armour, bridge troll | Quire, the first day (light) |
+| 2 Forest | hedge clippers, leaf rakers | stag, owl, bear, badger | dryad gone sour, moss giant, will-o'-wisps | the second day (sky) |
+| 3 Plains | lancers, siege drums, banner men | war horse with no rider, hawk, siege boar | griffin, knights under the hill, wyvern | the third day (land) |
+| 4 Coast | sailors, hook divers | shark, gull, crab | sea serpent, drowned crew, kraken | the fourth day (stars) |
+| 5 Desert | firemen with tongs | scorpion, lion, vulture | salamander, sphinx, ash phoenix | the fifth day (sea and wing) |
+| 6 Stone | miners, drills | mole, cave bear, spider | golem, basilisk, stone wyrm | the sixth day (beasts and frogs) |
+| 7 City | tailors, clockwork, the guard | guard dogs, rats, cab horse | chimney drake, tailor's dummies, clock tower ogre | the seventh day (rest), asleep |
+| 8 White | the Emperor | things he began and never finished | the Great Picture | all seven, on your side |
+
+## 5. Battles
+
+Turn by turn, three heroes against up to five foes, in the place where you met them.
+
+1. **Rock, paper, scissors.** Every foe and every blow has a kind. The winning kind does **x1.5** and pulls open one
+   **fold** of the foe's guard; the losing kind does **x0.6**. With no folds left the foe is **crumpled**: it misses its next turn and
+   takes **x1.6**.
+2. **Tap in time.** A ring closes as a blow lands. A good tap adds a quarter, a perfect one half and opens a second fold. The same
+   ring lets you block: 30% or 60% off. A setting taps for you ("steady hands").
+3. **Ink** pays for skills. A plain attack gives ink back, so there is always something good to do.
+4. **Courage**, one bar for the team, fills from good taps and crumpled foes. When full, anyone may make their **Grand Fold**.
+5. Foes show what they are about to do when it is a big one. Guard, crumple it, or take it.
+6. Bosses change kind, and say so.
+
+No random fights: foes walk about where you can see them. Touch one from behind for a head start. Foes five
+levels below you just run away and drop what they carried. Losing costs nothing: try again, or go back to the last lily pond.
+
+## 6. Growing
+
+* Levels 1 to 40. The whole party learns from every fight, also those who sat it out. Experience shrinks for foes below your level
+  and grows for foes above it, so doing the story and about half of the side quests keeps you level.
+* A skill every few levels, and a **talent** at levels 3, 6, 9...: one of two. Change them for free at any lily pond.
+* **Weapon, armour, charm.** Colours: plain (white), fine (green), rare (blue), royal (purple), legend (orange). Weapons and
+  armour show on the hero.
+* **Trades.** *Forge* (weapons, armour), *Folding table* (charms), *Kettle* (food, potions). Materials come from reeds, ore, herbs and
+  silk in the world, from foes, and from taking old gear apart. Making something is three taps in time: better taps, better colour. Never luck.
+  Any weapon can be **tempered** from +1 to +5, so a favourite can stay with you.
+
+## 7. Where 30 hours come from
+
+One chapter is about 3 h 45 min: fights 85 min, walking and looking 60, reading 35 (6,000 words), bosses 15, making things and
+menus 15, puzzles and small games 15. `tools/playtest.js` plays the finished chapters with a stand-in player and adds this
+up from real distances, turns and words; `--check` fails outside 3 to 4.5 hours a chapter, if a story fight is lost more
+than one time in three, or if the party has to fight the same foes again to keep up.
+
+## 8. The look
+
+* A tile is 32 dots wide. Everything (sprites, ground, walls) uses the same size of dot.
+* Sprites are painted by code from soft shapes (`js/pix.js`). Each dot also knows **which way it faces**, so lamps, spells and
+  the sun light the pixel art for real.
+* The ground is mixed dot by dot from materials with ragged edges, so it never looks like squares.
+* Sun shadows, lamps, water that mirrors, glow, drifting leaves and light, and a soft focus at the top and bottom of the picture,
+  so that the world looks like a small model on a table.
+* The Empire is cold: steel, straight lines, clean cuts. The White has no texture at all.
+
+## 9. Files
+
+```
+js/core.js      names, dice, settings, saving            js/pix.js      paints sprites with light directions
+js/kit.js       items, colours, crafting                 js/art-*.js   frogs, foes, beasts, things, story pictures
+js/heroes.js    party, levels, skills, talents           js/gl.js       the renderer
+js/foes.js      foes and bosses                          js/scene.js    draws a map and who is on it
+js/battle.js    the battle rules                         js/stage.js    draws a battle
+js/map.js       maps built from short instructions       js/ui.js       menus, words, shop, crafting
+js/tale.js      story scripts and quests                 js/sound.js    music and sounds
+js/game.js      everything together, without drawing     js/main.js     start, keys, touch, loop
+js/ch1.js ...   one file for each chapter: maps, foes, items, quests, words
+```
+Everything in the left column runs without a screen, so the tests can play the story.
+
+## 10. State of the work
+
+* [x] Prologue and Chapter 1: playable from beginning to end. The stand-in player needs between 1 h 45 (story only, expert) and 4 h
+  (everything, beginner); usual players 2 h 30 to 3 h 20 with half or all of the side stories.
+* [x] Chapter 2: the wood, the tree city, the library, the garden. 3 h 35 for the usual player who does everything, 2 h for the story alone.
+* [x] Chapter 3: the plains, the city of Lilyhold, the hill of the first forty knights, the archive, the crag, the siege camp, the Middle Bridge.
+  4 h 20 for the usual player who does everything, 2 h 30 for the story alone. A pony to ride. After the cut the plains and the city are other maps (`turns`).
+* [x] Chapter 4: the coast, the harbour of Saltwhistle, the caves, an open sea with islands, the iron ship, the breathing place. 4 h 10 for the
+  usual player who does everything, 2 h 30 for the story alone. A map with `sail: true` is sailed: the party is one ship, and people on it come in rowing boats.
+* [ ] Chapters 5 to 8
+
+**Levels by chapter** (measured; experience is left as it is): Chapter 1 ends at 8, 2 at 13, 3 at 18, 4 at 23, 5 at 28, 6 at 32, 7 at 36, 8 at 40.
+A chapter should take the usual player who does everything 205 to 225 minutes, so that the whole story comes to about 30 hours.
+
+To add a chapter: `js/chN.js` (items, foes, maps, quests), `js/chN-tale.js` (words), `js/chN-look.js` (people, creatures, things, skies, songs, places
+for fights), script tags in `index.html`, names in `tests/load.js`, a line in `PLAN` in `tools/playtest.js`, its places in `tests/browser.js`. Then `tests/run.js` checks every word, way and fight, and `tools/playtest.js` the hours.
+
+## 11. What the finished chapters have already said
+
+Later chapters must agree with all of this.
+
+**Chapter 1.** Croakley was one of the forty Lily Guards and stood eleven years at a little princess's door. "A knight stands between. All the rest
+is polish." They lie by the fire in Reedwick's hall now, a Flat, with the light asleep in their creases. Pip writes to the Tinkers' Guild every month.
+The cutting orders are signed E. S. and the pieces go to Shearhold whole. Sergeant Nick: "I cut along the line." The player wears Croakley's lily
+brooch. Brindle is a Sister of the Folded Lily and comes from the Wrapped Hill: "Good sisters do not ask."
+
+**Chapter 2.** The wood repeats every word that was ever said in it. The Hedger's books of "Pretty Things" went to Shearhold, and the Emperor listens to
+them at night. Queen Ninefold's voice: "Wrap it well. Nine times nine. And tell them it is a hill." / "Then we had better have been right." Brindle:
+"Ask me at the Hill" (`toldsorrel` or `keptsecret`). The second cut piece looks like a hand. Folio saw the missing pieces from above: a shoulder in the
+marsh, one in the mountains, one off the coast "as big as a country. And it is lying on its back."
+
+**Chapter 3.** Queen Lilavere (about 19) knew about the boots at her door and pushed drawings of ducks under it for eleven years so that Croakley would not
+worry. The first forty knights stood nine years round the hill while it was wrapped, facing outward, "and behind us, all that time, it was breathing."
+"Nothing that was folded with love goes out." To wake a Flat takes all seven folds in order: light, sky, land, stars, sea and wing, beast and frog,
+rest. Eleven pages of Ninefold's reign are torn out of the oldest book, carefully, "by somebody who was sorry". The missing sheet is the paper crown
+itself (`papercrown`): nobody ever unfolds a crown. It is to be unfolded in Chapter 6. The Folder's portrait has small silver scissors with a ribbon;
+the statue has no face, and two small round holes by the foot. Third order: half a city with two round places like eyes, and "bring me the Queen. Do
+not hurt her. I need to see how she smiles. I have forgotten how it goes." The sea map was drawn "in good faith, paid in advance" by S. Mander.
+General Pinking is polite, cuts zigzag so that nothing frays, and stays to hem the edge. Everybody (4,211) was on the west side, for a pie, when the
+east half went; Quarto had dragged it to the Tin Mountains, lamps still on. The Queen chose herself ("I choose me") and went by coach to Saltwhistle
+and a ship. Nick asked "Which line?" in the Tailor's City and is in the cellars there. The Hill Book: "Year nine of Ninefold. Wrapped. All well. It has
+stopped asking." Something answered from the hill on the night of the cut. Brindle is sixty-one. The player is Sir (the vow is `vow.friends`,
+`vow.door` or `vow.still`) and has a pony, Pudding, on maps with `ride`. Snips: "I am a pair, so it is 'they'." Tock goes on to Saltwhistle. Croakley's hook
+in the barracks says "Out", in pencil.
+
+**Chapter 4.** The Queen left Saltwhistle barefoot. Old Nell gave her shoes (Snips has them back: "I tied them."). She asks everybody how they are, and even
+the Admiral's crew carried her bottles up on deck. A small boat took her to Ashfold: the two who are in charge there "finish each other's sentences".
+Salla drew four maps for the Empire (marsh, wood, plains, coast) and refused the fifth. Her sister Tansy lived in Eft Cove, cut on the ninth, and wrote on the
+door "THE KETTLE IS ON THE LEFT"; Tansy's daughter Limpet sails with nobody yet. Pip turned thirteen on the day of the siege. Snips cut a paper star for
+Pip, eight points and one of them longer, learned to swim, and asks about the Emperor: "What if I like him?" Brindle will tell the truth at the Hill:
+"I shall say it out loud, in front of it." The song that was used for wrapping is four notes (G B D G), the same as the old mill tune: it is the Folder's
+humming. Scissors pricked every star. Fourth order: a round piece of sea that goes in and out. "I have tried bellows. E. S." and "Do not spill it." The
+great shears closed on *The Good Faith* (nine thousand nails), got a notch and got nothing. In a far room somebody very large turned the notch in the
+lamplight, wanted to hear about the small scissors with the round tips, and said "...Say that again." The pieces so far: a shape of marsh, a hand of
+wood, a face of city, no breath. The front half of the ship went home with Mr. Splice; Caulk built her up again as *The Good*. Admiral Tinsnip is
+on dry land, in The Dry Newt, and happy. The party has the nameboard "FAITH", and `starfold`, which hums. Salla's coin (`truecoin`): "If I ever tell you
+that I do not need to know what a thing is for, put that on the table." They wake up on the shore of Ashfold.
+
+## 12. Chapter 4 in detail: Salt and String
+
+**In one breath.** The Queen's coach came to Saltwhistle and she went aboard an iron ship. The town lives on knots, nets and not asking. The one captain
+who will follow her is the one who drew the Empire's maps. It is the middle of the story, and the first time that the big shears do not get what they came for.
+
+**New to play.** You sail. The Cutting Sea is an open map, the party is on board *The Good Faith*, and islands, wrecks and foes lie all over it.
+Fights at sea are on deck. **Salla Mander** joins (bow, Paper).
+
+| Story quest | What happens |
+|---|---|
+| Where the Land Stops | Over the coast road to Saltwhistle. The Queen left two days ago. Red thread lies across the harbour mouth. Nobody saw anything. |
+| Paid in Advance | "S. Mander" is Salla, captain. She says that she never asked what the maps were for. Then she says that she did ask: how much. |
+| The Harbour Chain | Through the Whistling Caves to the winch that holds the chain. The drowned crew walk there. Boss: the Bosun. Salla joins. |
+| Seven Ducks | The Queen has been throwing bottles overboard, each with a duck in it. Three islands, three ducks, one heading. Boss: the sea serpent. |
+| The Straight Line | Aboard the iron ship. Admiral Tinsnip hates waves and is afraid of rust. The Queen has gone ashore already, in the burnt land. Fourth order. |
+| The Fourth Day | A night with no stars in it. **Octavo** is tied to the tide and pulls. The big shears come up. Salla steers her own ship between the blades. |
+
+**The fourth order:** the place in the middle of the sea where the tide goes in and out, like breathing. "It must go in and out. I have tried bellows. E. S."
+**The turn:** the shears close on *The Good Faith* and jam. The piece is not cut. The ship is in two halves, the blades have a notch, and the Emperor asks
+for the first time: "Who was on that ship?" The party comes ashore in Ashfold on a piece of deck.
+
+**People.** Bollard (harbour mistress), Brine (inn, The Dry Newt), Twill (sailmaker, folding table), Caulk (shipwright, forge), Dipper (chowder, kettle),
+Halfpenny (shop, cousin of Miss Tuppence), Wick (lighthouse), Limpet (eleven, Salla's niece), Mr. Splice (first mate), Mr. Rule (customs, a ruler), Tock.
+
+**Foes.** Empire: deckhand, hook diver, net man. Animals: shark, gull, crab. Old and paper: drowned sailor, lantern fish, tide drake, siren.
+Rare: Old Blue, the White Fin, the Ferryman. Great: Bosun, sea serpent, Old Glim, Master Gunner, Admiral Tinsnip, Octavo, and the Kraken.
+
+**Side stories.** The Thursday Boat (a widow on the quay, a husband in the drowned crew); The Light That Looks Back; Scissors Sink (Snips learns to
+swim); Red Sails; The Island That Moved; The Crab Court; What Is in the Chowder; Race the Gull; The Knot; Nearly Twelve (Limpet and Pip); True North
+(Salla gives the money back, one family at a time).

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a1233">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Frog Knight | Frog Federation</title>
+<meta name="description" content="Frog Knight is a free role-playing game. Frogland is made of folded paper, and the Scissor Empire is cutting it to pieces. Explore, fight with good timing, level up and forge your own armour.">
+<link rel="canonical" href="https://frogfederation.ca/frog-knight/">
+<meta property="og:title" content="Frog Knight | Frog Federation"><meta property="og:description" content="A folded land. An empire of scissors. One small knight.">
+<meta property="og:url" content="https://frogfederation.ca/frog-knight/"><meta property="og:image" content="https://frogfederation.ca/frog-knight/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/frog.svg" type="image/svg+xml">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="game" aria-label="Frog Knight"></canvas>
+<canvas id="pic" width="320" height="180" aria-hidden="true"></canvas>
+<div id="ui">
+  <div id="hud" hidden>
+    <div id="party"></div>
+    <div id="trackbox" hidden><i id="compass" hidden></i><div id="track"></div></div>
+    <button id="menu-btn" aria-label="Menu"><i></i><i></i><i></i></button>
+    <div id="race" hidden><u><i></i></u></div>
+    <div id="prompt" hidden></div>
+    <button id="use"><b></b></button>
+    <div id="stick" hidden><i></i></div>
+  </div>
+  <div id="fight" hidden>
+    <div id="order"></div>
+    <div id="foes"></div>
+    <div id="picks"></div>
+    <div id="fname"></div>
+    <div id="fsay"></div>
+    <div id="hint" hidden></div>
+    <div id="cmd" hidden></div>
+    <div id="courage"></div>
+    <div id="heroes"></div>
+  </div>
+  <div id="nums" aria-hidden="true"></div>
+  <div id="place"></div>
+  <div id="talk" hidden role="dialog" aria-live="polite">
+    <div id="talk-face"></div>
+    <div id="talk-box"><b id="talk-name"></b><p id="talk-text"></p><div id="talk-answers"></div><i id="talk-go"></i></div>
+  </div>
+  <div id="wins"></div>
+  <div id="toasts" aria-live="polite"></div>
+</div>
+<div id="load"><h1>Frog Knight</h1><u><i></i></u><small>Folding the paper</small></div>
+<div id="bad" hidden><h2>This game needs WebGL 2</h2><p>Your browser cannot draw it. Try a newer browser, or turn on graphics acceleration in its settings.</p><a href="../games/">Back to the games</a></div>
+<div id="rotate" hidden><i>⟳</i><p>Turn your phone sideways to play.</p><button id="rotate-ok">Play anyway</button></div>
+<div id="safe"></div>
+<script src="../shared/ff-profile.js"></script>
+<script src="../shared/ff-audio.js"></script>
+<script src="js/core.js"></script>
+<script src="js/heroes.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/foes.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/map.js"></script>
+<script src="js/tale.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ch1.js"></script>
+<script src="js/ch1-tale.js"></script>
+<script src="js/ch2.js"></script>
+<script src="js/ch2-tale.js"></script>
+<script src="js/ch3.js"></script>
+<script src="js/ch3-tale.js"></script>
+<script src="js/ch4.js"></script>
+<script src="js/ch4-tale.js"></script>
+<script src="js/pix.js"></script>
+<script src="js/art-folk.js"></script>
+<script src="js/art-foes.js"></script>
+<script src="js/art-beasts.js"></script>
+<script src="js/art-things.js"></script>
+<script src="js/art-ui.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/ch2-look.js"></script>
+<script src="js/ch3-look.js"></script>
+<script src="js/ch4-look.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

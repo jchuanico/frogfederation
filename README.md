@@ -43,6 +43,10 @@ Hop a frog past 20 landmarks in Peterborough, Whitby, Toronto and Ottawa, in 3D 
 A ride-along arcade shooter: monster frogs invade Ontario, five missions and five giant bosses, for one
 or two players: [`war-of-the-warts/`](war-of-the-warts/), https://frogfederation.ca/war-of-the-warts/
 
+### Frog Knight
+A story role-playing game: a folded paper land, the Scissor Empire, levels, talents and crafting. Chapters 1 to 4 of 8:
+[`frog-knight/`](frog-knight/), https://frogfederation.ca/frog-knight/
+
 ### Making more games
 [`docs/GAME_DEV_GUIDE.md`](docs/GAME_DEV_GUIDE.md) is the playbook for new Frog Federation games,
 and the `game-dev` Claude Code agent ([`.claude/agents/game-dev.md`](.claude/agents/game-dev.md))
