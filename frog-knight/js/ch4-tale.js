@@ -882,7 +882,7 @@ snips: We have got her shoes. I tied them.
 @cam me
 @done fourthday
 @set ch4done
-@picture broken
+@picture shore4
 * They found the ship's biscuits, and one kettle. They sat in a row on the edge of a new country, and looked back at the sea, which went in, and out, and in, and out, and nobody had cut it.
 * On the inside of a tinkerer's hat there was a paper star with eight points, one longer than the rest. It was soaked through. He had put it on a stone to dry.
 @picture none
