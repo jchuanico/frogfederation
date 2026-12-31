@@ -298,6 +298,12 @@ sedge: That bell has not said come home in thirty years, and they came home. You
 brindle: We hung a piece of metal on a hook, Granny.
 sedge: That is all anybody ever does, dear.
 @done bell
+pip: And the animals, Granny! They have all got red thread on, and when it breaks they go nice again.
+* Granny Sedge puts down her spoon. She does not often put down her spoon.
+sedge: Red thread. A tailor's first stitches are red, and big, and ugly, because they are not meant to stay. They hold a thing where you want it until you have finished with it.
+sedge: My grandmother had a story about a reel of red thread that never ran out. Whatever you tied it to could not leave you. She said it was the saddest thing that anyone ever made. I always thought that she meant the thread.
+brindle: Then we ought to cut it.
+sedge: What do you think you have been doing all week, dear? They get up and they go home. That is not fighting. That is untying knots with a stick.
 sedge: Now the rest, and it is not good. Rushlight came by the east path. There is a camp. And there are steel pegs in the ground, all through the marsh, with string between them.
 pip: Like when you mark out a shed.
 sedge: Like when you mark out a shed. They are not finished with us. They mean to take the whole marsh.
@@ -308,6 +314,10 @@ pip(happy): It is usually both!
 
 === c1.sedge3
 @song edge
+sedge: There is a dragon lying round my village hall.
+pip: She was cold.
+sedge: I did not say take it away. I said there is a dragon. Dill is sitting on her foot. I shall want the big needle, and the good paste.
+* She looks at the three of you for a while.
 sedge: You are walking like people who have won something and do not feel like it.
 ? What do you tell her?
 - We stopped the cut. The marsh is safe.
@@ -325,7 +335,8 @@ sedge: Keep the pieces, it says. Do not crease. So they are not throwing anythin
 sedge: Lilyhold, then. You will have to go through Mossgrove, and Mossgrove is a strange old wood. It talks. Lately it has been talking less.
 sedge: He would be proud. He would not say so. He would say: that was adequate, and then he would go outside and blow his nose.
 @picture road
-* The next morning, before the mist was gone, three frogs walked out of Reedwick with a letter. An old mill bell rang behind them, and it kept ringing until they could not hear it any more.
+* The next morning, before the mist was gone, three frogs walked out of Reedwick with a letter. An old mill bell rang behind them, and a dragon with a patched wing lay across the road like a gate, and lifted her tail to let them through.
+* The bell kept ringing until they could not hear it any more.
 @picture none
 @set ch1done
 @end ch1
@@ -573,10 +584,42 @@ corporal: Halt! Nobody comes in while we are measuring. If the measuring goes wr
 brindle: It is not empty. I know how that sounds. But empty has a feeling, and this has a different one. It feels like a page.
 @end
 
+=== thread1
+* Something snaps. It is a very small sound, for what it does.
+* A red thread drops into the grass. One end was tied round the creature's neck. The other end goes up and away over the trees, as thin as a hair, towards the east.
+* The creature looks at its feet, as if it had just been given them back. It looks at you. Then it goes home, very fast.
+@if with:pip
+pip: Did you see that? It was not angry at all. It was TIED. Somebody was doing the being angry FOR it.
+@else
+* So that is how they do it. It was never angry with you. It was on a string.
+@end
+@set sawthread
+@toast Beat a creature on a red thread, and you set it free.
+
 === c1.rare
 @toast A rare one! They come back after a while, and so does what they carry.
 === c1.grumble
-* Old Grumblegill sinks, grumbling, to the bottom of his lake. One eye stays open. He looks almost pleased. Nobody has bothered to fight him properly in years.
+* Old Grumblegill sinks, grumbling, to the bottom of his lake. One eye stays open. There is a steel hook lying on the shore with a red thread through it, and for the first time this summer nobody is fishing for him.
+* He looks almost pleased. Nobody has bothered to fight him properly in years.
+=== c1.troll
+* The thread snaps. The troll sits down on his own bridge and looks at the sign in his hand.
+troll: Toll?
+? Well?
+- Here. One button.
+  * He holds it up to his lamp for a long time. Then he gives you three back. You do not think that he has understood tolls.
+- There is no toll. You are free.
+  troll: Free.
+  * He turns the sign round, finds a bit of chalk behind his ear, and writes on the back: TOLL, FREE. He is very pleased with it.
+pip: What were you even guarding? There is no river here!
+troll: Was a river. Under my bridge. They cut it out. Bridge was left, so I took the bridge.
+troll: Then thread. Thread says, stand. I stand. Thread says, hit. I hit.
+troll: Thread never says, sit.
+* He sits. He does it slowly, and with his whole heart.
+=== c1.trollchat
+troll: Sit. It is good. You try.
+@if with:brindle
+brindle: I have been told to sit still my whole life, and nobody ever made it sound like that.
+@end
 
 // ----------------------- side stories -----------------------
 === c1.tock1
@@ -655,6 +698,33 @@ farmer: They are back! Well, I can see them. They will be back by tomorrow.
 farmer: And there are FOUR of them. Look at that. You lose three, and you get four. That is not how it usually goes, is it?
 farmer: Here. Old shells. They grow out of them and leave them by the door, all in a row. Given, never taken, that is the rule.
 @done snails
+=== c1.loose1
+farmer: You have seen it too, then. The red thread.
+farmer: There was a wolf who used to sit by my gate in the evening. Not for the snails. For the company. She walked past yesterday with a string on her neck, and she did not know me.
+farmer: They have done it to all of them. The boars, the birds. There are things out there with threads on that I thought were only in stories. My gran used to frighten me with that troll!
+? What can we do?
+- When we beat them, it snaps.
+  farmer: Then beat them kindly. If there is a way to do that. I think that there is, and I think you do it.
+- Who is holding the other end?
+  farmer: Somebody who is a long way off and never lets go. That is all I know about string.
+@quest loose
+=== c1.loosewait
+farmer: I leave the gate open now. In case.
+=== c1.loose2
+farmer: Shh. Do not turn round. Do it slowly.
+@bring wolfie 24 81 w wolf*
+@cam wolfie
+@emote wolfie heart
+* There is a wolf by the gate. She has a bald ring round her neck where something was tied. She is sitting exactly where a wolf would sit if she had sat there every evening for years.
+@cam me
+farmer: There you are. There you are, old girl. You are late.
+* Shelby is not crying. It is only that the wind is in the wrong direction, and that there is no wind.
+farmer: I found this in her fur. I do not want it in the house. But you might make something better of it than they did.
+@done loose
+=== c1.wolfie
+* The wolf puts her chin on your boot. It seems that this is your job now.
+=== c1.ravenhome
+* The raven has a button in its beak. It puts the button down on your foot, and looks at you as if to say: we are even.
 === c1.shelbychat
 farmer: I named the little one {me}. It is the slowest of the lot, but it does not stop.
 
@@ -889,7 +959,7 @@ brindle: That is Sister Hazel's hand. May we look for the rest?
 @end
 * Brindle reads it twice. Then she folds it very small.
 
-=== c1.chapelshut
+=== c1.stairshut
 * Cold air comes up the stairs. Under it, very quietly, somebody is crying.
 pip: Not to be a baby about it. But is there a grown-up?
 * You remember the singing you heard in the big room.
@@ -906,14 +976,16 @@ brindle: Paper, both of us, and I have no scissors. {me}, that will have to be y
 === c1.damp2
 @song chapel
 * The water comes down like rain. In the middle of it there is a small, wet, ordinary light.
+* A red thread floats on the water, snapped. Somebody had wound it round and round her wrist, the way you tie up a boat.
 brindle: Sister Hazel. I am Brindle, of the Hill. I am sorry it took so long. I was sent.
-damp: You are late.
+hazel: You are late.
 brindle: Thirty years.
-damp: I kept it polished.
+hazel: I kept it polished.
 brindle: I can see that. It is beautiful. You can go off duty now, Sister. We have the door.
 * The light looks at her for as long as it takes to be sure. Then it goes up through the ceiling, quite slowly, like someone climbing the stairs after a long day.
 * There is a chest on the shelf. The label says: Mill bell. Please return.
 pip: She waited. The whole time. Because nobody told her she could stop.
+brindle: And then they found her down here, the saddest thing in the marsh, and they put a string on it. They did not even have to make her cry.
 brindle: Yes. We are a very obedient order.
 @set d.damp
 === c1.diaryread
@@ -953,6 +1025,7 @@ brindle: It is strange. I expected them to be cruel. This is only neat.
 === c1.camp
 @song empire
 * Every tent is the same distance from the next. Every rope is tied with the same knot. A guard is running from place to place with a very long ruler, saying: oh no, oh no, oh no.
+* Behind the tents there is a pen. Wolves, boars, a thing with too many wings. None of them makes a sound. A red thread goes up from every neck into the evening, and all the threads go the same way.
 pip: Told you.
 brindle: There are cages. {me}, those are our people.
 === c1.edgeshut
@@ -1010,20 +1083,92 @@ nick: Stand aside.
 @battle nick
 === c1.nickend
 @song edge
+@bring nick 15 11 s nick
+@cam nick
 * Sergeant Nick sits down in the grass. One of his blades hangs loose. The cutting order is lying between you in two pieces.
 nick: It is torn. Look at that. It is not even straight.
 nick: I heard her, you know. The one on the swing. She was counting. I waited for her to finish. I thought that was, I thought it was correct of me.
 * He gets up. He does it slowly, in the proper order, one part after the other. He takes off his badge and looks for somewhere to put it. In the end he gives it to you.
+@song none
+* Behind him, in the white, where there is nothing at all, something red goes tight.
+@sound snap
+@shake 1
+nick: No. That is not, no. I have not asked for that. I have not filled in the form for that!
+nick: Get behind me. That is an order. That is a, please. Get behind me.
+@sound unfold
+@picture quire
+* It comes out of the white like a letter out of an envelope. Flat, at first. Then it unfolds. And it goes on unfolding.
+* She is older than the marsh. The Folder made her on the first morning, to find out if paper could fly. There is writing all over her, very small, in a hand that nobody can read any more.
+* There is a steel needle through her harness, and a red thread through the needle, and nobody at all is holding the other end.
+@picture none
+@set quirehere
+@sound growl
+@shake 2
+@song boss
+nick: That is a Quire. A first-day dragon! There are seven of them, they are in all the books. They are not for this. They are not FOR anything.
+brindle: Look at her eyes. She is not angry. She is asking.
+pip: She is as big as the HALL.
+nick: Never mind the dragon. The thread. Cut the thread!
+? How?
+- Along the line?
+  nick: No. Crooked. As crooked as you can.
+- Are you helping us?
+  nick: I am standing next to you. I do not know what that is called.
+  pip: It is called helping.
+brindle: Breathe in, everyone. And out. There. You are all in one piece again. Now.
+@heal
+@battle quire
+=== c1.quireagain
+@song boss
+* She is still there. She has not moved. The thread has not let her.
+brindle: We came back. Hold on. Hold on, we came back.
+@heal
+@battle quire
+=== c1.quireend
+@song bellsong
+@bring quire 18 12 s quire*
+@bring nick 13 12 e nick
+@cam quire
+* The needle goes first. It rings like a bell when it breaks. Then the thread, all of it, runs away through the grass and back into the white, like a snake that has been found out.
+* Nobody moves.
+quire: What morning is it?
+* It is not a loud voice. It is the sound of somebody turning to the first page.
+? Tell her
+- It is evening, actually.
+  quire: Already? I only closed my eyes.
+- I have lost count.
+  quire: So have I. It is a good sign, I think. It means that there have been a lot of them.
+quire: I was made on the first one. I remember the hands. They were warm, and they were not at all sure about the left wing.
+* She opens the left wing. There is a long tear in it.
+brindle: I can mend that. Not today. But I can.
+quire: The one with the thread did not come himself. It came alone, through the dark, and it tied itself. And all the time that it pulled, it was saying something. Do you know what it said?
+quire: It said: stay.
+pip: That is a weird thing for a bad guy to say.
+quire: Yes. I thought so too.
+@cam nick
 nick: There will be others after me. The Hedger is already in the wood. He does not use a line. He cuts what he thinks is pretty.
 nick: I am going to walk home and ask somebody a question. I expect that I shall be put in a cage.
-@send nick 15 8 n
+* He stops in front of the dragon, and salutes. She lowers her head, very gravely, until the two of them are the same height.
+@send nick 11 10 n
+@cam me
 * He walks away along the edge, exactly one step from it, very straight.
 brindle: I wanted to hate him. I had it all ready.
 pip: I still do. A bit. Is that all right?
 brindle: That is quite all right.
+quire: I cannot carry anybody yet. But I can walk, and I can smell soup.
+* She folds the smallest corner of her wing back and forth until it comes away, and puts it in your hand.
+quire: When the wing is whole, find a wind, and hold that up in it. I will know the fold. I will come.
 @give order1 1
+@give dragonfold 1
 @away nick
 @toast The marsh is safe. Go home to Granny Sedge.
+=== c1.quirehome
+quire: Your village smells of onions and worry. I like it very much.
+@if d:dotted
+quire: There were seven of us, one for each day of the first week. I could hear the others, on the thread. They are all still pulling.
+@else
+quire: The old one has gone to find her biggest needle. She asked if I was allergic to soup.
+@end
 
 // ======================= FIREFLY HOLLOW =======================
 === c1.hollowin
@@ -1041,6 +1186,7 @@ pip: There! Button! And there is another one. It is a TRAIL.
 @song hollow
 * Mossback sits down with a bump, and pulls in his head, and a very small voice comes out of a very large shell.
 damp2: Not. The. Suns.
+* The red thread lies on the moss. It had been tied under his chin, in the one place where he could never have reached it.
 * Behind him there is a hollow full of moss, and in the moss are Mrs. Buttonby's brass buttons, all of them, polished. On every button sits a firefly.
 brindle: Oh, for goodness' sake. It is a nursery.
 pip: They were cold. He made them little suns. We hit him and he was making them little SUNS.
@@ -1050,4 +1196,4 @@ pip: They were cold. He made them little suns. We hit him and he was making them
 - Say sorry.
   * You say it. It takes a while to arrive. Then something heavy and warm is put in your hand.
 `);
-globalThis.FK.addCast({ damp2: ['Mossback', 'mossback'] });
+globalThis.FK.addCast({ damp2: ['Mossback', 'mossback*'], troll: ['The bridge troll', 'troll*'], quire: ['Quire', 'quire*'], wolfie: ['A wolf', 'wolf*'], hazel: ['Sister Hazel', 'damp*'] });

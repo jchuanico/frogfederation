@@ -26,6 +26,8 @@
     limb(a, b, ra, rb, col, o) { const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.ceil(l / Math.max(0.7, Math.min(ra, rb) * 0.6))); for (let i = 0; i <= n; i++) { const t = i / n; this.ball(a.map((x, j) => x + (b[j] - x) * t), ra + (rb - ra) * t, col, o); } return this; }
     /** A curved line through points. */
     rope(pts, ra, rb, col, o) { const n = 16, P = (t) => { const s = t * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(s)), f = s - i, a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)]; return [0, 1, 2].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * f + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * f * f + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * f * f * f)); }; let l = P(0); for (let i = 1; i <= n; i++) { const q = P(i / n); this.limb(l, q, ra + (rb - ra) * (i - 1) / n, ra + (rb - ra) * i / n, col, o); l = q; } return this; }
+    /** A flat sheet with three corners and sharp edges: paper. tex gets how near each corner a dot is. */
+    tri(a, b, c, col, o) { const v = [a, b, c].map((q) => this.at(q)); this.p.push({ k: 3, v, c: [0, 1, 2].map((j) => (v[0][j] + v[1][j] + v[2][j]) / 3), col, g: this.g, ...o }); return this; }
     /** Dots painted straight onto the picture at a place in space: rows of letters, each a colour. */
     stamp(c, rows, cols, o = {}) { this.p.push({ k: 9, c: this.at(c), rows, cols, face: o.face ? ap(this.m, o.face) : null, ...o }); return this; }
   }
@@ -38,6 +40,16 @@
     const w = o.w, h = o.h, n = w * h, foot = o.foot ?? 3, S = o.scale || 1, P = o.pitch ?? 0.36, cp = Math.cos(P), sp = Math.sin(P), yw = o.yaw || 0, cy = Math.cos(yw), sy = Math.sin(yw), cx = (o.cx ?? w / 2), Z = new Float32Array(n).fill(-1e9), G = new Int16Array(n).fill(-1), C = new Float32Array(n * 3), N = new Float32Array(n * 3), L = new Float32Array(n), E = new Float32Array(n), RA = new Array(n), turn = (v) => [v[0] * cy + v[1] * sy, -v[0] * sy + v[1] * cy, v[2]];
     const R = [1, 0, 0], U = [0, -sp, cp], T = [0, cp, sp], stamps = []; const jit = (x, y) => { let q = Math.imul(x + 311, 374761393) ^ Math.imul(y + 97, 668265263); q = Math.imul(q ^ (q >>> 13), 1274126177); return ((q ^ (q >>> 16)) >>> 0) / 4294967296; };
     model.p.forEach((p, id) => {
+      if (p.k === 3) {
+        const [a, b, c] = p.v.map((q) => { const k = turn(q).map((x) => x * S); return [k[0] + cx, h - foot - (k[1] * U[1] + k[2] * U[2]), k[1] * T[1] + k[2] * T[2]]; }), A = turn(p.v[0]), B = turn(p.v[1]), D = turn(p.v[2]), e = B.map((x, j) => x - A[j]), f = D.map((x, j) => x - A[j]), ar = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (Math.abs(ar) < 0.4) return;
+        let nw = norm([e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]); if (nw[1] * T[1] + nw[2] * T[2] < 0) nw = nw.map((x) => -x); const rp = ramp(p.col), pad = 0.35 / Math.sqrt(Math.abs(ar));
+        for (let y = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))); y <= Math.min(h - 1, Math.ceil(Math.max(a[1], b[1], c[1]))); y++) for (let x = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))); x <= Math.min(w - 1, Math.ceil(Math.max(a[0], b[0], c[0]))); x++) {
+          const X = x + 0.5, Y = y + 0.5, k1 = ((X - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (Y - a[1])) / ar, k2 = ((b[0] - a[0]) * (Y - a[1]) - (X - a[0]) * (b[1] - a[1])) / ar, k0 = 1 - k1 - k2; if (k0 < -pad || k1 < -pad || k2 < -pad) continue; const z = a[2] * k0 + b[2] * k1 + c[2] * k2, i = y * w + x; if (z <= Z[i]) continue;
+          let col = rp, em = p.glow || 0, sh = 0; if (p.tex) { const m = p.tex([k0, k1, k2], nw, x, y); if (m !== undefined && m !== null) { if (typeof m === 'number') sh = m; else if (m.skip) continue; else { col = ramp(m.col || m); if (m.glow !== undefined) em = m.glow; } } }
+          Z[i] = z; G[i] = p.g; N[i * 3] = nw[0]; N[i * 3 + 1] = nw[1]; N[i * 3 + 2] = nw[2]; E[i] = em; L[i] = sh + (p.lift || 0); RA[i] = col;
+        }
+        return;
+      }
       const c = turn(p.c).map((x) => x * S), u0 = c[0], v0 = c[1] * U[1] + c[2] * U[2], t0 = c[1] * T[1] + c[2] * T[2]; if (p.k === 9) { stamps.push([p, u0, v0, t0]); return; }
       const ax = [0, 1, 2].map((j) => turn([p.m[0][j], p.m[1][j], p.m[2][j]])), sc = ax.map((a) => Math.hypot(...a) || 1), A = ax.map((a, j) => a.map((x) => x / sc[j])), r = p.r.map((x, j) => Math.max(0.35, x * sc[j] * S)); // local axes and sizes in turned space
       const qu = A.map((a, j) => a[0] / r[j]), qv = A.map((a, j) => (a[1] * U[1] + a[2] * U[2]) / r[j]), qt = A.map((a, j) => (a[1] * T[1] + a[2] * T[2]) / r[j]); const ext = p.k === 0 ? 1 : 1.0; const eu = p.k === 0 ? Math.hypot(...A.map((a, j) => a[0] * r[j])) : A.reduce((s, a, j) => s + Math.abs(a[0] * r[j]), 0) * ext, ev = p.k === 0 ? Math.hypot(...A.map((a, j) => (a[1] * U[1] + a[2] * U[2]) * r[j])) : A.reduce((s, a, j) => s + Math.abs((a[1] * U[1] + a[2] * U[2]) * r[j]), 0), fz = (p.fuzz || 0) * S;

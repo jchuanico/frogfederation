@@ -89,7 +89,7 @@
 
   /* ---------------- finished pictures ---------------- */
   /** Which way a picture looks: only south, east and north are painted; west is east in a mirror. */
-  const YAW = { s: 0, e: 1.02, n: PI }; Art.BIG = new Set(['mossback', 'grumblegill', 'snipjack', 'damp']);
+  const YAW = { s: 0, e: 1.02, n: PI }; Art.BIG = new Set(['mossback', 'grumblegill', 'snipjack', 'damp', 'troll', 'quire']); const HUGE = new Set(['quire']); /** A name without its star: 'wolf*' is a wolf without the red thread. */ Art.base = (n) => (n[n.length - 1] === '*' ? n.slice(0, -1) : n); Art.big = (n) => Art.BIG.has(Art.base(n)); Art.loose = false;
   /** How many pictures a movement has, and how fast it runs (pictures a second). */
   Art.STEPS = { idle: [2, 1.7], walk: [6, 11], talk: [2, 5], ready: [2, 2.4], swing: [3, 12], cast: [2, 4], hurt: [1, 1], guard: [1, 1], win: [2, 3], down: [1, 1], flat: [1, 1] };
   const FSTEPS = { idle: [4, 5], walk: [6, 10], ready: [4, 6], swing: [2, 7], hurt: [1, 1], wind: [2, 7], cast: [2, 5], talk: [4, 6], guard: [1, 1], win: [4, 6], down: [1, 1], flat: [1, 1] };
@@ -97,7 +97,7 @@
   /** The shapes of someone. look: 'weapon,armour' for the party; mood changes the face. */
   Art.model = (name, anim = 'idle', i = 0, look = '', mood = '') => {
     if (F[name]) { const L = Art.POSES[anim] || Art.POSES.idle, [w, a] = look.split(','); return F[name]({ ...L[i % L.length], ...(Art.MOODS[mood] || {}) }, w || undefined, a || undefined); }
-    const f = Art.FOES[name]; if (!f) throw new Error('nobody looks like ' + name); const [n] = FSTEPS[anim] || FSTEPS.idle, act = { ready: 'idle', talk: 'idle', win: 'walk', cast: 'wind', guard: 'idle', down: 'hurt', flat: 'hurt' }[anim] || anim; return f(anim === 'swing' ? i % 2 : (i % n) / n, act);
+    const f = Art.FOES[Art.base(name)]; if (!f) throw new Error('nobody looks like ' + name); const [n] = FSTEPS[anim] || FSTEPS.idle, act = { ready: 'idle', talk: 'idle', win: 'walk', cast: 'wind', guard: 'idle', down: 'hurt', flat: 'hurt' }[anim] || anim; Art.loose = Art.base(name) !== name; try { return f(anim === 'swing' ? i % 2 : (i % n) / n, act); } finally { Art.loose = false; }
   };
-  Art.frame = (name, anim, i, dir, look, mood) => { const big = Art.BIG.has(name), flat = anim === 'flat'; const m = Art.model(name, anim, i, look, mood); if (flat && F[name]) { for (const p of m.p) { p.c = [p.c[0], p.c[2] - 18, 3 - p.c[1] * 0.45]; if (p.m) p.m = [p.m[0], p.m[2], p.m[1].map((x) => -x * 0.45)]; } } return FK.Pix.render(m, { w: big ? 124 : 84, h: big ? 112 : 84, foot: big ? 28 : flat ? 26 : 14, yaw: YAW[dir] || 0, pitch: flat ? 0.9 : 0.36 }); };
+  Art.frame = (name, anim, i, dir, look, mood) => { const big = Art.big(name), flat = anim === 'flat'; const m = Art.model(name, anim, i, look, mood); if (flat && F[name]) { for (const p of m.p) { p.c = [p.c[0], p.c[2] - 18, 3 - p.c[1] * 0.45]; if (p.m) p.m = [p.m[0], p.m[2], p.m[1].map((x) => -x * 0.45)]; } } const huge = HUGE.has(Art.base(name)); return FK.Pix.render(m, { w: huge ? 156 : big ? 124 : 84, h: huge ? 158 : big ? 112 : 84, foot: huge ? 34 : big ? 28 : flat ? 26 : 14, yaw: YAW[dir] || 0, pitch: flat ? 0.9 : 0.36 }); };
 })(globalThis.FK);
