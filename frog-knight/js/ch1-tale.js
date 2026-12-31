@@ -889,6 +889,10 @@ brindle: That is Sister Hazel's hand. May we look for the rest?
 @end
 * Brindle reads it twice. Then she folds it very small.
 
+=== c1.chapelshut
+* Cold air comes up the stairs. Under it, very quietly, somebody is crying.
+pip: Not to be a baby about it. But is there a grown-up?
+* You remember the singing you heard in the big room.
 === c1.damp1
 @cam damp
 @song boss

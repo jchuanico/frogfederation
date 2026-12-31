@@ -33,10 +33,11 @@ void main(){ if(uMir<0.&&vP.z<.02) discard; float k=vK.x; vec3 n=normalize(vN), 
  vec2 t=vP.xy*${D}.; vec2 q=(k<.5||k>1.5&&k<2.5)?floor(t):floor(vT*${D}.); vec3 p=vP; float ao=1.;
  if(k<.5){ vec2 c=(q+.5)/${D}.; p.xy=c; float d=cut(c); if(d>0.){ o=vec4(paper(c,d)*1.05,1.); return; }
   int id=matAt(c); vec4 so=texture(uSoft,c/uSize); ao=1.-so.g*.62; float px=1./${D}.;
-  if(id==${FK.G.water}){ // water
+  bool pad=false; if(id==${FK.G.pads}){ vec3 pc=texture(uGC,vec3(crisp(t)/128.,float(id))).rgb; pad=pc.b>pc.g*1.02; }
+  if(id==${FK.G.water}||pad){ // water, also between the lily pads
    float sh=so.r, tm=uClock; vec2 fl=vec2(.05,.03)*tm; float a=texture(uNoise,c*.11+fl).r, b=texture(uNoise,c*.17-fl*1.3+.4).g, e=texture(uNoise,c*.43+fl*2.1).b; float rip=(a+b)*.5; vec3 wc=mix(uWat1,uWat2,smoothstep(.12,.85,sh+(rip-.5)*.35)); wc=mix(wc,wc*1.35,step(.5,fract((sh+rip*.5)*5.))*.12);
-   int up=0; for(int i=1;i<=7;i++) if(matAt(c-vec2(0.,float(i)*px))!=${FK.G.water}){ up=i; break; }
-   float foam=step(sh+(e-.5)*.12,.1+.035*S1(tm*1.4+a*9.)); vec3 w=lit(vec3(c,0.),vec3(0.,0.,1.),q,.2,shade(vec3(c,.05)));
+   int up=0; if(!pad) for(int i=1;i<=7;i++) if(matAt(c-vec2(0.,float(i)*px))!=${FK.G.water}){ up=i; break; }
+   float foam=pad?0.:step(sh+(e-.5)*.12,.1+.035*S1(tm*1.4+a*9.)); vec3 w=lit(vec3(c,0.),vec3(0.,0.,1.),q,.2,shade(vec3(c,.05)));
    vec2 off=vec2(e-.5,(a-b)*1.2)*.02; vec3 rf=mix(uSkyCol*1.1,uFogCol,.4)*.7; if(uRef>.5){ vec4 r=texture(uRefl,gl_FragCoord.xy*uScreen.zw+off); rf=mix(rf,r.rgb,r.a); }
    vec3 col=wc*w; col=mix(col,rf,.36+.12*rip); float gli=step(.735,texture(uNoise,c*.31+vec2(tm*.03,-tm*.02)).r*.55+e*.45)*(1.-foam); col+=uSunCol*gli*.35; col+=vec3(.8,.95,1.)*w*foam*.5; if(up>0&&up<6) col=mix(vec3(.10,.075,.07),col,up<4?0.12:.55)*(up==5?1.5:1.); 
    o=vec4(haze(col,p,0.),1.); return; }
