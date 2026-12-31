@@ -1,0 +1,137 @@
+# Frog Knight: the plan for the whole game (spoilers!)
+
+A story role-playing game: the party, turns and big feelings of a classic Japanese RPG, with the open zones, quest
+boards, coloured loot, trades and talents of an online world. One player, about **30 hours**, no grinding.
+Look: **lit pixel art in a 3D paper world**. All names, art, words and music are our own.
+
+## 1. The idea in one breath
+
+Frogland is a world **folded out of one sheet of paper**. The Scissor Empire is cutting it up. Rock beats scissors,
+so somebody has to wake the Stone. But who put the Stone to sleep? *Paper covers rock.* We did.
+
+## 2. The world
+
+* **The First Sheet.** In the beginning the Folder folded a blank sheet into hills, rivers and frogs. The fold lines in
+  every living thing glow faintly: **crease-light**. Folding magic bends those lines.
+* **The Three Hands.** The Folder had three helpers and best friends: **Stone** held the sheet still, **Paper** became
+  the land and its folk, **Scissors** cut the edges true. When they disagreed they played *rock, paper, scissors*, so
+  nobody could ever rule. Then one day the Folder went away, and nobody knows why.
+* **Being cut.** Nobody dies. Folk who are cut go flat and still, like a picture: **a Flat**. Their crease-light is asleep.
+* **The White.** Where the Empire has cut out a piece of land there is nothing: clean white, no wind, no sound.
+* **The Scissor Empire** lives beyond the Tin Mountains. Its people are scissors, shears, clippers and pins. Most of them
+  are tailors, barbers and gardeners who have never hurt anyone. **Emperor Shear** rules them.
+
+### The secret (Chapter 6)
+Stone did not leave. Long ago Queen Ninefold of the frogs was winning the game, and to stay the winner she
+wrapped Stone up in a thousand folds and never let go. The holy **Wrapped Hill** where frogs pray is his prison. With no
+Stone to stop them, nothing could stop Scissors. The war is the frogs' fault too.
+
+### The other secret (Chapter 8)
+Emperor Shear was the Folder's own pair of scissors, the first friend paper ever had. Left alone, he waited a thousand
+years. He is cutting out the most beautiful pieces of the world to make a **paper figure of the Folder**, because he misses
+them. The Folder is not coming back: they folded *themselves* into the world. Every crease-light is a little of them.
+Everyone he cut was the friend he was looking for.
+
+### The ending
+You do not kill the Emperor. You break the Great Picture, win one last round of rock, paper, scissors, and then
+he helps you put the world back. The seams are mended with gold thread, and they show. The three play their game again.
+
+## 3. The party (three fight, everyone learns)
+
+| Who | What they are | Role | Kind | Heart of the story |
+|---|---|---|---|---|
+| **You** (default Fenn) | squire of Reedwick, then Frog Knight | sword and shield | Scissors (sword) | What is a knight for, if not winning? |
+| **Pip** | tree frog tinkerer, "nearly thirteen" | slingshot, bombs, gadgets | Rock | Wants to fix everything. Has to learn that some things you mend, not fix. |
+| **Brindle** | sister of the Folded Lily | healer, folding magic | Paper | Knows the secret of the Wrapped Hill and is afraid to tell. |
+| **Snips** | a runaway pair of safety scissors | fast, tricks, steals | Scissors | Round tips, never been allowed to cut. Wants to be good at something other than cutting. |
+| **Salla Mander** | newt captain | bow, wind and water | Paper | Sold maps to the Empire. Did not ask what for. |
+| **Cobble** | a pebble, child of Stone | takes the blows, slow and huge | Rock | Has waited for its father for a thousand years, and is not angry. That is the hard part. |
+
+Others: **Sir Oswin Croakley** (your old teacher, last of the Lily Guard, made a Flat at the end of the prologue),
+**Queen Lilavere** (young, brave, does not know what her family did), **Marl** (blacksmith of Reedwick), **Granny Sedge**
+(kettle, knows everything), **Tock** (a snail who carries the mail and turns up everywhere), **Emperor Shear**.
+The Empire's captains are **the Edges**: Sergeant Nick, the Hedger, General Pinking, Admiral Tinsnip, the Thinning
+Twins, Lord Rust, Baron Trim.
+
+## 4. Eight chapters
+
+| # | Name | Place | Levels | What happens | Edge / big boss |
+|---|---|---|---|---|---|
+| 0 | The Longest Morning | Reedwick | 1 | Squire's day. The Empire comes. A strip of the marsh is cut away. Croakley saves you and becomes a Flat. | (cannot win) |
+| 1 | The Edge of the Marsh | Reedwick, Lilymarsh, Old Mill, Sunken Chapel | 1-6 | Pip and Brindle join. You find out what the Empire takes and get the marsh its mill bell back. | Sergeant Nick |
+| 2 | The Whispering Folds | Mossgrove, tree city of Canopy | 6-11 | The forest is being trimmed into neat shapes and its voices are going quiet. Snips joins; nobody trusts them. | The Hedger |
+| 3 | A Crown of Creases | Parchment Plains, capital Lilyhold | 11-16 | You are knighted. Ball, spies, siege. The capital is cut in half and the Queen is taken. | General Pinking |
+| 4 | Salt and String | Saltwhistle Coast and islands | 16-21 | A ship! Salla joins. Chase the Queen across the Cutting Sea. The Empire's maps are signed by Salla. | Admiral Tinsnip |
+| 5 | Ashfold | burnt desert | 21-26 | Paper's one fear is fire. Old letters tell of the Three Hands. | The Thinning Twins |
+| 6 | Paper Covers Rock | Wrapped Hill, Stoneroot | 26-31 | Brindle tells the truth. Unwrap the Stone. Cobble joins. He is awake, and he is hurt. | Lord Rust, then Stone |
+| 7 | The Tailor's City | Tin Mountains, Shearhold | 31-36 | Undercover among ordinary scissors who fold their children to sleep. Free the Queen. | Baron Trim |
+| 8 | The White | the Great Picture | 36-40 | Walk into the nothing over a bridge of everyone's own creases. | Emperor Shear, the Great Picture |
+| | Gold Thread | everywhere | 40 | The mending, goodbyes, and side stories that only open now. | |
+
+Each chapter has a town with a forge, folding table, kettle, shop and quest board; one big zone; two or three
+dungeons; about 5 story quests, 7 side quests, 3 rare foes and 1 world boss.
+
+## 5. Battles
+
+Turn by turn, three heroes against up to five foes, in the place where you met them.
+
+1. **Rock, paper, scissors.** Every foe and every blow has a kind. The winning kind does **x1.5** and pulls open one
+   **fold** of the foe's guard; the losing kind does **x0.6**. With no folds left the foe is **crumpled**: it misses its next turn and
+   takes **x1.6**.
+2. **Tap in time.** A ring closes as a blow lands. A good tap adds a quarter, a perfect one half and opens a second fold. The same
+   ring lets you block: 30% or 60% off. A setting taps for you ("steady hands").
+3. **Ink** pays for skills. A plain attack gives ink back, so there is always something good to do.
+4. **Courage**, one bar for the team, fills from good taps and crumpled foes. When full, anyone may make their **Grand Fold**.
+5. Foes show what they are about to do when it is a big one. Guard, crumple it, or take it.
+6. Bosses change kind, and say so.
+
+No random fights: foes walk about where you can see them. Touch one from behind for a head start. Foes five
+levels below you just run away and drop what they carried. Losing costs nothing: try again, or go back to the last lily pond.
+
+## 6. Growing
+
+* Levels 1 to 40. The whole party learns from every fight, also those who sat it out. Experience shrinks for foes below your level
+  and grows for foes above it, so doing the story and about half of the side quests keeps you level.
+* A skill every few levels, and a **talent** at levels 3, 6, 9...: one of two. Change them for free at any lily pond.
+* **Weapon, armour, charm.** Colours: plain (white), fine (green), rare (blue), royal (purple), legend (orange). Weapons and
+  armour show on the hero.
+* **Trades.** *Forge* (weapons, armour), *Folding table* (charms), *Kettle* (food, potions). Materials come from reeds, ore, herbs and
+  silk in the world, from foes, and from taking old gear apart. Making something is three taps in time: better taps, better colour. Never luck.
+  Any weapon can be **tempered** from +1 to +5, so a favourite can stay with you.
+
+## 7. Where 30 hours come from
+
+One chapter is about 3 h 45 min: fights 85 min, walking and looking 60, reading 35 (6,000 words), bosses 15, making things and
+menus 15, puzzles and small games 15. `tools/playtest.js` plays the finished chapters with a stand-in player and adds this
+up from real distances, turns and words; `--check` fails outside 3 to 4.5 hours a chapter, if a story fight is lost more
+than one time in three, or if the party has to fight the same foes again to keep up.
+
+## 8. The look
+
+* A tile is 24 dots wide. Everything (sprites, ground, walls) uses the same size of dot.
+* Sprites are painted by code from soft shapes (`js/pix.js`). Each dot also knows **which way it faces**, so lamps, spells and
+  the sun light the pixel art for real.
+* The ground is mixed dot by dot from materials with ragged edges, so it never looks like squares.
+* Sun shadows, lamps, water that mirrors, glow, drifting leaves and light, and a soft focus at the top and bottom of the picture,
+  so that the world looks like a small model on a table.
+* The Empire is cold: steel, straight lines, clean cuts. The White has no texture at all.
+
+## 9. Files
+
+```
+js/core.js      names, dice, settings, saving            js/pix.js      paints sprites with light directions
+js/kit.js       items, colours, crafting                 js/art.js      frogs, scissors, beasts, props, icons
+js/heroes.js    party, levels, skills, talents           js/gl.js       the renderer
+js/foes.js      foes and bosses                          js/scene.js    draws a map and who is on it
+js/battle.js    the battle rules                         js/stage.js    draws a battle
+js/map.js       maps built from short instructions       js/ui.js       menus, words, shop, crafting
+js/tale.js      story scripts and quests                 js/sound.js    music and sounds
+js/game.js      everything together, without drawing     js/main.js     start, keys, touch, loop
+js/ch1.js ...   one file for each chapter: maps, foes, items, quests, words
+```
+Everything in the left column runs without a screen, so the tests can play the story.
+
+## 10. State of the work
+
+* [ ] Chapter 0 and 1
+* [ ] Chapters 2 to 8
