@@ -1,5 +1,7 @@
 /* Frog Knight, chapter 5, Ashfold: the burnt land that was a garden, a post office for letters that cannot arrive, a tower that
  * bends the sun, and the first fire there ever was. Items, foes, quests and maps. The words are in ch5-tale.js, the looks in ch5-look.js. */
+/* NOT SWITCHED ON YET. To do so: write ch5-tale.js and ch5-look.js, add all three to index.html and tests/load.js, and open the way in
+ * ch4.js: m.exit(37, 10, 1, 3, ['ashfold', 1, 62, 'e'], { need: 'd:fourthday', locked: 'c4.eastshut', name: 'Ashfold' }) on ashbeach. */
 'use strict';
 (function (FK) {
   FK.CHAPTERS[5] = 'Ashfold'; FK.NEXT.push(['d:fourthday n:hotsand', 'hotsand']); FK.ENDS.ch5 = 'It has rained. A desert has got flowers on, a tortoise has got glasses on, and a lantern is on its way to somebody who has been cold for a very long time. Tomorrow, the Hill.';
