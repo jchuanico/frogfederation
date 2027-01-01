@@ -21,7 +21,7 @@
     px(p) { return [p[0] * this.L.w, p[1] * this.L.h]; }
 
     /* ---------------- talking ---------------- */
-    look(who) { const S = this.G.S, id = who === 'me' ? 'fenn' : who; return S.heroes[id] ? FK.lookOf(S.heroes[id]) : ''; }
+    look(who) { const S = this.G.S, id = who === 'me' ? 'fenn' : who; return S.heroes[id] ? FK.outside(this.G, S.heroes[id]) : ''; }
     /** Shows one line. done() is called when the player has read it. */
     say(u, done) {
       const T = this.talkEl, told = u.kind === 'tell', C = FK.CAST[u.who], art = told ? null : u.who === 'me' ? 'fenn' : Array.isArray(C) ? C[1] : u.who, name = u.who === 'me' ? this.G.S.name : Array.isArray(C) ? C[0] : ''; const mood = FK.Art.MOODS[u.mood] ? u.mood : '';
