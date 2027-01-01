@@ -6,6 +6,10 @@ on:
   pull_request:
     paths: ['**/*.html', '*.css', '*.js', 'shared/**', 'buy-frogs/**', 'forms-backend/**', 'sitemap.xml', 'tests/**', '.github/workflows/site-tests.yml']
 
+# The tests only need to read the project, so they cannot change it.
+permissions:
+  contents: read
+
 jobs:
   site:
     runs-on: ubuntu-24.04

@@ -6,6 +6,10 @@ on:
   pull_request:
     paths: ['tank-dynamics/**', 'shared/**', 'war-of-the-warts/js/**', '.github/workflows/tank-dynamics-tests.yml']
 
+# The tests only need to read the project, so they cannot change it.
+permissions:
+  contents: read
+
 jobs:
   engine:
     name: Engine (physics, weapons, AI, netcode, relay)

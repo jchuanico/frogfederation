@@ -40,5 +40,6 @@ const place = () => { const w = $('nav ul').clientWidth - 12; $('#hop').style.tr
 place(); addEventListener('resize', place);
 $('#far').style.transform = `translateX(${-14 * k}vw)`; $('#near').style.transform = `translateX(${-28 * k}vw)`; $('#pond').style.transform = `translateX(${-40 * k}vw)`;
 $('#shade').style.opacity = k > 3 ? .55 : 0; $('#stars').style.opacity = k > 3 ? .8 : 0;
+addEventListener('click', (e) => { if (e.target.closest?.('[data-print]')) print(); });
 addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-frog]').forEach((e) => { e.setAttribute('style', FF_FROG(+e.dataset.frog)); }));
 })();

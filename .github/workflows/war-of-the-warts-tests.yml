@@ -6,6 +6,10 @@ on:
   pull_request:
     paths: ['war-of-the-warts/**', 'shared/ff-profile.js', 'shared/ff-audio.js', '.github/workflows/war-of-the-warts-tests.yml']
 
+# The tests only need to read the project, so they cannot change it.
+permissions:
+  contents: read
+
 jobs:
   rules:
     name: Rules and play-test

@@ -1,0 +1,13 @@
+/* The lettering used on the site and in the games, kept here so that no page has to ask another company for it.
+   Every one is free to share under the SIL Open Font License: see OFL.txt. */
+@font-face { font-family: 'Lilita One'; font-weight: 400; font-display: swap; src: url(lilita-one.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 500; font-display: swap; src: url(nunito.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 600; font-display: swap; src: url(nunito.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 700; font-display: swap; src: url(nunito.woff2) format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 800; font-display: swap; src: url(nunito.woff2) format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-weight: 500; font-display: swap; src: url(fredoka.woff2) format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-weight: 700; font-display: swap; src: url(fredoka.woff2) format('woff2'); }
+@font-face { font-family: 'Bangers'; font-weight: 400; font-display: swap; src: url(bangers.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 500; font-display: swap; src: url(barlow-condensed-500.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: swap; src: url(barlow-condensed-700.woff2) format('woff2'); }
+@font-face { font-family: 'Bowlby One'; font-weight: 400; font-display: swap; src: url(bowlby-one.woff2) format('woff2'); }

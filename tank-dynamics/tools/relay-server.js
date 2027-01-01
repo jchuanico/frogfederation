@@ -3,9 +3,10 @@
  *
  * GitHub Pages only serves static files, so on the live site players find each other through
  * BroadcastChannel (other tabs of the same browser). To play across the internet, run this on any
- * Node 18+ host (Render, Fly.io, a Raspberry Pi...) and open the game with
- *     https://<site>/tank-dynamics/?relay=wss://your-relay.example.com
- * or set TD.RELAY_URL in tank-dynamics/js/config.js.
+ * Node 18+ host (Render, Fly.io, a Raspberry Pi...), set TD.RELAY_URL in tank-dynamics/js/net.js and add the
+ * address to connect-src in tank-dynamics/index.html. The game never takes a relay from its web link.
+ * Before that goes live, check every message from the other player (js/net.js trusts them: today they can only
+ * come from another tab of the same browser).
  *
  * It knows nothing about the game: clients {op:'join'|'leave', room} and {op:'send', room, msg};
  * every `send` is forwarded as {room, msg} to the room's other members. No dependencies —

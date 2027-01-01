@@ -6,6 +6,10 @@ on:
   pull_request:
     paths: ['one-piece-frog-style/**', 'war-of-the-warts/js/**', '.github/workflows/game-tests.yml']
 
+# The tests only need to read the project, so they cannot change it.
+permissions:
+  contents: read
+
 jobs:
   engine:
     name: Engine (physics, fight system, lessons, voyage, full CPU matches)

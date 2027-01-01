@@ -3,7 +3,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..'), shots = process.argv[2];
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => {
   let f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname));
   if (f.endsWith('/')) f += 'index.html';
@@ -17,6 +17,9 @@ const bad = [], check = (ok, m) => { console.log(ok ? '  ok ' : 'FAIL ', m); if 
   const ctx = await b.newContext({ viewport: { width: 360, height: 740 } });
   await ctx.route((u) => u.hostname !== 'localhost', (r) => r.abort());
   const errs = []; ctx.on('weberror', (e) => errs.push(e.error().message));
+  // every page says where it may load things from (its Content-Security-Policy): nothing may run into that, and nobody else is asked for anything
+  ctx.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) errs.push(`${m.page()?.url()} ${m.text().slice(0, 200)}`); });
+  ctx.on('request', (r) => { const h = new URL(r.url()); if (/^http|^ws/.test(h.protocol) && !['localhost', 'frogfederation-forms.netlify.app', 'checkout.stripe.com'].includes(h.hostname)) errs.push(`asks ${h.hostname} for ${h.pathname.slice(0, 60)}`); });
   const at = async (u, size) => { const p = await ctx.newPage(); if (size) await p.setViewportSize(size); await p.goto(base + u); return p; };
   // crawl
   const seen = new Set(['']), todo = [''], pages = [];
@@ -40,6 +43,12 @@ const bad = [], check = (ok, m) => { console.log(ok ? '  ok ' : 'FAIL ', m); if 
   check(pages.length >= 24, `${pages.length} pages reached by links`);
   const map = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
   for (const [, u] of map.matchAll(/frogfederation\.ca\/([^<]*)</g)) if (!fs.existsSync(path.join(ROOT, u, 'index.html'))) bad.push(`sitemap: ${u}`);
+  const own = (d) => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (/^\.|node_modules|forms-backend|tests|tools/.test(e.name) ? [] : own(path.join(d, e.name))) : e.name.endsWith('.html') ? [path.join(d, e.name)] : [])), html = own('');
+  for (const f of html) { const s = fs.readFileSync(path.join(ROOT, f), 'utf8'), rule = (s.match(/<meta charset="?utf-8"?>\s*<meta http-equiv="Content-Security-Policy" content="([^"]+)">/i) || [])[1] || '';
+    if (!/^default-src 'self'; /.test(rule) || /script-src|unsafe-eval|\*|http:/.test(rule)) bad.push(`${f}: needs the page rules first thing in its head`); if (/<script>|\son[a-z]+="|javascript:/i.test(s)) bad.push(`${f}: has a script written inside the page`); if (/(src|href)="(https?:)?\/\/(?!frogfederation\.ca|stripe\.com\/privacy)/.test(s.replace(/<link rel="canonical"[^>]*>/, ''))) bad.push(`${f}: loads something from another site`); }
+  check(html.length >= 32, `${html.length} pages say what they may load`);
+  for (const g of ['frog-knight', 'hop-ontario', 'one-piece-frog-style', 'tank-dynamics', 'war-of-the-warts']) { const q = await at(`${g}/`, { width: 800, height: 450 }); await q.waitForTimeout(1200); const ran = await q.evaluate(() => new Promise((r) => { const d = document.createElement('div'); d.innerHTML = '<img src="nothing" onerror="window.RAN = 1">'; document.body.append(d); setTimeout(() => r(!!window.RAN), 400); })); const own_ = errs.findIndex((e) => /onerror|inline event handler/i.test(e)); if (own_ >= 0) errs.splice(own_, 1); if (ran) bad.push(`${g}: a script slipped into the page can run`); await q.close(); }
+  check(!bad.some((b) => /can run/.test(b)), 'a script slipped into a game’s page does not run');
   // home slider
   let p = await at('', { width: 1200, height: 760 });
   await p.click('nav a[href="#games"]'); await p.waitForTimeout(1300);

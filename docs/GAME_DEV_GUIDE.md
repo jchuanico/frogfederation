@@ -62,6 +62,13 @@ ai → net → audio → render → art → hud → main.
   frames so the sim sees it for one frame (`tapped` in main.js).
 * Show a **rotate-your-phone** hint in portrait, dismissable.
 * Keep touch targets ≥ 56 logical px (≈ 28 CSS px on the smallest phone).
+* **Page rules**: every page starts its head with the same `Content-Security-Policy` line (copy it from
+  another game). Scripts live in files, never in the page or in `onclick="…"`; nothing loads from another
+  site. Lettering comes from `shared/fonts/fonts.css`; add a font there with its licence in `OFL.txt`.
+  `tests/site.js` checks all of it.
+* **Saved games and links are strangers' text**: anyone could have written them. Check what is read from
+  storage before it is used (`FK.checkSave` in `frog-knight/js/core.js`), put words on the page with
+  `textContent` or `esc()`, and never take a server address from the link.
 * Minimum menus: Title → Home (profile card) → mode/setup → game → results, plus How to Play,
   Settings (music, sfx, accessibility toggles), Pause.
 
@@ -87,7 +94,7 @@ ai → net → audio → render → art → hud → main.
 * **Transports** share one tiny interface — `join(room, onMessage) → { send, close }`:
   `LoopbackHub` (tests), `BroadcastHub` (other tabs of the same browser — works on GitHub Pages
   today), `WebSocketHub` (+ `tools/relay-server.js`, a dependency-free relay you can host anywhere
-  and enable with `?relay=wss://…`).
+  and enable with `TD.RELAY_URL`; never take a server address from the page's link).
 * **Matchmaking**: seekers broadcast `{rating, since}` every second; the acceptable rating gap is
   `100 + 40·seconds waited` (max 700); the smaller id proposes, the other accepts; both start the
   same seeded match. After 10 s offer **"Fight the computer instead"** (rated at half K).

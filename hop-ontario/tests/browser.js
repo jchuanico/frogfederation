@@ -124,7 +124,7 @@ test('an old browser gets a clear message', DESK, async (p) => { ok(await p.loca
   const cut = /^(\d+)\/(\d+)$/.exec(only || ''), todo = tests.filter((t, i) => (cut ? i % +cut[2] === +cut[1] - 1 : !only || t.name.includes(only))), total = todo.length; let bad = 0;
   const worker = async () => { for (let t; (t = todo.shift());) {
     const t0 = Date.now(), errs = [], c = await b.newContext(t.view); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort()); if (t.init) await c.addInitScript(t.init);
-    const p = await c.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', (e) => errs.push(e.message)); let fail = '';
+    const p = await c.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) errs.push(m.text().slice(0, 200)); }); let fail = '';
     try { await p.goto(url + (t.query || '')); await t.fn(p); if (errs.length) fail = 'page error: ' + errs[0]; } catch (e) { fail = e.message + (errs.length ? '\n      page error: ' + errs[0] : ''); }
     if (fail) bad++; console.log(`  ${fail ? 'XX' : 'ok'}  ${t.name} (${((Date.now() - t0) / 1000).toFixed(1)} s)${fail ? '\n      ' + fail : ''}`); await c.close();
   } };

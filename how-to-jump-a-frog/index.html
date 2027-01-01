@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://frogfederation-forms.netlify.app; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to jump a paper frog | Frog Federation</title>
 <meta name="description" content="Learn how to make an origami paper frog jump, how to fold your own, and practise your timing with a jumping game.">
@@ -7,7 +8,7 @@
 <meta property="og:title" content="How to jump a paper frog | Frog Federation"><meta property="og:description" content="Learn how to make an origami paper frog jump, how to fold your own, and practise your timing with a jumping game.">
 <meta property="og:url" content="https://frogfederation.ca/how-to-jump-a-frog/"><meta property="og:image" content="https://frogfederation.ca/assets/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/frog.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
 <link rel="stylesheet" href="../style.css">
 <style>
 #lane{width:100%;max-height:200px;background:#d8f1ea;border-radius:4px 14px;overflow:hidden}
@@ -32,20 +33,5 @@
 <div class="card"><h2>Fold your own</h2><ol><li>Start with a rectangle, twice as long as it is wide. An index card works well.</li><li>At the top, fold each corner across to the other side and unfold, to make an X.</li><li>Fold the top back through the middle of the X, then unfold.</li><li>Push the sides in and flatten the top into a triangle.</li><li>Fold the two loose points of the triangle up. These are the front legs.</li><li>Fold both long sides in to the middle.</li><li>Fold the bottom up, then fold half of it back down. That zigzag is the spring.</li></ol></div>
 <div class="card"><h2>Jump further</h2><ul><li>Thicker paper gives a stronger spring.</li><li>Do not squash the zigzag fold flat. It needs to stay bouncy.</li><li>Press closer to the edge for a higher flip.</li><li>Jump the frog on a table, not a carpet.</li></ul></div></div>
 </main>
-<script>
-{const $=s=>document.querySelector(s),b=$('#bar b'),frog=$('#jf'),u=$('#jfu'),hold=$('#hold');let t0=0,raf,best=0,busy=0;
-$('#marks').innerHTML=[20,40,60,80,100].map(c=>`<text x="${56+c*5}" y="160">${c} cm</text>`).join('');
-try{best=+localStorage.getItem('ff.jump')||0}catch{}
-const say=t=>$('#res').textContent=t;if(best)say(`Your best: ${best} cm.`);
-const pow=()=>Math.min(1,(performance.now()-t0)/1500);
-const step=()=>{const p=pow();b.style.width=p*100+'%';u.style.transform=`translateY(${p*30}px) scaleY(${1-p*.21})`;if(p<1)raf=requestAnimationFrame(step);else go()};
-const start=()=>{if(busy||t0)return;t0=performance.now();raf=requestAnimationFrame(step)};
-const go=()=>{if(!t0)return;const p=pow();t0=0;cancelAnimationFrame(raf);u.style.transform='';busy=1;
- const q=p>=1?.08:Math.max(.05,1-Math.abs(p-.8)/.8),cm=Math.round(q*100),x=cm*5;
- const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
- const a=frog.animate([{transform:'none'},{transform:`translate(${x/2}px,${-20-q*45}px) rotate(-8deg)`,easing:'ease-in'},{transform:`translate(${x}px,0)`}],{duration:calm?1:750,fill:'forwards',easing:'ease-out'});
- a.onfinish=()=>{if(cm>best){best=cm;try{localStorage.setItem('ff.jump',best)}catch{}}say(`${p>=1?'Slipped! ':q>.95?'Perfect jump! ':''}${cm} cm. Your best: ${best} cm.`);setTimeout(()=>{a.cancel();b.style.width=0;busy=0},900)}};
-hold.addEventListener('pointerdown',start);for(const e of['pointerup','pointercancel'])addEventListener(e,go);hold.addEventListener('contextmenu',e=>e.preventDefault());
-hold.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();start()}});hold.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')go()});}
-</script>
+<script src="page.js"></script>
 </body></html>
