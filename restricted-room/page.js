@@ -1,0 +1,1 @@
+document.querySelector('#door').onsubmit=e=>{e.preventDefault();const v=document.querySelector('#key').value.trim();if(v==='88'){e.target.hidden=true;const g=document.querySelector('#gold');g.hidden=false;g.querySelector('h2').focus()}else document.querySelector('#dm').textContent='Clunk. Still locked. Hint: it is a grade 6 question.'};

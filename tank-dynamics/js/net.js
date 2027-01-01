@@ -91,11 +91,10 @@
     }
   }
 
-  /** The hub the game uses: a relay server if one is configured (?relay=wss://...), else tabs. */
+  /** The hub the game uses: our own relay server once there is one (TD.RELAY_URL), else tabs of this browser.
+   *  Never an address from the page's link: a stranger's link could then bring a player to a stranger's server. */
   TD.defaultHub = function () {
-    let relay = null;
-    try { relay = new URLSearchParams(location.search).get('relay') || (TD.RELAY_URL || null); } catch (e) { relay = null; }
-    if (relay && typeof WebSocket !== 'undefined') return new WebSocketHub(relay);
+    if (TD.RELAY_URL && typeof WebSocket !== 'undefined') return new WebSocketHub(TD.RELAY_URL);
     if (BroadcastHub.available()) return new BroadcastHub();
     return new LoopbackHub();
   };

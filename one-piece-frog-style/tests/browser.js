@@ -83,6 +83,7 @@ const INSTRUMENT = () => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) errors.push(m.text().slice(0, 200)); });
     await page.addInitScript(INSTRUMENT);
     await page.goto(URL);
     await sleep(500);
@@ -116,6 +117,7 @@ const INSTRUMENT = () => {
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) errors.push(m.text().slice(0, 200)); });
     await page.goto(URL);
     await sleep(500);
     await page.evaluate(() => { OP.settings.voice = false; OP.debug.startFight({ mode: 'cpu', level: 0, teams: [{ chars: ['luffy', 'nami'], pal: [0, 0], ctrl: 'p1' }, { chars: ['sanji', 'chopper'], pal: [0, 0], ctrl: 'cpu' }] }); });

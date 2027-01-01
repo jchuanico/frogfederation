@@ -1,0 +1,5 @@
+{const $=s=>document.querySelector(s),pick=a=>a[Math.random()*a.length|0],[a,b,c]=document.querySelectorAll('#case input');
+$('#case').onsubmit=e=>{e.preventDefault();const s=[b.value.trim(),c.value.trim()],w=pick([0,1,0,1,2]);
+$('#gavel').animate([{transform:'none'},{transform:'translateY(-26px)'},{transform:'translateY(4px)'},{transform:'none'}],{duration:450,iterations:2});
+$('#vh').textContent=w===2?'It is a tie!':`The court finds for: ${s[w]}`;
+$('#vt').textContent=`In the case of "${a.value.trim()}": `+(w===2?pick(['both sides must say sorry and share a snack.','you must settle it with a paper frog race. Best of three.','the judge was catching a fly and missed everything. Try again tomorrow.']):`${pick(['the judge heard one very convincing ribbit.','the evidence was a bit soggy, but it was enough.','the jury of tadpoles voted 9 to 3.'])} ${s[1-w]} must ${pick(['say "ribbit" three times.','fold one paper frog for the winner.','hop on one foot to the door and back.','give the winner a high five.'])}`)}}

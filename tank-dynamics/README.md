@@ -48,8 +48,9 @@ Play: https://frogfederation.ca/tank-dynamics/
   (lockstep) and compare a state hash every turn.
   - On GitHub Pages, players find each other through `BroadcastChannel`, which only reaches other
     tabs of the same browser. The screen says so. Open two windows to try it.
-  - For real internet play, host `tools/relay-server.js` (Node 18+, no dependencies) and open the
-    game with `?relay=wss://your-relay-host`.
+  - For real internet play, host `tools/relay-server.js` (Node 18+, no dependencies), set
+    `TD.RELAY_URL` in `js/net.js` and add the address to `connect-src` in `index.html`. The game never
+    takes a relay from its web link, or a stranger's link could bring a player to a stranger's server.
 
 ## Code map
 The rules never touch the page or the picture; the picture never changes the rules.
