@@ -14,7 +14,7 @@
 
     /* ---------------- starting, saving ---------------- */
     fresh(name = 'Fenn') { this.S = { name, map: FK.START.map, x: FK.START.x, y: FK.START.y, dir: 's', flags: {}, quests: {}, counts: {}, party: ['fenn'], heroes: { fenn: FK.newHero('fenn', 1) }, bag: { lilytea: 2 }, gear: [], buttons: 20, time: 0, recipes: [], ponds: [], home: null, gone: {}, uid: 1, track: null, chapter: 0, seen: {}, fights: 0, falls: 0 }; this.S.heroes.fenn.name = name; const f = this.S.heroes.fenn; f.gear = { weapon: FK.Kit.make('stick'), armour: FK.Kit.make('tunic') }; FK.rest(f); this.mode = 'walk'; this.stack = []; this.ui = null; const T = FK.START; this.stack.push({ list: FK.SCENES[T.scene], i: 0, id: T.scene }); this.enter(T.map, T.x, T.y, 's'); this.run(); return this; }
-    save() { const me = this.me; if (me) { this.S.x = me.x; this.S.y = me.y; this.S.dir = me.dir; } return JSON.parse(JSON.stringify(this.S)); }
+    save() { const me = this.me, c = this.cart; if (c) { this.S.x = c.from.off[0] + 0.5; this.S.y = c.from.off[1] + 0.5; this.S.dir = 's'; } else if (me) { this.S.x = me.x; this.S.y = me.y; this.S.dir = me.dir; } return JSON.parse(JSON.stringify(this.S)); }
     load(s) { this.S = JSON.parse(JSON.stringify(s)); this.mode = 'walk'; this.stack = []; this.ui = null; this.battle = null; this.enter(this.S.map, this.S.x, this.S.y, this.S.dir, true); for (const [when, q] of FK.NEXT) if (FK.ok(this.S, when)) this.quest(q); return this; }
     get lv() { const l = this.S.party.map((h) => this.S.heroes[h].lv); return Math.max(...l); }
     get team() { return this.S.party.map((h) => this.S.heroes[h]); }
@@ -24,13 +24,13 @@
     real(id) { const t = (FK.MAPS[id] || {}).turns; return t && FK.ok(this.S, t[0]) ? t[1] : id; }
     enter(id, x, y, dir = 's', quiet) {
       id = this.real(id);
-      const m = (this.map = FK.mapOf(id)), S = this.S, first = !S.seen[id]; S.map = id; this.stay = {}; this.me = { id: 'me', x, y, dir, going: 0, art: 'fenn' }; this.trail = Array.from({ length: 60 }, () => [x, y, dir]); this.cam = null; this.race = null; this.justIn = true; this.actors = []; this.refresh(); S.seen[id] = 1; this.place = null; this.ev('enter', { map: id, first, quiet }); this.check();
+      const m = (this.map = FK.mapOf(id)), S = this.S, first = !S.seen[id]; S.map = id; this.stay = {}; this.me = { id: 'me', x, y, dir, going: 0, art: 'fenn' }; this.trail = Array.from({ length: 60 }, () => [x, y, dir]); this.cam = null; this.race = null; this.cart = null; this.justIn = true; this.actors = []; this.refresh(); S.seen[id] = 1; this.place = null; this.ev('enter', { map: id, first, quiet }); this.check();
       if (first && m.def.first && !this.stack.length) this.tell(m.def.first);
     }
     /** Brings everyone who should be here, and sends away who should not. */
     refresh() {
       const S = this.S, old = this.actors; this.actors = [];
-      for (const d of this.map.actors) { if (d.when && !FK.ok(S, d.when)) continue; const k = this.key(d); if (d.type === 'foes' && this.isGone(d)) continue; let a = old.find((o) => o.def === d); if (!a) { a = { def: d, id: d.id, type: d.type, x: d.x, y: d.y, hx: d.x, hy: d.y, dir: d.dir, art: d.art, solid: d.solid, t: this.dice() * 3, going: 0 }; if (d.type === 'foes') { const f = FK.FOES[d.list[0][0]]; a.art = f.art || d.list[0][0]; a.lv = this.groupLv(d); a.solid = false; } if (d.type === 'block' && this.stay[d.id]) [a.x, a.y] = this.stay[d.id]; } if (d.type === 'chest') a.open = !!S.gone[k]; if (d.type === 'node') a.empty = S.gone[k] !== undefined && S.time - S.gone[k] < BACK; if (d.type === 'lever') a.on = !!S.flags[d.flag]; if (d.type === 'mirror') a.turn = S.flags[`turn.${this.map.id}.${d.id}`] ?? d.turn; this.actors.push(a); }
+      for (const d of this.map.actors) { if (d.when && !FK.ok(S, d.when)) continue; const k = this.key(d); if (d.type === 'foes' && this.isGone(d)) continue; let a = old.find((o) => o.def === d); if (!a) { a = { def: d, id: d.id, type: d.type, x: d.x, y: d.y, hx: d.x, hy: d.y, dir: d.dir, art: d.art, solid: d.solid, t: this.dice() * 3, going: 0 }; if (d.type === 'foes') { const f = FK.FOES[d.list[0][0]]; a.art = f.art || d.list[0][0]; a.lv = this.groupLv(d); a.solid = false; } if (d.type === 'block' && this.stay[d.id]) [a.x, a.y] = this.stay[d.id]; } if (d.type === 'chest') a.open = !!S.gone[k]; if (d.type === 'node') a.empty = S.gone[k] !== undefined && S.time - S.gone[k] < BACK; if (d.type === 'lever') a.on = !!S.flags[d.flag]; if (d.type === 'cart') a.away = !!(this.cart && (this.cart.from === d || this.cart.to === d)); if (d.type === 'mirror') a.turn = S.flags[`turn.${this.map.id}.${d.id}`] ?? d.turn; this.actors.push(a); }
       for (const o of old) if (o.extra) this.actors.push(o); if (this.map.suns) this.shine();
     }
     key(d) { return (this.map.def.like || this.S.map) + ':' + d.id; } groupLv(d) { if (d.lv > 0) return d.lv; const r = d.lv || this.map.def.lv || [1, 40]; return FK.clamp(this.lv, r[0], r[1]); }
@@ -39,17 +39,26 @@
     /** Friends walk behind you; in a scene they can step out. */
     friend(id) { if (this.sailing) return this.me; let a = this.actors.find((o) => o.id === id && o.extra); if (a) return a; const i = this.S.party.indexOf(id), p = this.trail[Math.min(this.trail.length - 1, Math.max(0, i) * 14)] || [this.me.x, this.me.y, this.me.dir]; a = { id, x: p[0], y: p[1], dir: p[2], art: id, extra: true, going: 0, type: 'friend' }; this.actors.push(a); return a; }
     /** Where the friends behind you are now: [id, x, y, dir]. */
-    train() { return this.sailing ? [] : this.S.party.slice(1).filter((id) => !this.actors.some((a) => a.id === id)).map((id, i) => { const p = this.trail[Math.min(this.trail.length - 1, (i + 1) * 14)]; return { id, art: id, x: p[0], y: p[1], dir: p[2] }; }); }
+    train() { return this.sailing || this.cart ? [] : this.S.party.slice(1).filter((id) => !this.actors.some((a) => a.id === id)).map((id, i) => { const p = this.trail[Math.min(this.trail.length - 1, (i + 1) * 14)]; return { id, art: id, x: p[0], y: p[1], dir: p[2] }; }); }
 
     /* ---------------- walking about ---------------- */
     step(dt, inp = {}) {
       const S = this.S; if (!S || !this.map) return; S.time += dt; this.moveAll(dt); if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) { this.hold = 0; this.run(); } return; } if (this.wait) { if (this.wait()) { this.wait = null; this.run(); } return; }
-      if (this.mode !== 'walk' || this.ui || this.stack.length) { this.me.going = 0; return; }
+      if (this.cart) { this.roll(dt); return; } if (this.mode !== 'walk' || this.ui || this.stack.length) { this.me.going = 0; return; }
       const me = this.me; let dx = inp.x || 0, dy = inp.y || 0; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } me.going = 0;
       if (l > 0.12) { const bx = me.x, by = me.y, sail = this.sailing, RUN = FK.RUN * (this.riding ? (this.map.def.ride === 'skiff' ? 1.6 : 1.45) : sail ? 0.5 + 1.1 * (this.wind = Math.min(1, (this.wind || 0) + dt * 1.6)) : 1); me.dir = dirOf(dx, dy, me.dir); this.push(dx, dy, dt); this.map.move(me, dx * RUN * dt, dy * RUN * dt, S.flags, sail ? 0.42 : 0.27, (x, y) => this.bump(x, y)); const d = Math.hypot(me.x - bx, me.y - by); me.going = d / dt; this.walked = (this.walked || 0) + d; if (d > 0.001) { this.gap = (this.gap || 0) + d; while (this.gap > 0.08) { this.gap -= 0.08; this.trail.unshift([me.x, me.y, me.dir]); this.trail.length = 60; } } this.touch(); } else this.wind = 0;
       if (this.race) { const r = this.race; r.t -= dt; if (Math.hypot(me.x - r.x, me.y - r.y) < 1.2 || r.t <= 0) { this.race = null; const won = r.t > 0; this.result('race.' + r.id, won ? 'win' : 'lose'); this.ev('raceover', { won }); this.tell(`race.${r.id}`); return; } }
       if (this.mode === 'walk' && !this.ui && !this.stack.length) this.foesMove(dt);
     }
+    /** In a mine cart: it goes where the rails go. Downhill (towards you) it is faster. Low beams want a duck: press when one comes. */
+    roll(dt) {
+      const c = this.cart, me = this.me; c.t += dt; c.duck -= dt; if (c.daze > 0) c.daze -= dt; const [x1, y1] = c.pts[c.i], want = c.t < 0.5 ? 2 : 8.2 + (y1 + 0.5 > me.y + 0.1 ? 2.6 : y1 + 0.5 < me.y - 0.1 ? -1.6 : 0) - (c.daze > 0 ? 3 : 0); c.v += (want - c.v) * Math.min(1, dt * 2.4); let left = c.v * dt;
+      while (left > 0 && c.i < c.pts.length) { const [X, Y] = c.pts[c.i], tx = X + 0.5, ty = Y + 0.5, d = Math.hypot(tx - me.x, ty - me.y); if (d > 0.01) { const nd = dirOf(tx - me.x, ty - me.y, me.dir); if (nd !== me.dir) { me.dir = nd; this.ev('turnrail', {}); } } if (d <= left) { me.x = tx; me.y = ty; left -= d; c.i++; } else { me.x += (tx - me.x) / d * left; me.y += (ty - me.y) / d * left; left = 0; } }
+      me.going = c.v; for (const b of this.map.beams || []) if (!c.met.has(b) && Math.hypot(b[0] + 0.5 - me.x, b[1] + 0.5 - me.y) < 0.6) { c.met.add(b); const ok = c.duck > 0; c.all++; if (ok) { c.ducked++; this.S.counts.ducked = (this.S.counts.ducked || 0) + 1; this.S.buttons += 3; } else c.daze = 0.9; this.ev('beam', { ok, x: b[0] + 0.5, y: b[1] + 0.5 }); }
+      if (c.i >= c.pts.length) { const a = c.to, k = `cart.${this.map.id}.${a.id}`; this.cart = null; me.x = a.off[0] + 0.5; me.y = a.off[1] + 0.5; me.going = 0; me.dir = dirOf(me.x - a.x, me.y - a.y, me.dir); this.trail = Array.from({ length: 60 }, () => [me.x, me.y, me.dir]); this.S.flags[k] = 1; if (c.all > 1 && c.ducked === c.all) this.S.flags.allducked = 1; this.ev('cartstop', { all: c.all, ducked: c.ducked }); this.changed(); if (a.scene && FK.ok(this.S, a.sceneWhen)) this.tell(a.scene); }
+    }
+    /** Get in. */
+    board2(a) { const r = this.map.ride(a.def, (w) => FK.ok(this.S, w)); if (!r) { this.ev('toast', { text: 'The rails end in a heap of stones. Try the points.' }); return false; } this.cart = { from: a.def, to: r.to, pts: r.pts, i: 1, t: 0, v: 0, duck: -1, met: new Set(), all: 0, ducked: 0 }; this.me.x = a.x; this.me.y = a.y; this.refresh(); this.ev('cartgo', {}); return true; }
     /** On the pony: out of doors, on open ground, once he has said yes. */
     /** On the sea everybody is on board, and the ship is what moves. */
     get sailing() { return !!(this.map && this.map.def.sail); }
@@ -63,7 +72,7 @@
     shine() {
       const S = this.S, M = this.map, seen = new Set(), at = (x, y) => this.actors.find((a) => { if (!(a.solid || a.type === 'npc') || a.type === 'foes') return false; const p = (a.type === 'block' && this.stay[a.def.id]) || [a.x, a.y]; return Math.abs(p[0] - x) < 0.5 && Math.abs(p[1] - y) < 0.5; }), woke = []; this.rays = []; for (const a of this.actors) if (a.type === 'eye') a.lit = false;
       for (const s of M.suns) { if (s.when && !FK.ok(S, s.when)) continue; let [dx, dy] = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }[s.dir], x = s.x, y = s.y, x0 = x, y0 = y; for (let n = 0; n < 200; n++) {
-        const u = x + dx, v = y + dy, i = M.i(u, v), stop = !M.in(u, v) || M.gates.some((g) => !g.bridge && !S.flags[g.flag] && u >= g.x && v >= g.y && u < g.x + g.w && v < g.y + g.h), a = stop ? null : at(u, v), mir = a && (a.type === 'mirror' ? a.turn : a.def && a.def.mirror);
+        const u = x + dx, v = y + dy, i = M.i(u, v), stop = !M.in(u, v) || M.gates.some((g) => !g.bridge && !FK.gateOpen(g, S.flags) && u >= g.x && v >= g.y && u < g.x + g.w && v < g.y + g.h), a = stop ? null : at(u, v), mir = a && (a.type === 'mirror' ? a.turn : a.def && a.def.mirror);
         if (a && mir !== undefined && mir !== null) { this.rays.push([x0, y0, u, v]); const k = `${a.id}${dx}${dy}`; if (seen.has(k)) break; seen.add(k); [dx, dy] = mir ? [dy, dx] : [-dy, -dx]; x0 = x = u; y0 = y = v; continue; }
         if (stop || a || M.solid[i]) { if (a && a.type === 'eye') { a.lit = true; if (!S.flags[a.def.flag]) woke.push(a); } this.rays.push([x0, y0, a ? u - dx * 0.2 : x + dx * 0.5, a ? v - dy * 0.2 : y + dy * 0.5]); break; } x = u; y = v; } }
       if (woke.length) { for (const a of woke) { S.flags[a.def.flag] = 1; this.ev('gate', { flag: a.def.flag }); this.ev('woke', { a }); } this.ev('sound', { id: 'open' }); this.changed(); }
@@ -90,18 +99,20 @@
     /* ---------------- reaching for things ---------------- */
     /** What the use button would do here, or null: { a, word }. Only for something in front of you, or under your feet: players turn round themselves. */
     near() {
-      if (this.mode !== 'walk' || this.ui || this.stack.length) return null; const { me } = this, d = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }[me.dir]; let best = null, bs = 9;
-      const WORD = { npc: 'Talk', chest: 'Open', node: 'Gather', pond: 'Rest', bench: 'Work', sign: 'Read', look: 'Look', lever: 'Pull', board: 'Read', mirror: 'Turn' };
+      if (this.cart) return { a: this.me, word: 'Duck', duck: true }; if (this.mode !== 'walk' || this.ui || this.stack.length) return null; const { me } = this, d = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }[me.dir]; let best = null, bs = 9;
+      const WORD = { npc: 'Talk', chest: 'Open', node: 'Gather', pond: 'Rest', bench: 'Work', sign: 'Read', look: 'Look', lever: 'Pull', board: 'Read', mirror: 'Turn', cart: 'Get in' };
       for (const a of this.actors) { if (!WORD[a.type] || (a.type === 'chest' && a.open) || (a.type === 'node' && a.empty) || (a.type === 'mirror' && a.def.fixed)) continue; const x = a.x - me.x, y = a.y - me.y, l = Math.hypot(x, y); if (l > (a.def.reach || REACH) || (l > 0.5 && x * d[0] + y * d[1] < l * 0.4)) continue; const s = l - (x * d[0] + y * d[1]) / Math.max(0.3, l) * 0.5; if (s < bs) { bs = s; best = a; } }
       return best && { a: best, word: best.def.word || WORD[best.type] };
     }
     use() {
-      const n = this.near(); if (!n) return false; const { a } = n, d = a.def, S = this.S, me = this.me; me.dir = dirOf(a.x - me.x, a.y - me.y, me.dir); if (a.type === 'npc') { if (!d.stiff) a.dir = dirOf(me.x - a.x, me.y - a.y, a.dir); const t = this.sceneFor(d); if (t) this.tell(t); return true; }
+      const n = this.near(); if (!n) return false; if (n.duck) { if (!(this.cart.duck > -0.25)) this.cart.duck = 0.5; this.ev('duck', {}); return true; } const { a } = n, d = a.def, S = this.S, me = this.me; me.dir = dirOf(a.x - me.x, a.y - me.y, me.dir); if (a.type === 'npc') { if (!d.stiff) a.dir = dirOf(me.x - a.x, me.y - a.y, a.dir); const t = this.sceneFor(d); if (t) this.tell(t); return true; }
       if (a.type === 'chest') { S.gone[this.key(d)] = -1; a.open = true; this.ev('sound', { id: 'chest' }); this.ev('chest', { a }); this.give(d.loot); return true; }
       if (a.type === 'node') { S.gone[this.key(d)] = S.time; a.empty = true; this.ev('sound', { id: 'gather' }); this.ev('gather', { a }); this.give({ [d.item]: d.n }, true); return true; }
       if (a.type === 'pond') { this.rest(d.id, d.name); return true; } if (a.type === 'sign') { this.stack.push({ list: [['tell', d.text]], i: 0 }); this.run(); return true; } if (a.type === 'look') { this.tell(d.scene); return true; }
-      if (a.type === 'bench') { this.ui = { kind: 'bench', at: d.kind }; return true; } if (a.type === 'mirror') { a.turn = a.turn ? 0 : 1; S.flags[`turn.${this.map.id}.${d.id}`] = a.turn; this.ev('sound', { id: 'lever' }); this.shine(); return true; } if (a.type === 'lever') { S.flags[d.flag] = S.flags[d.flag] && d.back ? 0 : 1; this.ev('sound', { id: 'lever' }); this.ev('gate', { flag: d.flag }); this.changed(); if (d.scene) this.tell(d.scene); return true; } return false;
+      if (a.type === 'bench') { this.ui = { kind: 'bench', at: d.kind }; return true; } if (a.type === 'mirror') { a.turn = a.turn ? 0 : 1; S.flags[`turn.${this.map.id}.${d.id}`] = a.turn; this.ev('sound', { id: 'lever' }); this.shine(); return true; } if (a.type === 'cart') return this.board2(a); if (a.type === 'lever') { if (this.standsIn(d.flag)) { this.ev('toast', { text: 'You are standing where it wants to lie down.' }); return true; } S.flags[d.flag] = S.flags[d.flag] && d.back ? 0 : 1; this.ev('sound', { id: d.art === 'corner' ? 'bigpage' : 'lever' }); this.ev('gate', { flag: d.flag }); this.changed(); if (d.scene) this.tell(d.scene); return true; } return false;
     }
+    /** Would a wall come down on you if this lever were pulled? */
+    standsIn(flag) { const f = { ...this.S.flags, [flag]: this.S.flags[flag] ? 0 : 1 }, { x, y } = this.me; return this.map.gates.some((g) => g.flag === flag && !g.bridge && !FK.gateOpen(g, f) && x > g.x - 0.3 && y > g.y - 0.3 && x < g.x + g.w + 0.3 && y < g.y + g.h + 0.3); }
     /** The first thing on this person's list that is true now. */
     sceneFor(d) { for (const t of d.talk || []) if (FK.ok(this.S, t[0])) return t[1]; return null; }
     /** The mark over someone's head: ! something new, ? waiting for you. */
