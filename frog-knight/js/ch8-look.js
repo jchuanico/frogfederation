@@ -16,8 +16,8 @@
   /* ================ skies ================ */
   const INS = [-0.4, 0.5, 0.77];
   FK.addSkies({
-    margin: { sunDir: [-0.5, 0.5, 0.7], sun: [1.06, 0.97, 0.84], amb: [0.47, 0.47, 0.55], gnd: [0.42, 0.39, 0.36], fog: [1, 0.99, 0.96], fogK: 0.024, fogMax: 0.8, clouds: 0, win: 0.9, lamp: 0.14, air: ['dust', 'dust'], mist: 0, vig: 0.14, tint: [1.02, 1.0, 0.97], bloom: 1.05 },
-    margingold: { sunDir: [-0.6, 0.32, 0.5], sun: [1.36, 1.06, 0.68], amb: [0.5, 0.47, 0.58], gnd: [0.48, 0.38, 0.3], fog: [1, 0.9, 0.72], fogK: 0.022, fogMax: 0.7, clouds: 0.15, win: 1, lamp: 0.9, air: ['dust', 'fly', 'petal'], mist: 0, vig: 0.14, tint: [1.05, 1.0, 0.93], bloom: 1.25 },
+    margin: { sunDir: [-0.5, 0.5, 0.7], sun: [1.06, 0.97, 0.84], amb: [0.47, 0.47, 0.55], gnd: [0.42, 0.39, 0.36], fog: [1, 0.99, 0.96], fogK: 0.024, fogMax: 0.8, clouds: 0, win: 0.9, lamp: 0.08, air: ['dust', 'dust'], mist: 0, vig: 0.14, tint: [1.02, 1.0, 0.97], bloom: 0.8 },
+    margingold: { sunDir: [-0.6, 0.32, 0.5], sun: [1.16, 0.94, 0.66], amb: [0.5, 0.47, 0.58], gnd: [0.48, 0.38, 0.3], fog: [1, 0.9, 0.72], fogK: 0.022, fogMax: 0.7, clouds: 0.15, win: 1, lamp: 0.08, air: ['dust', 'fly', 'petal'], mist: 0, vig: 0.14, tint: [1.05, 1.0, 0.93], bloom: 0.8 },
     drafts: { sunDir: [-0.5, 0.5, 0.64], sun: [1.3, 1.24, 1.1], amb: [0.5, 0.52, 0.6], gnd: [0.42, 0.42, 0.4], fog: [0.98, 0.98, 0.96], fogK: 0.024, fogMax: 0.72, clouds: 0.1, win: 0.5, air: ['dust', 'petal'], mist: 0, vig: 0.14, tint: [1.01, 1.0, 0.99], bloom: 1 },
     coatroom: { sunDir: INS, sun: [0.6, 0.46, 0.36], amb: [0.35, 0.29, 0.35], gnd: [0.26, 0.19, 0.18], fogK: 0, fog: [0.03, 0.025, 0.04], back: [0.03, 0.02, 0.03], win: 1, air: ['dust', 'dust'], vig: 0.58, lamp: 1.1, rim: [0.4, 0.24, 0.16], wall: 'timber', bloom: 1.2, tint: [1.04, 0.99, 0.94] },
     whitesky: { sunDir: [-0.4, 0.5, 0.7], sun: [1.08, 1.05, 0.99], amb: [0.48, 0.52, 0.6], gnd: [0.44, 0.5, 0.58], fog: [0.98, 0.99, 1], fogK: 0.02, fogMax: 0.75, clouds: 0, win: 0.1, air: ['dust', 'petal'], mist: 0, vig: 0.14, tint: [1.0, 1.0, 1.02], bloom: 1.05 },
