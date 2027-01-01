@@ -400,6 +400,17 @@ brindlehill: Mother! Mother Vesper!
 * She does not turn round. A long way off, across the heather, you hear a door. It does not slam. It is only shut, very exactly, by somebody who has always shut doors exactly.
 @next crownsays
 
+=== c6.hears
+* She has got her hands in her sleeves, and her eyes on Brindle. She shakes her head at you, just a little. It means: after.
+=== c6.heard0
+* "I have swept the path in front of it for thirty-one years," she says. "I used to say 'excuse me' when I got near. I thought that I was being silly."
+=== c6.heard1
+* "It was a GAME," she says. "I have got a little brother. I did that to him once, with a cupboard. But I let him out after ten MINUTES."
+=== c6.heard2
+* "I keep thinking about the lullaby," she says. "He will have heard it. All those nights! And I am always flat on the high note."
+=== c6.heard3
+* "Nobody has told us to go back in," she says. "I do not think that anybody is going to. What do we do now? ...No. Do not tell me. I shall think of something."
+
 === c6.vesperdoor
 @if q:crownsays=2
 * It is a small, plain door. There is a line of light under it.

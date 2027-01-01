@@ -15,7 +15,7 @@
   /** A portrait. talk: 0 or 1, the mouth. */
   Art.face = (who, mood = '', look = '', talk = 0) => keep(`f.${who}.${mood}.${look}.${talk}`, () => {
     const v = { yaw: 0.34, pitch: 0.16 }, size = keep('fs.' + who, () => { const p = render(Art.model(who, 'idle', 0, look, ''), { w: 160, h: 140, foot: 12, ...v }); let t = 999, l = 999, r = 0, b = 0; const n = SPAN[who] || (Art.FOLK[who] ? 27 : 999); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (p.col[(y * p.w + x) * 4 + 3]) { if (t === 999) t = y; if (y - t <= n) { b = y; l = Math.min(l, x); r = Math.max(r, x); } } return { up: 140 - 12 - t, tall: b - t + 1, wide: Math.max(80 - l, r - 80) * 2 }; });
-    const sc = Math.min(120 / size.tall, 132 / size.wide, 4.6), foot = Math.round(SPAN[who] || Art.FOLK[who] ? 122 - size.up * sc : 6 + (size.tall - size.up) * sc); return paint(render(Art.model(who, talk ? 'talk' : 'idle', talk ? 1 : 0, look, mood), { w: 128, h: 128, foot, ...v, scale: sc }));
+    const sc = Math.min(120 / size.tall, 132 / size.wide, 4.6), foot = Math.round(SPAN[who] || Art.FOLK[who] ? 122 - size.up * sc : 6 + (size.tall - size.up) * sc); Art.near = true; try { return paint(render(Art.model(who, talk ? 'talk' : 'idle', talk ? 1 : 0, look, mood), { w: 128, h: 128, foot, ...v, scale: sc })); } finally { Art.near = false; }
   });
 
   /* ---------------- icons ---------------- */

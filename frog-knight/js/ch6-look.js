@@ -144,7 +144,7 @@
   /* ================ Cobble ================ */
   const maul = (l) => { const [c, c2] = LOOK[l] || LOOK.steel; return (m) => { m.push([0, 0, 0], [-PI / 2, 0, 0]); m.limb([0, 0, -6], [0, 0, 17], 1.2, 1.1, '#7a5236'); m.group().box([0, 0, 20], [4.6, 7.4, 4.6], c, { soft: 0.3, tex: (q) => (Math.abs(Math.abs(q[1]) - 0.72) < 0.1 ? { col: c2 } : stony(q)) }); m.ball([0, 0, 25], [1.7, 1.7, 1.2], c2, { lift: 0.2 }); m.pop(); }; }; W.TOOLS.maul = maul;
   /** A pebble. It is a thousand years old, and it is as tall as your knee, until somebody needs a wall. */
-  P.cobble = (p, w, a) => {
+  P.cobble = (p, w, a) => { if (Art.near) w = null; // in the talk box the maul would be in front of its eye
     const m = new Model(), c = '#9a9dad', arm = W.HEAVY[a], kit = (W.kits[w] || ['maul', 'slate'])[1], hz = 5.4 + p.bob * 0.7; m.push([p.x, p.y, 0]);
     for (const s of [-1, 1]) { const g = s < 0 ? p.legR : p.legL, up = s < 0 ? p.liftR : p.liftL, y = S(g) * 5; m.group().ball([5 * s, y + 1, 2.6 + up], [4.2, 5, 2.8], '#7f8294', { tex: stony }); }
     m.push([0, 0, hz], [-p.lean, 0, p.twist * 0.8], p.squash); m.group().ball([0, 0, 10.6], [12, 10.4, 11], c, { tex: stony }); m.group().ball([-4, -1.6, 17], [8.4, 8, 5], MOSS, { fuzz: 0.8 }); m.ball([-8.6, -1, 12], [3.6, 6, 4], '#5f8a40', { fuzz: 0.7 }); m.limb([-6, 0, 21], [-6.4, 0, 25.6], 0.5, 0.4, '#5f8a40'); for (let i = 0; i < 5; i++) m.ball([-6.4 + C(i * 1.256) * 1.5, 0.3 + S(i * 1.256) * 0.9, 26.6], [1, 0.9, 1], WHITE, { lift: 0.3 }); m.ball([-6.4, 0.9, 26.8], 0.9, GOLD, { lift: 0.3 });

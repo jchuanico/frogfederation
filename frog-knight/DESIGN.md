@@ -166,7 +166,9 @@ Everything in the left column runs without a screen, so the tests can play the s
   usual player who does everything, 2 h 30 for the story alone. A map with `sail: true` is sailed: the party is one ship, and people on it come in rowing boats.
 * [x] Chapter 5: the burnt land, the well town of Tinderwell, the Dead Letter Office, the Burning Glass, the Hearth, and all of it again in the rain.
   4 h 15 for the usual player who does everything, 2 h 40 for the story alone. Fire that burns until you guard, sunbeams and mirrors, a sand skiff to ride.
-* [ ] Chapters 6 to 8 (Chapter 6 is planned in section 14)
+* [x] Chapter 6: the Grey Wold, the House of the Folded Lily, Stoneroot, the quarry, the Deep Pits, the inside of the Hill, and the moor and the town after it.
+  4 h 50 for the usual player who does everything, 3 h for the story alone. Mine carts with points and beams to duck, walls that turn over like pages, basilisks that turn you to stone, a sixth friend.
+* [ ] Chapters 7 and 8
 
 **Levels by chapter** (measured; experience is left as it is): Chapter 1 ends at 8, 2 at 13, 3 at 18, 4 at 23, 5 at 28, 6 at 32, 7 at 36, 8 at 40.
 A chapter should take the usual player who does everything 205 to 225 minutes, so that the whole story comes to about 30 hours.
@@ -230,6 +232,20 @@ friends, in the rain") with a paper star, and Tock posted it. In the far room th
 coat. He read the letter four times. "Then he looked for a pen." Lord Rust reports from the Wrapped Hill, with drills: "it is breathing, Sire. He
 would like to know if he should stop." Brindle goes home to her eighty sisters next, and then says it at the Hill. Fewer and Less run a barber's shop in
 Tinderwell, the Fire Chief runs a real fire brigade, Mother Cinder is a hundred and shouts, and Overdue has glasses and will read every letter.
+
+**Chapter 6.** Queen Ninefold won the spring game eight years together; the ninth time Stone won, and she told him that there was a new game: lie down, shut your eyes, hold still, the
+longest wins. It took nine years to wrap him. He counted (past 315 million). The crown of Lilyhold was her letter about it, and Brindle now keeps it, folded as a small boat. Brindle has said it out loud in front of the
+Hill, and to eighty sisters. Mother Vesper (ninety) had known since her second night; she let go last. Every sister let go of one fold, Brindle of the eighty-first: the Hill has flown away. **Cobble** is a
+bit of Stone that held the door open for a thousand years ("There was a draught. It was so nice."), and it calls him Dad. Stone was not woken with a blow: Brindle put out two fingers against his fist, so that he won. **He sits on the common at
+Stoneroot with his hand on the ground, and where his hand is nothing can be cut.** He can not walk. He is going to be angry, on Fridays, with Brindle, who comes for it. He did not know that Scissors had been looking for him: "Somebody came, and they said
+good morning, hill." He was not allowed to answer. The message: **"It is your friend Stone, and he says, it is my turn."** It means: do not go home yet. He is sorry that he is late.
+**Lord Rust** built the great shears (he thought that they were for a hedge) and could not stop, because he thought that if he stopped he would set. He was only dry; Salla oiled his hands. He is free and sits in the pits. He had the
+Emperor's letter, STOP, in his pocket and had not opened it; there is the beginning of a "please" on it that he did not know how to spell. Cutting Order 6: there is something under that hill that goes on by itself, and nobody winds it; he wants to know how;
+"I have a place for it. It is on the left." (He wants a heart.) **Deckle** (beast and frog) says that frogs were made out of leftovers, when it was nearly dark, that they jump because Paper and Stone could not agree, and that **Scissors made their hands**
+and counted the fingers twice. Six folds are in your hand now. The seventh dragon was Sunday: "She will be asleep."
+**The Emperor** wrote back to Snips by Tock: he has a cold, he measured the star and did not put it right, he remembers that the pond joke ends with somebody wet, he told Rust to stop, "I SAID GOOD MORNING TO IT", "Is he all right?", signed only S. Snips: he has to stop, and I think that I like
+him; you can have both at once. Cobble knows how the joke ends, but it has to be told, not written. **The Queen** has put on her coat to go home, and the big door is locked from outside. He has taken a small red reel out of a drawer. He does this when he
+is frightened. Brindle comes along because she has a home now: "So now I can go somewhere." The road: north, to a gate in the Tin Mountains that Tock has never been through.
 
 ## 12. Chapter 4 in detail: Salt and String
 
@@ -325,9 +341,9 @@ they cannot act, and hardly anything hurts them. **Cobble** joins (Rock, very sl
 | Paper Covers Rock | Into the Hill, three floors of pages. A pebble is sitting at the last door. It has waited there for a thousand years. Boss: **Stone**, who has no thread on him at all. Nobody tied him but us. |
 | Your Turn | The Hill stands up. He is as big as a town and he cannot walk yet. He puts one hand flat on the ground, and where he holds it, nothing can be cut. He asks where Scissors is. |
 
-**What is written in the crown.** "We played every spring, the four of us, for who should choose. I won eight years together and I liked it. In the ninth I lost. I asked Stone to play
-again, and he said: it is your turn to lose, it will not hurt. I told him that we had a new game, and that he had to shut his eyes and hold still. He asked if he was doing it right. He asked
-it for eleven years. N." And on the inside of the last fold, smaller: "Whoever opens this: I am too afraid to. Please go and tell him that he was."
+**What is written in the crown.** "We played every spring, the four of us, for who should choose. I won eight years together and I liked it. This spring I lost. Stone won. I asked him to play
+again, and he said: it is your turn to lose, it does not hurt. I told him that we had a new game, and that he had to shut his eyes and hold still. The last sheet went on after nine years. He asked, every
+evening, if he was doing it right. I have always said yes. N." And on the inside of the last fold, smaller: "Whoever opens this: I am too afraid to. Please go and tell him that he was."
 **The turn:** the fight with Stone is not won by knocking him down. At the end he lifts his fist, Brindle walks in front of it, and says it: "You were doing it right. We were not. You
 can stop now." He opens his eyes. He says: "Did I win?"
 
