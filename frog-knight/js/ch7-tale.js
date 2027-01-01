@@ -351,7 +351,7 @@ brindle: I think that they only wanted somebody to try something on.
 === c7.nick3
 @face nickcell s
 * There are eleven locks. Nick watches you do all of them. He does his own himself. Then he goes back, and he shuts it behind him, neatly, and he hangs the key up.
-@set nickopen
+@set nickout
 nickcell: I have had time to think. I know the answer. It is very simple. I am a little ashamed.
 ? "Which line?"
 - Which line is it?
@@ -891,6 +891,15 @@ mrsthimble: Well? Is she eating?
 mrsthimble: So that is all of us. Me, and Buckram, and Bobbin. We have lived in this street for thirty years, and we have none of us said a word to each other but "evening". And all the time we had got a cat. Well. I shall ask them round. It is only manners.
 @done nevertied
 
+=== c7.post0
+tockcity: There you are! I am not stopping. I have stopped. Listen. There is a bag up in that tower, and I have never been given it.
+? You ask what sort of a bag.
+- A bag of what?
+  tockcity: Letters! What ELSE is there? I have felt it every morning, for years. It is like going out when you are sure that you have left something on the stove.
+- How do you know, if nobody gave it to you?
+  tockcity: You know how it is, when you go out, and you are sure that you have left something on the stove? It is that. Every morning.
+tockcity: There is a drawer in the long room, behind the clock. Mrs. Bobbin has got the keys, and she says that the smallest one is yours. I would go myself. It is only that I do not think that I could look.
+@quest drawer
 === c7.post1
 buckram: A letter? For me? It is from... it is dated. It is nineteen years old.
 * He reads it standing up. His lips move.
