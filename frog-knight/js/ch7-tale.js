@@ -1324,7 +1324,7 @@ croakley: ...Up. Up, up, up. What are you doing on the floor?
   croakley: I know. I heard. People came and told me. Every day. That young Dill reads extremely badly.
 - You stood between.
   croakley: It was my turn. ...You have grown. Who told you that you could do that?
-* They put up a hand. It stops, half way, because there is an old brooch in the way, and it is yours. It stays there.
+* He puts up a hand. It stops, half way, because there is an old brooch in the way, and it is yours. It stays there.
 croakley: You did not run at it.
 me: No.
 croakley: You stood still.
@@ -1334,7 +1334,7 @@ croakley: Well, then.
 sedgelate: Bulrush is next. He will want to know what day it is.
 croakley: It is not over, is it? You have got your coat on.
 me: There is somebody out in the white. He thinks that nobody is coming.
-* Croakley gets up. It takes them three goes, and they do not let anybody help with the first two. They go to the hook behind the door, and they get down a very old shield.
+* Croakley gets up. It takes him three goes, and he does not let anybody help with the first two. He goes to the hook behind the door, and he gets down a very old shield.
 croakley: I will mind the door, here. That is what I am for. You go and stand where it matters. ...{me}. When you were seven, you asked me when you would be a knight. I said, "When you stop asking."
 croakley: You have not asked me for a long time.
 @gear polishtin 2
