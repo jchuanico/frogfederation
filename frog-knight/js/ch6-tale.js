@@ -1222,7 +1222,7 @@ dart: I moved my bed. I asked if anybody minded. Three people said, "I have alwa
 @if d:ninthhook
 * A coat, and a small lamp. The coat is dry. Somebody has sewn a second button on, and somebody else has put a pair of gloves in the pocket, and a third person has put in a biscuit.
 @else
-* This hook has got no number. There is a coat on it, and a very small lamp. The coat is wet. There is a little puddle under it, and somebody has put down a saucer, and has not said anything.
+* This is the ninth hook. There is a very small lamp on it, and a coat. The coat is wet. There is a little puddle under it, and somebody has put down a saucer, and has not said anything.
 @end
 === c6.beans
 * A row of beans. They have been tied up with exactly the same knot, eighty times. One of them has got out, and is doing something quite different on its own, over by the wall. Nobody has touched it. Somebody has watered it.
