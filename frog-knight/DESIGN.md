@@ -164,7 +164,11 @@ Everything in the left column runs without a screen, so the tests can play the s
   4 h 20 for the usual player who does everything, 2 h 30 for the story alone. A pony to ride. After the cut the plains and the city are other maps (`turns`).
 * [x] Chapter 4: the coast, the harbour of Saltwhistle, the caves, an open sea with islands, the iron ship, the breathing place. 4 h 10 for the
   usual player who does everything, 2 h 30 for the story alone. A map with `sail: true` is sailed: the party is one ship, and people on it come in rowing boats.
-* [ ] Chapters 5 to 8
+* [x] Chapter 5: the burnt land, the well town of Tinderwell, the Dead Letter Office, the Burning Glass, the Hearth, and all of it again in the rain.
+  4 h 15 for the usual player who does everything, 2 h 40 for the story alone. Fire that burns until you guard, sunbeams and mirrors, a sand skiff to ride.
+* [x] Chapter 6: the Grey Wold, the House of the Folded Lily, Stoneroot, the quarry, the Deep Pits, the inside of the Hill, and the moor and the town after it.
+  4 h 50 for the usual player who does everything, 3 h for the story alone. Mine carts with points and beams to duck, walls that turn over like pages, basilisks that turn you to stone, a sixth friend.
+* [ ] Chapters 7 and 8
 
 **Levels by chapter** (measured; experience is left as it is): Chapter 1 ends at 8, 2 at 13, 3 at 18, 4 at 23, 5 at 28, 6 at 32, 7 at 36, 8 at 40.
 A chapter should take the usual player who does everything 205 to 225 minutes, so that the whole story comes to about 30 hours.
@@ -228,6 +232,20 @@ friends, in the rain") with a paper star, and Tock posted it. In the far room th
 coat. He read the letter four times. "Then he looked for a pen." Lord Rust reports from the Wrapped Hill, with drills: "it is breathing, Sire. He
 would like to know if he should stop." Brindle goes home to her eighty sisters next, and then says it at the Hill. Fewer and Less run a barber's shop in
 Tinderwell, the Fire Chief runs a real fire brigade, Mother Cinder is a hundred and shouts, and Overdue has glasses and will read every letter.
+
+**Chapter 6.** Queen Ninefold won the spring game eight years together; the ninth time Stone won, and she told him that there was a new game: lie down, shut your eyes, hold still, the
+longest wins. It took nine years to wrap him. He counted (past 315 million). The crown of Lilyhold was her letter about it, and Brindle now keeps it, folded as a small boat. Brindle has said it out loud in front of the
+Hill, and to eighty sisters. Mother Vesper (ninety) had known since her second night; she let go last. Every sister let go of one fold, Brindle of the eighty-first: the Hill has flown away. **Cobble** is a
+bit of Stone that held the door open for a thousand years ("There was a draught. It was so nice."), and it calls him Dad. Stone was not woken with a blow: Brindle put out two fingers against his fist, so that he won. **He sits on the common at
+Stoneroot with his hand on the ground, and where his hand is nothing can be cut.** He can not walk. He is going to be angry, on Fridays, with Brindle, who comes for it. He did not know that Scissors had been looking for him: "Somebody came, and they said
+good morning, hill." He was not allowed to answer. The message: **"It is your friend Stone, and he says, it is my turn."** It means: do not go home yet. He is sorry that he is late.
+**Lord Rust** built the great shears (he thought that they were for a hedge) and could not stop, because he thought that if he stopped he would set. He was only dry; Salla oiled his hands. He is free and sits in the pits. He had the
+Emperor's letter, STOP, in his pocket and had not opened it; there is the beginning of a "please" on it that he did not know how to spell. Cutting Order 6: there is something under that hill that goes on by itself, and nobody winds it; he wants to know how;
+"I have a place for it. It is on the left." (He wants a heart.) **Deckle** (beast and frog) says that frogs were made out of leftovers, when it was nearly dark, that they jump because Paper and Stone could not agree, and that **Scissors made their hands**
+and counted the fingers twice. Six folds are in your hand now. The seventh dragon was Sunday: "She will be asleep."
+**The Emperor** wrote back to Snips by Tock: he has a cold, he measured the star and did not put it right, he remembers that the pond joke ends with somebody wet, he told Rust to stop, "I SAID GOOD MORNING TO IT", "Is he all right?", signed only S. Snips: he has to stop, and I think that I like
+him; you can have both at once. Cobble knows how the joke ends, but it has to be told, not written. **The Queen** has put on her coat to go home, and the big door is locked from outside. He has taken a small red reel out of a drawer. He does this when he
+is frightened. Brindle comes along because she has a home now: "So now I can go somewhere." The road: north, to a gate in the Tin Mountains that Tock has never been through.
 
 ## 12. Chapter 4 in detail: Salt and String
 
@@ -298,3 +316,90 @@ scorch drake. Rare: the Glass Scorpion, the Sandman, the Long Shadow. In a side 
 **Side stories.** Half a Name (the skiff); Tuck Them In (four sleepers whom the wind has uncovered); A Candle for Mother Cinder (a light that is not hot);
 Heavy Letters (three of them, a thousand years late, to places we have been); New Glasses for Overdue; On Your Account (the Mirage); Afraid of the Dark
 (a lion); One Apple; Faster Than the Wind; Best of Three; Sand Tea; A Little Off the Top (the Twins open a barber's shop).
+
+## 14. Chapter 6 in detail: Paper Covers Rock
+
+**In one breath.** Brindle brings you home to eighty kind sisters, good soup and a hill that nobody asks about. The Empire is drilling into it, and it is
+breathing. It is the chapter in which the good side has to say what it did, out loud, and then let go.
+
+**What earlier chapters promised, and where it is paid.** The torn pages and the writing inside the crown (Chapter 3): unfolded here. "It has stopped asking": we
+hear what it asked. The empty hook (Chapter 5): the lantern is with the Queen, and Brindle hangs up the truth instead. The four notes G B D G: sung backwards they
+unwrap. "Nine times nine": there are eighty sisters, and Brindle makes eighty-one. Each of them holds one fold, and **every one of them has to let go.**
+Snips's letter: it gets an answer.
+
+**New to play.** **Turning a page**: inside the Hill the walls are sheets. Pull the corner and a wall turns over like a page in a pop-up book: one way opens,
+another shuts. **Mine carts**: rails and points in the Deep Pits; set the points, then ride. **Stony**: a basilisk's look turns a friend to stone for a turn;
+they cannot act, and hardly anything hurts them. **Cobble** joins (Rock, very slow, huge): "Behind me" takes the blows that were meant for the others.
+
+| Story quest | What happens |
+|---|---|
+| Eighty Bowls | North out of the rain into the stone country. The House of the Folded Lily: soup, good beds, eighty lamps. Brindle stands up at supper to say it, and asks for the salt instead. In the night the floor shakes. |
+| He Would Like to Know | Down in Stoneroot everybody has had cracks in the plates for a week. Lord Rust is digging under the Hill. Tock brings him the Emperor's answer: one word, STOP. He puts it in his pocket. "I shall read it when I have finished." Boss: the Basilisk, who keeps the pit gate and is sorry. |
+| What the Crown Says | The party unfolds the crown. Queen Ninefold's own hand, both sides. Brindle reads it to the sisters in front of the Hill, and something inside it knocks, once. Mother Vesper goes indoors and shuts the door. |
+| The Deep Pits | Two floors of rails and drills. The great drill is turned by **Deckle**, the dragon of beasts and frogs, who walks round and round on red thread. Boss: Lord Rust, who cannot stop, because if he stops he sets. Then Deckle. |
+| Nine Times Nine | Eighty-one folds, eighty-one sisters. Most let go when they are asked. Some want to be told why. Mother Vesper is the last: she has always known, and she has sung to him every night for fifty years, so that he should not be alone. |
+| Paper Covers Rock | Into the Hill, three floors of pages. A pebble is sitting at the last door. It has waited there for a thousand years. Boss: **Stone**, who has no thread on him at all. Nobody tied him but us. |
+| Your Turn | The Hill stands up. He is as big as a town and he cannot walk yet. He puts one hand flat on the ground, and where he holds it, nothing can be cut. He asks where Scissors is. |
+
+**What is written in the crown.** "We played every spring, the four of us, for who should choose. I won eight years together and I liked it. This spring I lost. Stone won. I asked him to play
+again, and he said: it is your turn to lose, it does not hurt. I told him that we had a new game, and that he had to shut his eyes and hold still. The last sheet went on after nine years. He asked, every
+evening, if he was doing it right. I have always said yes. N." And on the inside of the last fold, smaller: "Whoever opens this: I am too afraid to. Please go and tell him that he was."
+**The turn:** the fight with Stone is not won by knocking him down. At the end he lifts his fist, Brindle walks in front of it, and says it: "You were doing it right. We were not. You
+can stop now." He opens his eyes. He says: "Did I win?"
+
+**The Emperor.** Snips gets a letter back, on very good paper, and it has been begun eleven times. It is mostly the joke about the pond, and he has left out the end, because he has forgotten it.
+"I have told Rust to stop. I did not know. I did not know where he was." Cobble knows the end of the joke. Everybody knows who told it first.
+**The last picture.** The far room. The Queen wakes up and says that it was a lovely talk, and that she will have to be getting home. Nobody answers. She says that she will come again on Thursday.
+He is looking at the reel of red thread. It is the thing that he always does when he is frightened. This is why she has to be set free in Chapter 7.
+
+**People.** The House: Mother Vesper (ninety, sings), Sister Crimp (kettle, the soup), Sister Gusset (folding table), Hem and Pleat from Chapter 3, Tab (a novice, seven, who asks why all day
+long and is the first to let go). Stoneroot: Lintel (a badger, mayor), Clink (a mole, forge, by feel), Penny (shop: the cousin nobody talks about, who gives things away), Doze (a dormouse, inn), Mrs.
+Plumb (every wall in town leans, and she knows why), Pebbledash (makes statues, badly), Tock. **Cobble:** round, patient, as tall as your knee, until somebody needs a wall.
+
+**Foes.** Empire: miner, drill man, lamp man, dynamite clerk. Animals: mole, cave bear, spider, cave crab. Old and paper: golem, little basilisk, stone wyrm, gargoyle from the Hill's own gate. Inside the Hill: fold
+wardens, which are only paper and were told to keep people out. Rare: the White Mole, Mrs. Lode (a spider), Old Nodder (five stones, one on top of the other). Great: the Basilisk, Lord Rust, Deckle, Stone, and **the Tor** on the moor.
+
+**Side stories.** Why (Tab, and nine questions); The Joke about the Pond (who knows the end?); Look at Me (the Basilisk has never seen anybody's face for long); Penny Gives Things Away (and somebody takes them);
+Level (Mrs. Plumb and the leaning town); Things That Hold Up Other Things; The Ninth Hook; A Bear in the Good Bed; Four Notes (the song, backwards); Statue of Nobody; Cobble Goes for a Walk (it has never been further than the door).
+
+**After it.** Stone sits by Stoneroot with his hand on the ground. Children climb on him. The sisters keep a hill that has gone, so they bring him soup. The great shears will not come down near him. He sends
+one thing to Scissors, with Cobble: "Tell him it is my turn." Levels 28 to 32.
+
+## 15. Chapter 7 in detail: The Tailor's City
+
+**In one breath.** You go over the mountains to knock down a wicked city, and it is full of people who are folding their children to sleep. You have to get your Queen out of it
+without hurting any of them, and you have to do it in a very tall hat.
+
+**What earlier chapters promised, and where it is paid.** The gate in the Tin Mountains (Chapter 6). Nick in the cellars, and "Which line?" (Chapter 3): he is the one who knows the way up. The half of
+Lilyhold with the lamps still on (Chapter 3) and every other cut piece: you see where they are being kept. Snips's letters (Chapters 5 and 6): they come home, and home has a door with their
+height marked on it in pencil. The pin that Lord Rust forged in the great shears (Chapter 6): pull it and they can not close. Nails from *The Good Faith*. The Queen behind the locked door. The last fold, **rest** (Chapter 3): with it a Flat can be woken.
+
+**New to play.** **Undercover**: out in the street you wear coats and hats, and nobody minds you. Run, draw a sword, or walk past a guard dog who knows your smell, and a whistle goes; you are walked out politely by the
+nearest gate and can try again. Nothing is lost. **Rooftops**: washing lines and chimneys are the quick way round, and nobody in the city ever looks up. **Clockwork**: turn a great wheel, and a whole floor of the tower turns with it, and the doors line up differently.
+Six heroes stay six. In the city they may wear three more kinds of hat.
+
+| Story quest | What happens |
+|---|---|
+| The Gate at the Top | Up into the Tin Mountains, where the rain rings. The gate is enormous and it is not locked. Nobody has ever tried it from this side. Boss: the Cab Horse, who has been told to wait, and has. |
+| Measure Twice | Shearhold. Brass lamps, steep streets, washing. Snips knows everybody and everybody thinks that Snips is dead. Mrs. Bobbin, who keeps a hat shop, makes you coats without asking one question, and then asks one. |
+| Which Line? | The cellars. Nick has been teaching the other prisoners to draw. He will not leave until he can take all of them. Boss: the Dummies, who are only standing very still. |
+| What Is in the Warehouse | Every piece that was ever cut, folded in tissue, with a label. They are beautifully looked after. Half of Lilyhold is in there with its lamps on, and you can walk down the street. You can not take it home. Not yet. |
+| The Clock That Is Never Late | Up through the tower, floor by turning floor. Boss: the Clock Tower Ogre, who only wants it to stop ticking. Then **Baron Trim**, who has run the whole Empire, quite well, for forty years, while somebody else was sad. |
+| Thursday | The far room. The Queen, the chair, the coat. He is not there. He has taken the reel, and all the pieces, and gone to make it. She has not been a prisoner for an hour; she has been holding his place in a book. |
+| Sunday | **Colophon**, the seventh dragon, asleep round the top of the tower, tied in her sleep. You must not win this one by making a noise. When the thread goes she opens one eye and gives you **rest**. Then the floor of the world goes white. |
+
+**Who they are.** They are not wicked; they are busy. They have been told that the paper folk do not feel it. Nobody has asked who told them. Mrs. Bobbin (hats), Mr. Selvedge (Snips's old schoolteacher, who told them they
+were "not sharp, but kind", and has been sorry about the "but"), Thimble (kettle), Ravel (forge, a darning needle), Dart (shop), Mrs. Hook and Mr. Eye (the inn, and they do not speak), Tuppence (a lamplighter, nine, who saw the piece with the sea in it, and *it was breathing*), Nick, Tock, who is late for the first time.
+
+**Baron Trim.** Gold scissors, very clean. He is not cruel either. He thinks that a thing that is a bit too long ought to be made shorter. He has read the Emperor's letters for forty years and put them in a drawer, because they were sad and would only upset people.
+He locked the Queen's door. He sent the order about Lilyhold after the Emperor had crossed it out. **He is the only one of the Edges who knew.** When he is beaten nobody claps. Mrs. Bobbin asks him for his keys.
+
+**Foes.** Empire: tailor, guard, clockwork soldier, tape measure man, button thrower. Animals: guard dog, rat, cab horse, pigeon. Old: chimney drake, tailor's dummy, lamp ghost, iron gargoyle. Rare: Lady Marmalade (a cat; no thread; nobody has ever tied a cat), the Seven O'Clock, Old Smoke. Great: the Cab Horse, the
+Dummies, the Ogre, Baron Trim, Colophon, and **the Weathercock** on the highest roof.
+
+**Side stories.** Not Sharp, But Kind (Snips goes back to school); Mrs. Hook and Mr. Eye; The Drawer (forty years of letters, and somebody ought to post them); Tuppence and the Lamps; A Hat for Everybody; Forty Lost Gloves; The Rat Who Could Draw; What Flats Are For (somebody in the city has one on the wall, and did not know);
+Pudding and the Cab Horse; Nobody Has Ever Tied a Cat; Where Are Limpet's Shoes.
+
+**Waking Croakley.** With the seventh fold in your hand you could go home and do it, all seven, by the fire in the hall. Anybody who goes straight back finds Granny Sedge there with the kettle on. It is not a story quest, and nobody tells you to. It waits. Chapter 8 knows whether you did.
+
+**After it.** The Queen is out, the city knows, and the Emperor has gone into the White with everything that he has cut. There is no land left to walk on. Seven dragons come. Levels 32 to 36.
