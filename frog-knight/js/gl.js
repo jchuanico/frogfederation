@@ -26,7 +26,7 @@ vec3 paper(vec2 p, float d){ float n=texture(uNoise,p*.11).g; return vec3(1.02,1
   const LAND_V = HEAD + VIEW + `layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aT; layout(location=3) in vec3 aK; out vec3 vP, vN; out vec2 vT; flat out vec2 vK; out float vA;
 uniform mat4 uM; void main(){ vec4 w=uM*vec4(aP,1.); vP=w.xyz; vN=mat3(uM)*aN; vT=aT; vK=aK.xy; vA=aK.z; gl_Position=uVP*vec4(w.xy,w.z*uMir,1.); }`;
   const LAND_F = HEAD + `uniform float uTime, uMir; ` + LIGHT + LINT + `in vec3 vP, vN; in vec2 vT; flat in vec2 vK; in float vA; layout(location=0) out vec4 o;
-uniform sampler2D uMap, uSoft, uRefl; uniform sampler2DArray uGC, uGN, uWC, uWN; uniform vec2 uSize; uniform vec4 uScreen; uniform float uWin, uRef; uniform vec3 uWat1, uWat2; uniform float uHard[32], uRank[32];
+uniform sampler2D uMap, uSoft, uRefl; uniform sampler2DArray uGC, uGN, uWC, uWN; uniform vec2 uSize; uniform vec4 uScreen; uniform float uWin, uRef; uniform vec3 uWat1, uWat2; uniform float uHard[48], uRank[48];
 int idAt(vec2 p){ ivec2 q=clamp(ivec2(floor(p)),ivec2(0),ivec2(uSize)-1); return int(texelFetch(uMap,q,0).r*255.+.5); }
 int matAt(vec2 p){ int a=idAt(p); if(uHard[a]>.5) return a; vec2 j=(texture(uNoise,p*.13).rg-.5)*.95+(texture(uNoise,p*.61).ba-.5)*.42; int b=idAt(p+j); return uHard[b]>.5?a:b; }
 void main(){ if(uMir<0.&&vP.z<.02) discard; float k=vK.x; vec3 n=normalize(vN), al, nn=n; float gl=0., spec=0.;

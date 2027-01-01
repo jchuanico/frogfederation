@@ -1178,6 +1178,7 @@ brindlehand: It is his own city, and it is all tin, and it is full of people who
 @warp stoneroot2 31 16 s
 @fade in
 @end ch6
+@quest gatetop
 
 === c6.vesper
 vesper: You are very welcome here. Supper is at six. If you should want anything in the night, you have only to lie there quietly, and somebody will wonder about it.
