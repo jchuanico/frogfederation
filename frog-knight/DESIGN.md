@@ -364,3 +364,42 @@ Level (Mrs. Plumb and the leaning town); Things That Hold Up Other Things; The N
 
 **After it.** Stone sits by Stoneroot with his hand on the ground. Children climb on him. The sisters keep a hill that has gone, so they bring him soup. The great shears will not come down near him. He sends
 one thing to Scissors, with Cobble: "Tell him it is my turn." Levels 28 to 32.
+
+## 15. Chapter 7 in detail: The Tailor's City
+
+**In one breath.** You go over the mountains to knock down a wicked city, and it is full of people who are folding their children to sleep. You have to get your Queen out of it
+without hurting any of them, and you have to do it in a very tall hat.
+
+**What earlier chapters promised, and where it is paid.** The gate in the Tin Mountains (Chapter 6). Nick in the cellars, and "Which line?" (Chapter 3): he is the one who knows the way up. The half of
+Lilyhold with the lamps still on (Chapter 3) and every other cut piece: you see where they are being kept. Snips's letters (Chapters 5 and 6): they come home, and home has a door with their
+height marked on it in pencil. The pin that Lord Rust forged in the great shears (Chapter 6): pull it and they can not close. Nails from *The Good Faith*. The Queen behind the locked door. The last fold, **rest** (Chapter 3): with it a Flat can be woken.
+
+**New to play.** **Undercover**: out in the street you wear coats and hats, and nobody minds you. Run, draw a sword, or walk past a guard dog who knows your smell, and a whistle goes; you are walked out politely by the
+nearest gate and can try again. Nothing is lost. **Rooftops**: washing lines and chimneys are the quick way round, and nobody in the city ever looks up. **Clockwork**: turn a great wheel, and a whole floor of the tower turns with it, and the doors line up differently.
+Six heroes stay six. In the city they may wear three more kinds of hat.
+
+| Story quest | What happens |
+|---|---|
+| The Gate at the Top | Up into the Tin Mountains, where the rain rings. The gate is enormous and it is not locked. Nobody has ever tried it from this side. Boss: the Cab Horse, who has been told to wait, and has. |
+| Measure Twice | Shearhold. Brass lamps, steep streets, washing. Snips knows everybody and everybody thinks that Snips is dead. Mrs. Bobbin, who keeps a hat shop, makes you coats without asking one question, and then asks one. |
+| Which Line? | The cellars. Nick has been teaching the other prisoners to draw. He will not leave until he can take all of them. Boss: the Dummies, who are only standing very still. |
+| What Is in the Warehouse | Every piece that was ever cut, folded in tissue, with a label. They are beautifully looked after. Half of Lilyhold is in there with its lamps on, and you can walk down the street. You can not take it home. Not yet. |
+| The Clock That Is Never Late | Up through the tower, floor by turning floor. Boss: the Clock Tower Ogre, who only wants it to stop ticking. Then **Baron Trim**, who has run the whole Empire, quite well, for forty years, while somebody else was sad. |
+| Thursday | The far room. The Queen, the chair, the coat. He is not there. He has taken the reel, and all the pieces, and gone to make it. She has not been a prisoner for an hour; she has been holding his place in a book. |
+| Sunday | **Colophon**, the seventh dragon, asleep round the top of the tower, tied in her sleep. You must not win this one by making a noise. When the thread goes she opens one eye and gives you **rest**. Then the floor of the world goes white. |
+
+**Who they are.** They are not wicked; they are busy. They have been told that the paper folk do not feel it. Nobody has asked who told them. Mrs. Bobbin (hats), Mr. Selvedge (Snips's old schoolteacher, who told them they
+were "not sharp, but kind", and has been sorry about the "but"), Thimble (kettle), Ravel (forge, a darning needle), Dart (shop), Mrs. Hook and Mr. Eye (the inn, and they do not speak), Tuppence (a lamplighter, nine, who saw the piece with the sea in it, and *it was breathing*), Nick, Tock, who is late for the first time.
+
+**Baron Trim.** Gold scissors, very clean. He is not cruel either. He thinks that a thing that is a bit too long ought to be made shorter. He has read the Emperor's letters for forty years and put them in a drawer, because they were sad and would only upset people.
+He locked the Queen's door. He sent the order about Lilyhold after the Emperor had crossed it out. **He is the only one of the Edges who knew.** When he is beaten nobody claps. Mrs. Bobbin asks him for his keys.
+
+**Foes.** Empire: tailor, guard, clockwork soldier, tape measure man, button thrower. Animals: guard dog, rat, cab horse, pigeon. Old: chimney drake, tailor's dummy, lamp ghost, iron gargoyle. Rare: Lady Marmalade (a cat; no thread; nobody has ever tied a cat), the Seven O'Clock, Old Smoke. Great: the Cab Horse, the
+Dummies, the Ogre, Baron Trim, Colophon, and **the Weathercock** on the highest roof.
+
+**Side stories.** Not Sharp, But Kind (Snips goes back to school); Mrs. Hook and Mr. Eye; The Drawer (forty years of letters, and somebody ought to post them); Tuppence and the Lamps; A Hat for Everybody; Forty Lost Gloves; The Rat Who Could Draw; What Flats Are For (somebody in the city has one on the wall, and did not know);
+Pudding and the Cab Horse; Nobody Has Ever Tied a Cat; Where Are Limpet's Shoes.
+
+**Waking Croakley.** With the seventh fold in your hand you could go home and do it, all seven, by the fire in the hall. Anybody who goes straight back finds Granny Sedge there with the kettle on. It is not a story quest, and nobody tells you to. It waits. Chapter 8 knows whether you did.
+
+**After it.** The Queen is out, the city knows, and the Emperor has gone into the White with everything that he has cut. There is no land left to walk on. Seven dragons come. Levels 32 to 36.
