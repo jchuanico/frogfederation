@@ -434,7 +434,7 @@ world) · `sewroom` (the Emperor's tent) · `whitesky` (flight; the sky turns bl
 | A Lift | Colophon takes you to the Margin. "You leave one. So that there is somewhere to hold it." |
 | A Bridge of Everybody | Seven people from seven chapters fold one thing each. The bridge grows by one every time. Nub's is a row of paper people holding hands, cut with round tips. |
 | Things He Began | The Folder's pencil drafts. The Emperor left the eleventh pair of hands behind. Boss: **the Eleventh Pair**. His tent: he can not do the smile. |
-| The Eighth Dragon | **Errata** was folded on the Thursday by mistake, has one wing on upside down, and was never told that it was finished. Boss, then friend. Nobody is finished. |
+| The Eighth Dragon | **Errata**: Scissors folded her himself, one Thursday, all alone, to have somebody. One wing is on upside down. He said "oh", and put her down, and never told her that she was finished. Boss, then friend. Nobody is finished. |
 | The Great Picture | Up through the pieces: unpick three seams. Tansy. Teasel on the swing. |
 | The Last Stitch | The Emperor sews the smile. Boss: **Emperor Shear**, who does not want to fight. The Picture opens its eyes, and there is nobody in it, and it does what the thread says: it keeps everybody, him too. Boss: **the Great Picture**, with the dragons and then everybody coming to help. Snips cuts the thread that matters, with round tips. |
 | My Turn | The message. The joke, told properly, by somebody wet. The end of the reel: the red is only dye, and underneath it is gold; round the wooden middle there is a note that he never found, because he never dared to look for the end. The last round: he always plays Scissors; it is Stone's turn. |
