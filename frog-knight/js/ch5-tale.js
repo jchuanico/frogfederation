@@ -1147,6 +1147,7 @@ brindlewell: Tomorrow I am going to take you home. To mine. You will like the so
 @warp tinderwell 32 33 s
 @fade in
 @end ch5
+@quest eightybowls
 === c5.parch
 parch: You are in front of my shade.
 ? What do you say?
