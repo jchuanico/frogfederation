@@ -1478,7 +1478,7 @@ empsew: I am...
 empsew: I am sorry. I thought that it was beautiful, and I wanted it. I did not think that anybody was IN it. I did not ask. I do not know how one makes that right. I can only put it back.
 @wait 1
 * Somebody throws a bun. It hits him on the ear. He picks it up, and he dusts it off, and he looks round for somebody to give it back to.
-@bring ladyline 36 33 e parasol
+@bring ladyline 37 35 e parasol
 ladyline: I do not forgive you. My sister was in Lamp Street. I should like that to be understood.
 empsew: Yes.
 ladyline: I may not ever.
@@ -1683,7 +1683,7 @@ stoneday: It is all so much LOWER than I had thought. And it has got flowers on.
 * They are sitting one on each side of the water, and there is a place between them. They have left it. Neither of them has said anything about it. They are both looking at it, and then looking at something else.
 empday: I shouted. I did shout. I went up to the top of the tower, and I shouted for an hour, and then I felt rather foolish.
 @wait 1
-* There is a wind, on the water. It is only a small one. It turns over all of the lily pads, one after another, and they are white underneath. And there is some paper in it. There is a label, and a bit of a map, and there are a good many letters, and a napkin that was once a swan. It comes from everywhere. It comes out of people's pockets.
+* There is a wind, on the water. It is only a small one. It turns over all of the lily pads, one after another, and they are white underneath. And there is some paper in it. There is a label, and a bit of a map, and a napkin that was once a swan. It comes from everywhere. It comes out of people's pockets.
 @sound unfold
 @bring paperday 25 32 s paperface
 @wait 1

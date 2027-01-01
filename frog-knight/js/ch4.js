@@ -129,7 +129,7 @@
     for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) m.each(14 + c * 6, 47 + r * 5, 4, 3, (i) => { m.g[i] = Sh; m.keep[i] = 1; }); m.puts('saltheap', [[18, 48], [24, 48], [30, 53], [36, 48], [18, 53], [12, 50]]); m.blob('shallow', 84, 64, 13, 6); m.blob('sand', 92, 66, 2.6, 1.8); m.blob('shallow', 50, 65, 9, 4); m.blob('sand', 50, 64, 2, 1.4); m.blob('water', 74, 71, 4, 1.4, 'shallow');
     // Eft Cove: it was here
     m.each(0, 0, 128, 84, (i, x, y) => { if (gone(x + 0.5, y + 0.5)) { m.g[i] = 0; m.z[i] = 0; m.solid[i] = 1; m.keep[i] = 1; } });
-    m.look('eftdoor', 102, 60, 'c4.eftdoor', { art: 'doorframe', solid: true, word: 'Look' }); m.puts('ruin', [[98, 57], [105, 56]]); m.puts('boat', [[96, 60]]); m.puts('fence', [[99, 54], [100, 54], [103, 54]]);
+    m.look('eftdoor', 102, 60, 'c4.eftdoor', { art: 'doorframe', solid: true, word: 'Look', when: '!sewn.sea' }); m.puts('ruin', [[98, 57], [105, 56]]); m.puts('boat', [[96, 60]]); m.puts('fence', [[99, 54], [100, 54], [103, 54]]);
     // the way under the headland
     m.house('cavedoor', 104, 17, 7, 4, { wall: 'cave', roof: 'turf', h: 2, door: 3, lit: false, to: ['caves1', 19, 31, 'n'], name: 'The Whistling Caves', need: 'q:chain | d:chain', locked: 'c4.caveshut' }); m.house('pans', 8, 34, 6, 4, { wall: 'stone', roof: 'thatch', h: 2, door: 3 }); m.house('c1', 116, 30, 6, 4, { wall: 'plaster', roof: 'slate', h: 2, colour: 'blue', door: 3 }); m.house('c2', 108, 32, 5, 4, { wall: 'plaster', roof: 'slate', h: 2, door: 2 }); m.house('c3', 118, 44, 6, 4, { wall: 'plaster', roof: 'tile', h: 2, colour: 'pink', door: 2 });
     // folk
