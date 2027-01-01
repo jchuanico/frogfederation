@@ -88,6 +88,7 @@ float n(vec2 p){ return texture(uNoise,p).r; } void main(){ vec2 dt=vS.xy*${D}.;
  else if(k==15){ vec2 g=abs(q); a=step(g.x*.6+g.y,.9)*step(.0,.95-max(g.x,g.y)); a*=step(.12,abs(fract(q.x*1.5)-.5)); }
  else if(k==16){ float R=mix(1.,.34,clamp(t,0.,1.)); float g=step(abs(t-1.),vX.w>.5?.2:.12); a=step(abs(r-.34),.028)*.75; float b2=step(abs(r-R),.034+.02*g); a=max(a,b2); hot=b2*g; c=mix(c,vec3(1.5,1.1,.3),b2); add=0.; }
  else if(k==17){ float an=atan(q.y,q.x); float w=(.45+.55*abs(cos(an*4.+vS.z)))*smoothstep(0.,.35,t)*(1.-smoothstep(.8,1.,t)); a=step(r,w); float v=step(r,w*.82); c=mix(vec3(1.,.55,.75),vec3(1.,.86,.93),v*smoothstep(1.,.2,r/max(w,.01))); if(r<.16){ c=vec3(1.6,1.3,.5); } add=0.; }
+ else if(k==18){ float e=1.-abs(q.y); a=e*(.45+.55*e)*(.82+.18*step(.55,fract(q.x*vS.x*1.6-uClock*.9+n(q*.2)))); a=floor(a*7.+.5)/7.; hot=step(abs(q.y),.2)*step(vS.y,.2)*.7; }
  a*=vC.a; if(a<=.004) discard; if(uCut.w>.5&&vW.x*uCut.x+vW.y*uCut.y-uCut.z>0.&&k==7) discard; vec3 col=mix(c,vec3(1.6,1.5,1.3),hot*.8); o=vec4(col*a,a*(1.-add)); }`;
 
   /* ---------------- the lens ---------------- */

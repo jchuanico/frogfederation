@@ -213,6 +213,22 @@ wood, a face of city, no breath. The front half of the ship went home with Mr. S
 on dry land, in The Dry Newt, and happy. The party has the nameboard "FAITH", and `starfold`, which hums. Salla's coin (`truecoin`): "If I ever tell you
 that I do not need to know what a thing is for, put that on the table." They wake up on the shore of Ashfold.
 
+**Chapter 5.** It was the frogs who burnt Applefold. Queen Ninefold sent six riders (Reed, Callow, Two-Spot, Old Marrow, Fen, and one called only The Boy)
+with lantern no. 4 of the Folded Lily to burn the Dead Letter Office, so that Scissors should not learn where Stone was. The wind took the fire into the
+trees. The riders stayed, tried to put it out, and died. Tinderwell has always known; there is a verse, and people put pebbles on the graves. Three wrote to THE
+FOLDER, WHEREVER. Stone, on pebbles: "She came again. The one with the crown." and "They have asked me to hold still." Paper, on birds: "I am under
+everybody... tell Scissors to shout." Scissors, a hundred thousand neat ones; the last is nine years old: "I shall keep the next thing that I love on a
+thread." Then he started to sign orders. He used to tell jokes (the one about the pond). Fifth order: "One round piece of the place where it is always warm. It must
+stay warm. I have tried candles. E. S." and, small, "The hands are cold." The party now knows what he is doing: he is making the Folder out of cut pieces.
+Vellum is half fish and half bird because the Folder laughed. The Queen put the last coal of the first fire into the riders' own lantern and set off to the Emperor in a
+coach, in her green shoes: "I will be there on Thursday." The great shears came down on her; she shouted that he did not have to cut, that she was
+bringing it; they stopped, and went up quietly. She wants the party to go to the Hill, find out what the frogs did, "and then come and tell us. Both of
+us." It rains on Tuesdays now, the sleepers are awake (Spark's mother is Drizzle), and the town is called Applefold again. Snips wrote the Emperor a letter ("Snips, with my
+friends, in the rain") with a paper star, and Tock posted it. In the far room there are two lights now, and the Queen asleep in the big chair under his
+coat. He read the letter four times. "Then he looked for a pen." Lord Rust reports from the Wrapped Hill, with drills: "it is breathing, Sire. He
+would like to know if he should stop." Brindle goes home to her eighty sisters next, and then says it at the Hill. Fewer and Less run a barber's shop in
+Tinderwell, the Fire Chief runs a real fire brigade, Mother Cinder is a hundred and shouts, and Overdue has glasses and will read every letter.
+
 ## 12. Chapter 4 in detail: Salt and String
 
 **In one breath.** The Queen's coach came to Saltwhistle and she went aboard an iron ship. The town lives on knots, nets and not asking. The one captain
@@ -243,3 +259,42 @@ Rare: Old Blue, the White Fin, the Ferryman. Great: Bosun, sea serpent, Old Glim
 **Side stories.** The Thursday Boat (a widow on the quay, a husband in the drowned crew); The Light That Looks Back; Scissors Sink (Snips learns to
 swim); Red Sails; The Island That Moved; The Crab Court; What Is in the Chowder; Race the Gull; The Knot; Nearly Twelve (Limpet and Pip); True North
 (Salla gives the money back, one family at a time).
+
+## 13. Chapter 5 in detail: Ashfold
+
+**In one breath.** Ashfold was a garden once, and it was called Applefold. Everybody says that the Empire burnt it. In a post office under the sand lie
+a hundred thousand letters, all from one person, all to one address, and the Queen has read them. It is the chapter in which the other side gets a voice.
+
+**New to play.** **Alight**: fire is what paper folk fear. It takes health every turn until you guard, or something wet comes along. Cold water works
+one and a half times on anything hot. **Sunbeams**: turn mirrors (and push them) until the light falls on the right glass. **The sand skiff**, built on the plank
+that says FAITH, is the pony of the desert.
+
+**Time.** The garden burnt a thousand years ago, in Ninefold's time. Since then it rained on one night a year, the sleepers under the sand woke up,
+danced, had children and went to sleep again. Nine years ago the Twins tied the dragon to the Hearth, and it has not rained since. Spark is nine,
+and has never seen their mother awake.
+
+| Story quest | What happens |
+|---|---|
+| Hot Sand | From the beach to Tinderwell, a town round a well, where nobody may light a fire. The Queen was here. She drew water for the whole queue and asked where letters go when nobody can deliver them. |
+| Return to Sender | The Dead Letter Office opens only to somebody who posts a letter that cannot arrive. Tock has one, he has always had one: "The Folder, wherever." Boss: the Sphinx, at the desk for Enquiries. Overdue the tortoise (a thousand and nineteen). Three bundles of letters. |
+| Who Burnt Applefold | A seal, a lantern and six graves in the burnt orchard. Brindle knows the lantern. Then there is smoke over Tinderwell. Boss: the Fire Chief, who starts them. |
+| The Burning Glass | The Twins' tower: three floors of mirrors. Boss: Fewer and Less. Fifth order: "a round piece of the place where it is always warm. I have tried candles. E. S." |
+| Where It Is Always Warm | The Hearth, the Folder's first campfire, as big as a town. Boss: **Vellum**, tied there to fan the last coal. The Queen gives the coal away before it can be cut, in the lantern that burnt Applefold. The shears come down, and stop, and go up again. |
+| Rain | It rains. Everybody wakes up. Spark's mother asks who this is. Snips writes to the Emperor, and Tock posts it. |
+
+**What the letters say.** Stone's are on pebbles ("Yes." "No." "Your turn."), Paper's are folded birds, Scissors' are very neat. The last ones are all from
+Scissors: "Stone does not answer. Have I done something?" / "I went to look at the hill. It is a nice hill. It was not there before. I said good
+morning to it." / "The frogs say that Stone has left. Did you both go?" / "I shall keep the next thing that I love on a thread."
+**The turn:** Queen Ninefold sent six riders with a lantern to burn that post office, so that Scissors should never find out where Stone was. The wind
+got up. The riders stayed and tried to put it out. It was the frogs. Brindle's order kept the empty hook.
+
+**People.** Spark (nine, a spadefoot toad; nobody says the name indoors), Mother Cinder (mayor, whispers), Bullseye (glass smith, forge with a lens), Simmer
+(kettle on hot sand), Selvedge (a moth, awnings, folding table), Farthing (shop, cousin of Tuppence and Halfpenny), Dew (inn, The Last Drop), Pith (an old
+gardener who waters a black stump), Overdue (postmaster), Knuckles (a desert crab who plays rock, paper, scissors), Tock.
+
+**Foes.** Empire: snuffer, firetongs, stoker, bellowsman. Animals: scorpion, lion, vulture, jackal. Old and paper: salamander, dust devil, ash wisp,
+scorch drake. Rare: the Glass Scorpion, the Sandman, the Long Shadow. In a side story: the Mirage. Great: Sphinx, Fire Chief, Fewer and Less, Vellum, and the Ash Phoenix.
+
+**Side stories.** Half a Name (the skiff); Tuck Them In (four sleepers whom the wind has uncovered); A Candle for Mother Cinder (a light that is not hot);
+Heavy Letters (three of them, a thousand years late, to places we have been); New Glasses for Overdue; On Your Account (the Mirage); Afraid of the Dark
+(a lion); One Apple; Faster Than the Wind; Best of Three; Sand Tea; A Little Off the Top (the Twins open a barber's shop).

@@ -27,12 +27,14 @@
     blows(u, a) { const s = a.do === 'attack' ? { pow: 1 } : a.do === 'item' ? FK.ITEMS[a.id].use : a.do === 'grand' ? FK.HEROES[u.id].grand : FK.SKILLS[a.id]; if (!s || !(s.pow || s.mend)) return 0; const m = (u.mods.sk && u.mods.sk[s.id]) || {}; return (s.hits || 1) + (m.hits || 0); }
     targets(to, side, t) { const mine = this.up(side), other = this.up(side === 'h' ? 'f' : 'h'); if (to === 'foe' || to === 'hero') return [t && !t.flat ? t : other[0]].filter(Boolean); if (to === 'foes' && side === 'h') return other; if (to === 'heroes') return other; if (to === 'allies' || to === 'foes') return mine; return [t || mine[0]]; }
 
-    give(v, [name, turns, amount], from, ev) { const M = FK.might(from.lv); if (name === 'shield') { const x = Math.round(M * (amount || 1)); v.st.shield = { n: turns, v: Math.max(x, v.st.shield ? v.st.shield.v : 0) }; } else v.st[name] = { n: turns + (v === from ? 1 : 0), v: amount || 0 }; ev.push({ t: 'state', to: v, name, good: FK.STATES[name].good }); }
+    give(v, [name, turns, amount], from, ev) { if (name === 'alight' && (v.st.soggy || (v.def0 && v.def0.hot))) { if (v.st.soggy) { delete v.st.soggy; ev.push({ t: 'clean', to: v, name: 'soggy' }); } return; } if (name === 'soggy' && v.st.alight) this.douse(v, ev); const M = FK.might(from.lv); if (name === 'shield') { const x = Math.round(M * (amount || 1)); v.st.shield = { n: turns, v: Math.max(x, v.st.shield ? v.st.shield.v : 0) }; } else v.st[name] = { n: turns + (v === from ? 1 : 0), v: amount || 0 }; ev.push({ t: 'state', to: v, name, good: FK.STATES[name].good }); }
+    /** The fire goes out. */
+    douse(v, ev) { if (!v.st.alight) return; delete v.st.alight; ev.push({ t: 'clean', to: v, name: 'alight' }); }
     feel(x) { this.courage = FK.clamp(this.courage + x, 0, 100); }
     /** One blow. */
     hit(u, v, s, tap, ev) {
       if (v.flat) return; const mk = (u.mods.sk && u.mods.sk[s.id]) || {}, any = s.kind === '*', kind = any ? FK.LOSES[v.kind] : s.kind || u.kind, vs = any ? 1 : FK.versus(kind, v.kind), D = v.def * (1 - (v.st.soggy ? v.st.soggy.v : 0)), A = u.atk * (1 + (u.st.brave ? u.st.brave.v : 0) - (u.st.faint ? u.st.faint.v : 0));
-      let d = (s.pow || 1) * (1 + (mk.pow || 0)) * (A * A) / (A + D) * (0.95 + this.dice() * 0.1); const out = { t: 'hit', from: u, to: v, kind, vs, tap, id: s.id };
+      let d = (s.pow || 1) * (1 + (mk.pow || 0)) * (A * A) / (A + D) * (0.95 + this.dice() * 0.1); const out = { t: 'hit', from: u, to: v, kind, vs, tap, id: s.id }, wet = v.def0 && v.def0.hot && s.st && (Array.isArray(s.st[0]) ? s.st : [s.st]).some((x) => x[0] === 'soggy'); if (wet) { d *= 1.5; out.fizz = true; }
       if (u.side === 'h') {
         d *= (vs > 0 ? 1.5 : vs < 0 ? 0.6 : 1) * (TAP[tap] + (tap === 2 ? u.mods.perfP || 0 : 0)) * (1 + (u.mods['k' + kind] || 0)) * (v.crumpled ? 1.6 : 1);
         if (tap) { this.feel(tap === 2 ? 6 + (u.mods.perfC || 0) : 3); this.good = (this.good || 0) + 1; } this.taps++;
@@ -53,6 +55,7 @@
       const ev = []; if (this.over) return ev; this.turns++; this.now = u.at; const tap = (i) => FK.clamp(taps[i] ?? 0, 0, 2), side = u.side;
       // the start of a turn
       if (u.st.torn) { const d = Math.max(1, Math.round(u.max * 0.05 * (u.def0 && u.def0.boss ? 0.3 : 1))); u.hp = Math.max(0, u.hp - d); ev.push({ t: 'drip', to: u, dmg: d }); if (u.hp <= 0) { this.fall(u, ev); return ev; } }
+      if (u.st.alight) { const d = Math.max(1, Math.round(u.max * 0.075 * (u.def0 && u.def0.boss ? 0.25 : 1))); u.hp = Math.max(0, u.hp - d); ev.push({ t: 'drip', to: u, dmg: d, hot: true }); if (u.hp <= 0) { this.fall(u, ev); return ev; } }
       if (u.st.mending) this.heal(u, u, FK.might(u.lv) * u.st.mending.v, ev);
       if (side === 'h') { u.ink = Math.min(u.inkMax, u.ink + 1 + (u.mods.inkTurn || 0)); this.hero(u, a, tap, ev); } else this.foe(u, a, tap, ev);
       // and the end of it
@@ -61,10 +64,10 @@
     }
     hero(u, a, tap, ev) {
       if (a.do === 'attack') { ev.push({ t: 'do', from: u, name: 'Attack', do: 'attack', to: [a.to] }); this.hit(u, a.to, { kind: u.kind, pow: 1 }, tap(0), ev); u.ink = Math.min(u.inkMax, u.ink + 3); return; }
-      if (a.do === 'guard') { ev.push({ t: 'do', from: u, name: 'Guard', do: 'guard', to: [u] }); this.give(u, ['shield', 2, 0.9], u, ev); u.ink = Math.min(u.inkMax, u.ink + 5); return; }
+      if (a.do === 'guard') { ev.push({ t: 'do', from: u, name: 'Guard', do: 'guard', to: [u] }); this.douse(u, ev); this.give(u, ['shield', 2, 0.9], u, ev); u.ink = Math.min(u.inkMax, u.ink + 5); return; }
       if (a.do === 'flee') { ev.push({ t: 'do', from: u, name: 'Run', do: 'flee', to: [] }); if (!this.noFlee) this.over = 'fled'; return; }
       let s = FK.SKILLS[a.id];
-      if (a.do === 'item') { const it = FK.ITEMS[a.id], w = it.use; if (!(this.bag[a.id] > 0)) return; this.bag[a.id]--; this.used[a.id] = (this.used[a.id] || 0) + 1; const T = w.wake ? [a.to] : this.targets(w.to, 'h', a.to); ev.push({ t: 'do', from: u, name: it.name, do: 'item', id: a.id, to: T }); for (const v of T) { if (w.wake) this.wake(v, w.wake, ev); if (w.heal) this.heal({ mods: {} }, v, v.max * w.heal, ev); if (w.ink) { v.ink = Math.min(v.inkMax, v.ink + w.ink); ev.push({ t: 'ink', to: v, n: w.ink }); } if (w.st) this.give(v, w.st, u, ev); if (w.pow) this.hit({ ...u, atk: FK.might(u.lv), mods: {} }, v, { kind: w.kind, pow: w.pow }, tap(0), ev); } return; }
+      if (a.do === 'item') { const it = FK.ITEMS[a.id], w = it.use; if (!(this.bag[a.id] > 0)) return; this.bag[a.id]--; this.used[a.id] = (this.used[a.id] || 0) + 1; const T = w.wake ? [a.to] : this.targets(w.to, 'h', a.to); ev.push({ t: 'do', from: u, name: it.name, do: 'item', id: a.id, to: T }); for (const v of T) { if (w.wake) this.wake(v, w.wake, ev); if (w.heal) this.heal({ mods: {} }, v, v.max * w.heal, ev); if (w.ink) { v.ink = Math.min(v.inkMax, v.ink + w.ink); ev.push({ t: 'ink', to: v, n: w.ink }); } if (w.douse) this.douse(v, ev); if (w.st) this.give(v, w.st, u, ev); if (w.pow) this.hit({ ...u, atk: FK.might(u.lv), mods: {} }, v, { kind: w.kind, pow: w.pow }, tap(0), ev); } return; }
       if (a.do === 'grand') { if (this.courage < 100) return; this.courage = 0; s = FK.HEROES[u.id].grand; } else { const c = this.cost(u, s); if (u.ink < c) return; u.ink -= c; }
       const mk = (u.mods.sk && u.mods.sk[s.id]) || {}, T = s.wake && s.to === 'ally' ? [a.to] : s.wake ? this.heroes.slice() : this.targets(s.to, 'h', a.to); ev.push({ t: 'do', from: u, name: s.name, do: a.do, id: s.id, kind: s.kind, to: T.slice() });
       if (s.pow) { const n = (s.hits || 1) + (mk.hits || 0); for (let i = 0; i < n; i++) for (const v of s.spread && i ? [this.dice.pick(this.up('f'))].filter(Boolean) : T) if (v) this.hit(u, v.flat && s.spread ? this.up('f')[0] || v : v, s, tap(i), ev); }
@@ -104,6 +107,7 @@
     if (B.courage >= 100 && (skill || r() < 0.4)) { const need = B.boss || F.length > 1 || flat; if (need && (u.id !== 'brindle' || flat || H.some((h) => h.hp < h.max * 0.5))) return { do: 'grand', to: F[0] }; }
     if (flat && B.bag.smoothstone > 0) return { do: 'item', id: 'smoothstone', to: flat };
     if (hurt.hp < hurt.max * (skill ? 0.42 : 0.25)) { const m = S.filter((s) => s.mend && !s.wake).sort((a, b) => b.mend - a.mend)[0]; if (m) return { do: 'skill', id: m.id, to: hurt }; if (B.bag.lilytea > 0 && hurt.hp < hurt.max * 0.3) return { do: 'item', id: 'lilytea', to: hurt }; }
+    if (u.st.alight && skill && u.st.alight.n > 1 && u.hp < u.max * 0.6) return { do: 'guard', to: u };
     const big = F.find((f) => f.wind); if (big && skill && u.hero.id === 'fenn' && !u.st.dare) { const s = S.find((x) => x.id === 'holdfast'); if (s) return { do: 'skill', id: 'holdfast', to: u }; }
     if (!skill && r() < 0.5) return { do: 'attack', to: r.pick(F) };
     const val = (s, v) => { const vs = s.kind === '*' ? 1 : FK.versus(s.kind, v.kind), T = s.to === 'foes' ? F : [v]; let x = 0; for (const t of T) { const q = s.kind === '*' ? 1 : FK.versus(s.kind, t.kind), d = (s.pow || 1) * (s.hits || 1) * (q > 0 ? 1.5 : q < 0 ? 0.6 : 1) * (t.crumpled ? 1.6 : 1); x += Math.min(d, t.hp / u.atk * 1.8) + (q > 0 && !t.crumpled ? 0.35 + (t.folds <= 1 + (s.fold || 0) ? 0.8 : 0) + (t.wind ? 0.6 : 0) : 0); } return x - B.cost(u, s) * (B.boss ? 0.035 : 0.055) + vs * 0.01; };
