@@ -757,13 +757,13 @@ front8: There is such a LOT of me!
 @done halfahorse
 === c8.horseafter
 @if half.fish
-front8: I have been to the bottom of the pond! It is wet ALL the way down! I asked!
+front8fish: I have been to the bottom of the pond! It is wet ALL the way down! I asked!
 @end
 @if half.cart
-front8: I have taken four dogs, and a hand, and something that I think was an idea for a goat! They all wanted to sit at the front!
+front8cart: I have taken four dogs, and a hand, and something that I think was an idea for a goat! They all wanted to sit at the front!
 @end
 @if half.horse
-front8: My back half went off after a butterfly, and I had to go too. We were gone all day. I have not got the least idea where we WENT!
+front8horse: My back half went off after a butterfly, and I had to go too. We were gone all day. I have not got the least idea where we WENT!
 @end
 === c8.deadline1
 @cam deadline
@@ -1453,7 +1453,7 @@ brindle: Then you had better give it something else to remember, dear.
 @count seams8
 @warp heart 14 11 n
 @fade in
-@bring empw 17 10 s emperor
+@bring empw 17 10 s scissors8
 * It takes. The gold goes along under the leaves, from trunk to trunk, like the path of a snail. And the wind comes into the top of the trees for the first time in nine years, and the wood wakes up, and it begins to say everything.
 * It is all at once, at first. It is Linden, and it is Fig, and it is a boy who has lost a shoe. It goes back, and back. It is people that nobody knows. It is very old. It has got a bear in it.
 * And then it is one voice. It is quick, and light, and it sounds as if it had ink on its nose.
@@ -1774,4 +1774,6 @@ errataday: They have put me on the LIST. Look. It was always seven, and somebody
 salla: Tansy is dancing. I did not know that she could. She can not. Look at her. ...I am stopping here till the Sunday. I have told everybody. I told the DOG.
 === c8.dayboat
 * It is a paper boat, with a lantern in it. It has got somebody's name on it. They have drawn a small face next to the name. It is laughing.
+=== c8.hatpeg
+* It is an old straw hat, on a low peg. There is some ink on the brim. It turns round a little, as you look at it, and then it turns back, as if it had only wanted to see who it was.
 `);
