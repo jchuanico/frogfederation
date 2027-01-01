@@ -905,4 +905,873 @@ erratafree: Get ON!
 @quest greatpicture
 === c8.errataafter
 erratafree: They asked me to their lunch! The BLUE one moved over! She said, "There you are, dear, we wondered." ...They had got a place laid. They had had it laid the whole TIME.
+=== c8.picture1
+@title The Hand and the Sleeve
+* You are standing in the palm of a hand. It is a wood. You know it. You have walked here, under these trees, when there was a city at the top of them.
+* Every branch is just where it was. He has been so careful. There is a nest, and the eggs are still in it, and somebody has put a small cushion under it, so that they would not roll.
+* And there is a red stitch round the foot of every tree.
+salla: No birds.
+* No. There is no wind, either. It is all holding its breath.
+=== c8.label1
+* A label, as big as a door. "ONE HAND. It was hard to find a hand. This is where the trees lean in to listen, and I thought, that is how they held a cup. With thanks, and with apologies to the squirrels. E. S."
+=== c8.woodhand
+* This is where the fingers go in between each other. There is a hollow here, where you could put something, if you wanted to keep it safe. It is exactly as big as a hand.
+=== c8.knota
+* It is a knot, as big as a pony. It has been done beautifully. It has been done with a good deal more love than most jumpers.
+brindle: Never pull at a knot, dear. Ask it how it was done, and then say it backwards.
+@sound snap
+* You find the end. It comes out as sweetly as anything. And a long way up, somewhere in the sleeve, something lets go.
+=== c8.knot1
+* This is one of the great ones. The whole of the shoulder is hanging from it.
+pip: If we undo it, does the arm come OFF?
+salla: It is a seam. You do not cut it. You ease it. Same as a sail.
+@sound snap
+@shake 1
+* You ease it. The marsh gives a long sigh, and it slides a little on the chest, like somebody who has been holding up a parcel, and who has been told that they can put it down.
+@count unpicked
+=== c8.swing
+* There is a blue house. There is a path, and a fence, and a swing. And on the swing there is a Flat. She is leaning right back, with both her feet in the air.
+* You know her. She told you that it would only be five more minutes.
+? There are seven folds in the palm of your hand. It has gone warm.
+- Put out your hand.
+  * You put it on her shoulder, and you think of light, and sky, and land, and sea. You think of stars, and of beasts. And you think of Sunday, and you wait.
+- Say her name.
+  * "Teasel," you say. It is the first thing that anybody has said aloud, in this place. You put your hand on her shoulder, and you wait.
+@wait 1
+@sound unfold
+@set teaselup
+* And the swing comes DOWN.
+teasel8: ...MINUTES! I said five more min...
+* She has stopped. She is looking at the sky. There is not one.
+teasel8: Did I go too high?
+? What do you tell her?
+- A bit. We have come to fetch you down.
+  teasel8: I KNEW it. I knew that you could do it, if you leaned.
+- You have been asleep.
+  teasel8: I have NOT. I had my eyes open the whole time.
+teasel8: You have got old. You have got a SWORD. Did I miss supper?
+* You say that it is being kept warm. Pip has turned round, and is looking very hard at a tree.
+teasel8: I am going to stay here till it gets home. It is my house. Somebody ought to be in.
+=== c8.teasel2
+teasel8: I have been all round it. There is red string everywhere. I have undone the cat.
+=== c8.picture2
+@title The Chest
+* It is a waistcoat. It goes away on both sides, as far as you can see. It has got buttons, like round tables, and somebody has polished them.
+* And it goes up. It stops. And then it goes down. There is a sea sewn into it, over there on the one side, and it breathes out, and the whole of the ground goes with it, and your knees do not know what to do.
+* It is exactly like lying with your head on somebody.
+@wait 1
+pip: I do not like it that it is NICE.
+=== c8.label2
+* "ONE BREATH. I listened to eleven seas. This is the only one that sounds like somebody who is asleep in the next room. ONE WARM PLACE. I do not know how you make a person warm. I have put it under the coat. E. S."
+=== c8.breath
+* In. And a wait, so long that you think that it has stopped. And out. All along the edge of it there are red stitches, so that it should not go away.
+=== c8.heartplace
+* It is a place. It is quite empty. It has been cut out very neatly, and hemmed, and there is a card in it. "HEART. It goes on the left."
+* He has crossed something out, underneath. And then he has written it again. "I have not got one. I have asked everywhere. There was a hill that had something in it that went on by itself. I would have liked that one. I said good morning to it."
+@wait 1
+cobble: He did not know who it was. He picked him out of the whole world, and he did not know who it WAS.
+=== c8.knotb
+* There is an anchor here, and it is holding down the whole of the tide. The knot goes round it nine times. He does not know about boats. He has done it as you would tie up a parcel for somebody that you liked.
+@sound snap
+* Salla does it. It takes her about as long as it takes to say so. And over on the other side something warm lets out its breath, and a thread comes down.
+=== c8.knot2
+* It is in the ash, right in the middle of the warm place. It is too hot to touch for long. You do it between you, one pull each, and you blow on your fingers, and you pass it on.
+@sound snap
+@shake 1
+* It goes. All down the front of the waistcoat, one after another, the buttons come undone.
+@count unpicked
+=== c8.tansydoor
+* You know this step. You have stood on it, with no house behind it. There is a house behind it now. There is a light in the window. It has got a red stitch round the frame.
+* Salla has come. She has come all the way across the chest, and she has stopped about twenty steps away.
+salla: It is a lot easier when there is nobody IN.
+? She has gone the colour of a sail.
+- I will do it with you.
+  * You go up the path together. She has got hold of your sleeve. She does not know that she has.
+- You have had a good deal of practice.
+  salla: I have had nine years of it, in front of every mirror in every port. And now it has all gone. All I can think of is that I ought to have brought a FISH.
+* She knocks.
+@wait 1
+* It is not a quiet sound, this time. It goes right through the house, and you hear a cup jump on a hook.
+* The door is on the latch. It swings open. And just inside it there is a Flat, very tall, with her sleeves rolled up. She has got a pen in one hand. She has just put the lid back on it.
+* Salla does not ask you. She only looks. And you put out your hand.
+@sound unfold
+@wait 1
+@set tansyup
+tansy8: ...and if she thinks that she can come back here after...
+* She stops. She has seen who it is.
+@wait 2
+tansy8: You have got THIN.
+salla: Tansy. I sold them the...
+tansy8: I know what you did. I have known since you sent me that HAT.
+salla: I asked how much. I should have asked what for. I wanted you to hear it from...
+tansy8: I was going to be so angry. I had it all ready. I have been saying it to the saucepans. I had got a bit about our mother.
+* She is standing on the step. She is on her toes. She does not need to be.
+@wait 1
+tansy8: And then I thought, she will be hungry.
+salla: You can hit me. I do not mind. I said that I would just like to be standing there.
+* Tansy does hit her. She hits her on the arm, quite hard, with a tea towel. And then she gets hold of her round the neck, and neither of them lets go. It looks as if somebody is going to have to cut them apart, and nobody is going to.
+@wait 2
+salla: ...The kettle is on the left.
+tansy8: Well, where ELSE would it be?
+? It is a very interesting sea. You all look at it for some time.
+- Limpet made you a boat.
+  tansy8: Did she do the corners with her teeth? ...Good girl.
+- We ought to go on.
+  tansy8: You ought to have some TEA. Sit down. No, not there. That is the cat's.
+salla: I am going up there with them. And then I am coming back. I am telling you beforehand. I have not done that before.
+tansy8: I will believe it when I see it. ...I will put out two cups.
+=== c8.tansy2
+tansy8: I have unpicked the curtains, and I have done the step. Whoever he is, he does a very nice hem. I shall tell him so. I have got one or two other things to tell him as well.
+=== c8.picture3
+@title The Face
+* It is a street. It is Lamp Street. There is the baker, and there is the school. There is the little square with the pump. And every lamp is lit.
+* You have seen it go past the window of the world, on the end of a thread. It was so small then. You had forgotten that there were curtains.
+snips: Those two round places. With all the lights. They are the eyes.
+* You look up, and the houses go on, up over the cheek, as though the whole of the town were leaning over, to see who it was.
+=== c8.label3
+* "ONE FACE. I looked for a very long time. And then I saw this, from the top of a hill, with all its lights on, and I thought, yes. It is how it felt to come in. E. S."
+=== c8.parasol
+parasol8: Are we still a city? I was about to cross the road. I was a picture, and now I am not. A very polite hand woke me. I have got one foot down, and I do not care to put down the other until somebody has told me what on.
+=== c8.ratty
+ratty8: I can see the other half of the town from my attic. I could, I mean. I had a friend over there. We used to hold up a candle. I still do. It is quite silly. ...Is it?
+=== c8.clover
+clover8: There was a red thread round my door. I thought that it was for a parade. I gave it a bow.
+=== c8.knotc
+@set un.c1
+* It is the biggest of the lamps, in the middle of the left eye. There is a thread round it. You let it go, and it swings, and the light goes round and round the square, and for a moment you would swear that the whole face had blinked.
+@sound snap
+@if un.c1 un.c2
+@set un.c
+* And between the eyes, at the foot of the long stair, something falls down in coils.
+@end
+=== c8.knotd
+@set un.c2
+* This is the right eye. Somebody has hung a small tin star on this lamp. It is not one of the lamps of Lilyhold. He must have thought that there ought to be a twinkle.
+@sound snap
+@if un.c1 un.c2
+@set un.c
+* And between the eyes, at the foot of the long stair, something falls down in coils.
+@end
+=== c8.knot3
+* You have come right up the bridge of the nose. And this is the last one. This is the one that holds the face on.
+* You can hear him from here. Snip. And a long wait. And a sniff.
+@sound snap
+* It does not make much noise. The thread comes out, a yard, and another yard. And at the other end of it, up there, just over the edge, somebody has felt it.
+@wait 1
+* The sniff has stopped.
+@count unpicked
+=== c8.smileshut
+* It is sewn shut, all the way across. You can hear somebody, on the other side, counting stitches.
+=== c8.smileline
+* It is one thin red line of stitches. It goes along, and then it turns up, at the end. There is a gap. It is about as wide as a needle.
+=== c8.smile
+@title The Last Stitch
+@if q:greatpicture
+@done greatpicture
+@quest laststitch
+@end
+* It is very bright up here, and very quiet. There is some white. There is a great deal of it. It is cheek.
+* And there he is.
+=== c8.emp1
+@if empready
+* He has put out his hand, flat, over the last stitch. He looks as if he would rather be almost anywhere.
+emp8: I had hoped that you had gone home. I did hope so. I am so sorry.
+@battle empshear
+@else
+@cam empshear
+* He has got his back to you. He is as tall as a steeple, and a little bent, and somebody has knitted him a scarf. You think that it was him. He is holding up a needle against the light, and with his other hand he is trying to put a thread through it. His hand is shaking. He misses. He tries again.
+emp8: Would somebody be so very kind? I can not see the eye.
+@wait 1
+* He has not turned round. He is not talking to you. He has been saying it, you think, for a long time, to nobody.
+* And then Brindle goes across. She goes right up to him. She takes the needle out of his hand, and she licks the thread, and she puts it through. And she gives it back.
+emp8: Thank you. That is so much... I have been at it since...
+* And he looks down.
+emp8: Oh.
+? He is looking at you. He has got two small round rivets for eyes, and they are red at the edges.
+- Good morning.
+  emp8: Is it? ...Good morning.
+  * He says it as you might say something in a foreign language, that you had learned from a book, and had never thought that you would need.
+- We have come to get you.
+  emp8: To get me what?
+snips: It is me. Hello. I am S. I mean, you are S. I am the other one.
+* He bends down. It takes some time. Something creaks.
+emp8: You are smaller than your handwriting.
+snips: You have got a cold.
+emp8: I have had it since the Flood. ...I have your star on my wall. I did not put it right.
+snips: I KNOW you did not.
+emp8: You can not stay, you know. Any of you. I am so sorry. There is only the one stitch to do, and then they will wake up. They are going to be very cross with me. I should not like you to have to hear it. They have a way of taking off their spectacles.
+salla: That is my BEACH.
+emp8: It is the breath. Yes. I am... was it yours? I did wonder whose it was. It was so well looked after.
+? He means it. He is holding on to the needle as if it were a railing.
+- They are not going to wake up.
+  emp8: They are. I have been so careful. I have got the nose.
+- It is beautiful. You have to give it back.
+  emp8: I will. I will, all of it. As soon as they have seen it. I will put it all back, and they will help me. They always helped me.
+emp8: I was in the middle of telling them something. I looked round, and they were not there. Nobody had said anything. When people go out, they say "back in a minute." Do they not?
+@wait 1
+emp8: I thought that it was a game. I counted to a hundred. I have gone on counting.
+@wait 1
+* You have taken a step. He has seen it. And very quickly, as you would with something on a stove, he has put his hand down flat, over the last stitch.
+emp8: No. Do not. I do not want to fight anybody. I have not ever WANTED to. If everybody would only...
+* He looks for the word. He has not got it. You can see him look.
+emp8: If everybody would only STAY there.
+@set empready
+@cam me
+@battle empshear
+@end
+=== c8.emp2
+@heal
+* He sits down. It is like a gate coming off. He sits on the edge of the cheek, with his knees up by his ears, and he sneezes.
+emp8after: You are all extremely good at that.
+? He does not look like an Emperor. He looks like somebody at a bus stop.
+- Are you hurt?
+  emp8after: I do not think so. I have not ever been asked. How does one tell?
+- It is over.
+  emp8after: Yes. Yes, I expect that it is.
+snips: You have got your hand behind your back.
+@wait 1
+* He has. He has had it there the whole time. He is very, very good with his hands.
+* Snip.
+emp8after: I am so sorry. It was only ONE.
+@cam smileline8
+@shake 1
+@sound roar
+@picture eyes8
+* All over Lamp Street, the lamps go up. They go on going up. There are two round squares, and they are full of light. And the cheek that you are standing on draws in, very slowly, to a smile.
+* It is perfect. It is the best smile that there has ever been.
+@wait 2
+emp8after: Hello?
+* He has stood up. He has taken off his crown. He is holding it in front of him, by the edge, like a hat.
+emp8after: It is me. I have kept your hat.
+@wait 2
+* It looks at him. It goes on smiling. It is the same smile. It has not moved at all.
+emp8after: Say something cross.
+@wait 2
+* And the mouth opens, and there is nobody in it. And it says something, not with a voice. It says it with every red thread that he has ever tied, all of them at once.
+@picture none
+@shake 2
+greatvoice8: STAY.
+* They go tight. There is one round your foot. There is one round everybody's foot. Out there in the white a hundred small lamps swing round on the bridge. And there is one round him. It is the oldest of them all. It has been there so long that it has worn a groove.
+emp8after: That is not... they would not say that. They never said that.
+snips: That is not THEM! It is only what YOU said! You have been saying it for a thousand years, and it is the only thing that it has ever HEARD!
+@set picwakes
+@battle greatpic
+=== c8.picagain
+* It is sitting up. It has got a wood for a hand, and it is holding on to everything that it can reach. It is smiling.
+* You can just see him, in among the threads. His eyes are shut. Snips is half way up.
+snips: AGAIN! Come ON! It nearly let GO that time!
+@battle greatpic
+=== c8.pic2
+@heal
+@cam emp8after
+* There is one thread left. It is the last of the red, and it goes round him.
+* He tied it himself. You can see that now. It was the first one that he ever did. He had wanted to see if it would hold.
+* Snips has got there. They are hanging on to it with one leg. They have never cut anything that mattered. They look down at you, and they look at their own two round tips.
+? They are waiting for you.
+- Go on, Snips.
+  snips: What if I am not sharp enough?
+  cobble: You are not sharp at all. That is why it has to be you.
+- You know where to stop.
+  snips: I do. I DO know. Nub told me.
+@wait 1
+* Snip.
+@sound snap
+@shake 2
+* The Great Picture lies down. It does it gently, as you lie down when you have been up with somebody all night, and they have gone to sleep. The lamps go down, one after another, until they are only lamps. The sea rolls over. And there is a wind.
+@wait 2
+* It is a real one. It comes off the marsh, and it smells of mud, and it goes straight through his scarf.
+* He has caught Snips. He did not think about it. He only put out his hand.
+emp8after: There was nobody in it.
+snips: No.
+emp8after: I got everything right.
+@cam me
+@done laststitch
+@quest myturn
+=== c8.turnwait
+emp8after: I am only sitting. I hope that that is all right.
+=== c8.turn1
+* He has got the end of the thread in his hand. It is not tied to anything. He does not seem to know what you do with a thing like that.
+emp8after: You can all go home. I will put it back. I think that I can remember where it all goes. And then I shall stop here. I do not mind. I was here before.
+? You sit down next to him. After a bit, everybody does.
+- We have got a message for you.
+  emp8after: For me? It will be about the trains.
+- You do not have to stop here.
+  emp8after: It is very kind of you. But you have all got somebody. I have seen. They came with SAUCEPANS.
+* Cobble has walked round to the front. It has to look a very long way up.
+cobble: It is your friend Stone. And he says, it is my turn.
+@wait 2
+* He does not move at all.
+emp8after: What did you say?
+cobble: It is your friend Stone, and he says, it is...
+emp8after: He went away. He did not like it that I always want to go first.
+cobble: He did not go anywhere. He was a hill. Somebody wrapped him up, and they told him that it was a game, and you have to hold still, and the one who moves has lost. So he held still. He was ever so good at it. He did it for a thousand years.
+emp8after: The hill. That hill. I said good morning to it.
+cobble: He heard you.
+emp8after: He HEARD?
+cobble: He was not allowed to say anything. He thought, that sounds just like... and he thought, no moving, I am winning. He has been so sorry about it. He says that he is sorry that he is late.
+@wait 1
+emp8after: And... there was another one. Who went flat.
+? You look at each other.
+- We are all sitting on Paper.
+  pip: And it is all of US, as well. That is what we are made of! I am Paper! I am ORANGE Paper! Hello!
+- Paper says: tell Scissors to shout.
+  emp8after: I thought that it would be rude. I thought that if they wanted me, they would...
+  pip: They were under your FEET! They were under your feet the whole TIME!
+* He looks at Pip. He looks at his own two hands. They are very bright, and very sharp. You can see him begin to work it out. You would give a good deal to be able to stop him.
+emp8after: I was looking for them. I looked everywhere. And everywhere that I looked, I...
+@wait 1
+emp8after: I cut them. I cut them ALL. It was them.
+* He has put his hands over his face. It is not easy, with hands like that.
+@wait 2
+* It is so sad that nobody knows where to look. Salla has got something in her eye, and there is no sea. Nobody knows what to do with their hands.
+cobble: He does not like it when it is sad. There was a thing that he used to do.
+* It is looking at the piece of sea, over there. And then it is looking at you.
+cobble: I will need somebody who is wet.
+@next myturn
+=== c8.turn2
+@if q:myturn=1
+* It has rolled off the chest, and up on to the cheek. It is about as big as a duck pond, and it goes in, and out. There is some weed in it.
+? It looks extremely cold.
+- Walk in.
+  * You walk in. It comes up to your belt. It comes up to your brooch. It comes up to your chin, and you go on walking.
+- Run in, before you can think about it.
+  * You run. There is a moment when you would very much like to have thought about it.
+@sound splash
+@shake 0.5
+* You stay under for as long as you can. And you come up with a starfish on your shoulder, and you walk back out of it, with your boots going squelch, squelch, squelch.
+@set wet8
+@else
+* It is a piece of sea. It goes in, and it goes out. It is waiting to go home.
+@end
+=== c8.turnwet
+* His hands are still over his face. Cobble is looking at you, and then at the water, and then at you.
+=== c8.turn3
+@face emp8after s
+* You stand in front of him. There is a puddle, and it is getting bigger.
+cobble: Stone, and Paper, and Scissors, they go out for a walk. And they come to a pond.
+* One finger has moved.
+cobble: And there is one lily pad on it. And Stone says: "I shall go first. Because I am the strongest." And he steps on it, and...
+pip: SPLOOSH!
+emp8after: ...I know this one.
+cobble: And Paper says: "I shall go next. Because I am the lightest." And it is lovely, for a bit. And then...
+brindle: Slup.
+cobble: So there is only Scissors. And he stands there, on the edge. And he looks at the pond, and he looks at the pad, and he thinks. Because he is the clever one.
+* He is looking between his fingers. He is looking at the puddle. He is looking at your boots. He is looking all the way up, at the weed, and the starfish.
+cobble: And he thinks, and he thinks. And then he says...
+@wait 2
+? Everybody is holding their breath. Something drips off the end of your nose.
+- "And that is why I am wet."
+  @wait 1
+- (You let it drip once more.) "And THAT is why I am wet."
+  @wait 1
+* There is a noise.
+* You do not know what it is, to begin with. It is like a gate that nobody has opened for a thousand years. It goes: eek.
+@wait 1
+* It goes: eek, eek.
+emp8after: Eek! Eek, eek, EEK! He... and he had thought so HARD about it!
+* He is laughing. He has to hold on to the nose. His whole neck is going up and down. There are tears running down both of his blades, and he is trying to say something, and every time that he gets near to it he looks at the starfish.
+emp8after: It was ME! I did it! I fell in on PURPOSE!
+cobble: I know. I was under your foot.
+emp8after: It had got dark early. Stone had broken a cup, and Paper was sitting there with nothing to say. And I thought, if I... and I came in, all over weed, and they LOOKED at me...
+@wait 1
+emp8after: They laughed so much that they got ink on their nose.
+* It is going quiet again. But it is a different sort of quiet. It has got some air in it.
+emp8after: I did not like it when it was sad. And then there was nobody there to fall in for.
+pip: You could fall in for US.
+* He wipes his eyes. He does it with the scarf, with very great care, so as not to cut it.
+emp8after: I can not mend it. I would. I would begin this minute. But I have only got red. You can not mend with red. It is for stitches that are not meant to stay. That is why I had to keep on telling it to.
+snips: How much is there?
+emp8after: There is no end to it.
+snips: Have you LOOKED?
+@wait 1
+emp8after: I... no. I have never liked to. You see, if there is an end, then it is... then that is all that there is.
+snips: I will look. You can hold my ribbon.
+@next myturn
+=== c8.turnreel
+emp8after: Is there one? Do not tell me. ...Is there?
+=== c8.turn4
+@if q:myturn=3
+* It is as big as a barrel, and the wood has gone dark with being held. You take hold of the end. And everybody takes hold of you. And you pull.
+* It comes, and it comes. Pip runs round and round. It lies in heaps. It is over your boots, and then it is over your knees. It is red, and red, and red.
+@picture reel8
+* And then Snips holds up their hands, and looks at them.
+snips: It comes OFF.
+* It does. It has come off on all of you. You are red up to the elbows. And the thread that is coming off the reel is not so red as it was. It is a sort of orange. It is a sort of...
+brindle: It is DYE. It is only dye, dear. It has been gold all the way through. He has held it so tight that it never had the chance to run.
+@wait 1
+* It comes off in the light, yard after yard, and it is like pulling in the morning.
+* And it goes slower. And you can see wood. And it stops.
+@picture none
+* There is an end.
+* It is tied on with one small bow. And under the bow there is a piece of paper, folded four times. It has gone yellow along the edges. It has been there since before the reel was full.
+@wait 1
+snips: It has got an S on it.
+@set reelend
+@else
+* A reel. It is quite empty, and the wood is a lighter colour there, where nobody had ever seen it.
+@end
+=== c8.turn5
+@if asked8
+emp8after: Again? You do not mind? I shall try to think of something else. I never can.
+@else
+* Snips holds it out to him. He looks at it. He looks at his hands, and then he looks at you.
+emp8after: I would only cut it.
+* So you unfold it. It wants to be unfolded. It opens as if it had been waiting to. The writing is quick, and small, and it runs uphill.
+@wait 1
+note8: "S. This is for mending. You will need it. It does not matter if it shows."
+note8: "I have put all of me into it. There was nobody left over, to come and say so. I am sorry. You were in the middle of telling me something. I did hear it. It was very funny."
+note8: "I did not go away. Look at anybody."
+note8: "Go and play with the others. It is your turn."
+@give mendnote
+@wait 2
+emp8after: It was in my HAND. I have had it in my hand the whole time.
+@wait 1
+* And he looks up.
+* He looks at Pip. She is red to the elbows, and she has got ink on her nose. She has always got ink on her nose.
+pip: Has anybody seen my goggles?
+* They are on her head.
+@wait 1
+* He looks at Brindle. She is folding up the scarf for him. She is not thinking about it. She is humming. It is four notes. And then there is a fifth.
+* He looks at Salla, and she looks at him, with one eyebrow up. "Will you be all right?" he says. It is the first thing that he has ever asked her. And she says:
+salla: We shall see.
+@wait 1
+* And there is a light in every one of them. It goes along the folds. It always has. You have walked by it, in the dark, for the whole of the way here. It is in Cobble. It is in the grass. It is in the back of your own hand.
+* And Snips has started to laugh again, about the starfish, and can not stop. And without looking, because it was the nearest thing, Snips has put a hand on his knee.
+@wait 2
+emp8after: ...Oh.
+emp8after: THERE you are.
+@wait 2
+* It is some time before anybody says anything.
+emp8after: "It is your turn." Is it? I do not... how does it go? I have forgotten what one does with one's hands.
+cobble: One, two, three.
+emp8after: Oh, no. No, I can not. I always do Scissors. I can not do anything else. And if there is nobody there to stop me, then I WIN. And look what happens.
+@set asked8
+@end
+? Everybody is looking at you.
+- Then we will have to stop you.
+  cobble: It is Stone's turn. He said so.
+- It is only a game.
+  emp8after: It was always only a game. That is what was so good about it. ...Did he say whose turn it was?
+@rps emp8after S
+@if rps.win
+@sound unfold
+@shake 1
+emp8after: I LOST!
+* He is staring at your fist. He is staring at his own two fingers.
+emp8after: I lost! You BEAT me! I had it, and I was going to win, and you STOPPED me! Nobody has let me lose for a thousand YEARS!
+* He has got up. He is so tall, when he stands up straight. You do not think that he has, for a very long time.
+emp8after: One never knows what to DO, if one has won. One only has to stand there. But if you LOSE, then you can say...
+* He thinks. You can see him go back for it, a long, long way. And he has got it.
+emp8after: "Have another go?"
+@wait 1
+* And then he looks down, over the edge. There is a wood down there, and a sea, and half of a street. There is somebody on a swing, who is late for her supper.
+emp8after: But I think that I had better do some sewing first. Where shall I start?
+@give mendneedle
+@fade white
+@done myturn
+@warp margin 30 12 s
+@fade in
+@end ch8
+@quest goldthread
+@else
+@if rps.draw
+emp8after: The same! We have both done the same! Nobody has won! Is that not NICE? ...But it does not get us anywhere, does it? It never did. Have another go?
+@else
+emp8after: Snip. Oh dear. I have won. I am so sorry. I did say. It is what always happens, if nobody is being Stone.
+@end
+cobble: He said that it is HIS turn.
+@end
+=== c8.empsew1
+empsew: They are all looking at me. I have counted them. There are thirty-one. What does one say?
+? He has got a whole street over his shoulder, like a towel.
+- "Good evening."
+  empsew: Good evening. Good evening. Yes. I can do that. It is the next bit.
+- You need not say anything. Sew.
+  empsew: I CAN sew.
+=== c8.snipssew1
+snipssew: I am in charge of the knots. He says that he always does them too tight.
+=== c8.seam1
+@cam empsew
+* The whole of Reedwick has come out. They are standing on the one side of the white, and he is standing on the other. He has got the marsh on his back, and a blue house under one arm.
+* Nobody says anything. Two red boots are standing at the edge, with the toes pointing home. He has seen them. He has moved his own feet back a little, so as not to knock them over.
+empsew: I have come to... I took this. It was not mine. I have brought it back.
+@bring marlsew 38 24 e marl
+* Marl has come through to the front. He has got his hammer. He has had it in his hand for the whole of the way here, and for some time before that.
+@wait 2
+* He looks at the hammer. And he puts it through his belt. And he takes hold of the edge of the street, with both hands, and he pulls it straight.
+marlsew: Left a bit.
+@wait 1
+empsew: Like this?
+marlsew: That is it. I have got it. Sew.
+* He sews. It goes in, and it comes out, and the thread is gold. And from somewhere there are four notes. Nobody is singing them. You only find that you know them.
+@tune sew8a 2413
+@if tune.sew8a.win
+* And everybody has pulled at the same moment. It lies down as flat as a tablecloth.
+@else
+* It goes a bit crooked there. He looks at it. He leaves it. It is rather a nice place for a path to go round.
+@end
+@sound unfold
+@shake 1
+@fade white
+@picture seam8
+* You can see where it was. You will always be able to. It runs right through the village, from the one side to the other, and it shines.
+@wait 1
+@picture none
+@set sewn.marsh
+@count seams8
+@away marlsew
+@warp reedwick 42 23 e
+@fade in
+@bring teaselrun 47 22 w teasel
+@bring marlsew 43 24 e marl
+teaselrun: I am BACK! I went really HIGH!
+marlsew: ...So I see.
+* He has gone down on one knee. He says that it is to look at the boots. There is something the matter with the boots, and it takes him a while, and nobody can see his face.
+marlsew: These are yours. They are too big.
+teaselrun: They are RED! They are RED ones! They are the best boots in the whole... I will grow! I am growing NOW!
+marlsew: Your supper is on the table.
+teaselrun: Five more minutes!
+@wait 2
+marlsew: All right.
+@away teaselrun
+@away marlsew
+=== c8.empsew2
+empsew: I know this place. I used to have it in a book. I read it at night. All the things that people had said. I used to do the voices.
+=== c8.snipssew2
+snipssew: He told the tree sorry. He did it twice. It did not say anything, but one of its branches went down a bit, like when you move up on a bench.
+=== c8.seam2
+@cam empsew
+* He has brought the top of the wood. He has carried it all the way without letting one leaf drag. He holds it up against the sky, and it fits.
+empsew: I do not like to. It is going to hear me. It remembers everything that anybody has ever said in it, and I said "a little to the left."
+brindle: Then you had better give it something else to remember, dear.
+* He threads the needle. He only has to try twice.
+@tune sew8b 2413
+@sound unfold
+@shake 1
+@fade white
+@set sewn.wood
+@count seams8
+@warp heart 14 11 n
+@fade in
+@bring empw 17 10 s emperor
+* It takes. The gold goes along under the leaves, from trunk to trunk, like the path of a snail. And the wind comes into the top of the trees for the first time in nine years, and the wood wakes up, and it begins to say everything.
+* It is all at once, at first. It is Linden, and it is Fig, and it is a boy who has lost a shoe. It goes back, and back. It is people that nobody knows. It is very old. It has got a bear in it.
+* And then it is one voice. It is quick, and light, and it sounds as if it had ink on its nose.
+woodvoice8: S.! S., come and LOOK at this!
+@wait 3
+* He has put out his hand, and got hold of a tree.
+woodvoice8: It has got LEAVES on! Come and look! It was your idea!
+@wait 2
+empw: ...I am coming. I am just coming.
+* It says it again. It will always say it again. It is in the wood now, for good, for anybody who wants to stop and listen.
+* He does not cut it out. He does not even take out the book, to write it down. He only stands there, until it gets dark, and somebody comes and puts a lantern next to him.
+@away empw
+=== c8.empsew3
+empsew: There are a great many people. They are not saying anything. I think that it would be better if they threw something.
+=== c8.snipssew3
+snipssew: One of them asked me if I was with him. I said yes. She looked at me for ages. She said, "Well, somebody ought to be."
+=== c8.seam3
+@cam empsew
+* It is half of a city. He has put it down, at the edge of the other half. He has smoothed out the creases in Lamp Street. And all of Lilyhold is there, behind a rope, and it is so quiet that you can hear the flags.
+empsew: I am...
+* He has got a card. He has written it out. He looks at it. He puts it away.
+empsew: I am sorry. I thought that it was beautiful, and I wanted it. I did not think that anybody was IN it. I did not ask. I do not know how one makes that right. I can only put it back.
+@wait 1
+* Somebody throws a bun. It hits him on the ear. He picks it up, and he dusts it off, and he looks round for somebody to give it back to.
+@bring ladyline 36 33 e parasol
+ladyline: I do not forgive you. My sister was in Lamp Street. I should like that to be understood.
+empsew: Yes.
+ladyline: I may not ever.
+empsew: No. I see that. Yes.
+@wait 1
+ladyline: Good. Then give me that end. You are holding it all wrong.
+* She has given you her parasol, and she has taken hold of the baker's shop. And then the rope is down. There are forty of them, along the edge, and then there are four hundred, all pulling, and every one of them is telling him that he is doing it wrong.
+@tune sew8c 2413
+@sound unfold
+@shake 1
+@fade white
+@away ladyline
+@set sewn.city
+@count seams8
+@warp lilyhalf 39 31 e
+@fade in
+* A gold line goes up the middle of the street. And on the other side of it there are people. They are sitting at long tables. They have got their napkins on.
+@bring ladler 41 30 e ladle
+ladler: Mind! It is HOT!
+* She has gone by you, like a ship. She has got the tray. It is forty nights late.
+@wait 1
+* And then, just as she has got to the door, she stops. She comes all the way back. She puts something into his hand.
+ladler: It is only the end one. It has caught a bit, on the corner. I suppose that you do not know what you DO with a pie?
+empsew: I... does one cut it?
+ladler: You BITE it, you great daft thing.
+@away ladler
+=== c8.empsew4
+empsew: There is a very tall one. She has looked at my hems. She says that they are good hems. And then she told me several other things. I have written them down.
+=== c8.snipssew4
+snipssew: I can SWIM now, you know. I said that I would hold the other end, if he had to go in. He said that he would be much obliged, and could we both not.
+=== c8.seam4
+@cam empsew
+* He is up to his knees. He has got the whole of the breathing sea bundled up in his arms, and he is trying to keep it out of the wind. He has asked everybody if they would mind going back a bit. It is going to splash.
+@bring tansyn 101 60 s tansy
+tansyn: Not like that. You will have it on upside down. Which side is the kettle?
+empsew: The left. It is on the left. I have got that written down.
+@wait 1
+empsew: It was on a door. "The kettle is on the left." I thought that it was how one did it. I thought that it was about PEOPLE. There is a warm thing, and it goes on the left.
+* Tansy has stopped, with her mouth open. It does not often happen.
+tansyn: ...Well. It is, I suppose.
+tansyn: Who has been looking after you?
+empsew: I had a Baron.
+tansyn: Hm.
+@tune sew8d 2413
+@sound splash
+@shake 1
+@fade white
+@away tansyn
+@set sewn.sea
+@count seams8
+@warp coast 102 62 s
+@fade in
+* The tide comes in. It comes in all the way, right up to the boats, and it stops there, and it waits, and it goes out. It is breathing for itself. There is a gold line under the water, and the little fish are going along it, one behind the other.
+* And there are nine doors, and all nine of them are open. There is somebody small, on the end of the quay, waving with both of her arms.
+=== c8.empsew5
+empsew: This one is not very big. I have got it in a mitten. I have been carrying it on the inside, and do you know, my cold has gone.
+=== c8.snipssew5
+snipssew: Careful! It bites! It only bites if you think that you are having it. If you think that it is having YOU, it is lovely.
+=== c8.seam5
+@cam empsew
+* It is the first fire. It is the one that they made because it had got dark. He has carried it from the other end of the world in a knitted mitten. He kneels down. He blows on it.
+empsew: I wanted to know how you make somebody warm. I thought that it was something that you put IN.
+? The coal goes pink. It goes red. There are three worn places in the ash, all round it.
+- It is where you sit.
+  empsew: It is who is on the other SIDE.
+- It is the three of you.
+  empsew: We used to burn the toast. Every time. Stone likes it burnt.
+@tune sew8e 2413
+@sound fire
+@shake 0.6
+@fade white
+@unset coalgone
+@set sewn.fire
+@count seams8
+@warp hearth2 18 21 n
+@fade in
+* He has not moved back. He is sitting there, with his hands out. You sit down as well. You can not see very much of him, with the light behind, only that he has got somebody on the other side of the fire, and that he keeps on looking up, to see if you are still there.
+@wait 1
+* You are.
+=== c8.teaselhome
+@if d:lilyday
+teaselhome: I fell off the swing into the POND. It was the best one yet!
+@else
+teaselhome: Did you see? There is a gold line, and it goes right under my swing. If you go high enough, you can be on both sides at ONCE.
+@end
+=== c8.marlhome
+marlhome: She wears them to bed. I have put a hinge on the gate. It was only ever a bit of string. I thought, well. People are going to want to come and go.
+=== c8.swinghome
+* It is going backwards and forwards, all by itself. Somebody has only this moment jumped off.
+=== c8.lindenhome
+linden8: I have been deaf in the top ear since the day that they cut it. And this morning I heard my own mother telling me to come down out of the big oak. I am eighty-one. I came DOWN, Sir Knight. I was half way before I thought about it.
+=== c8.dothome
+dot8: I said "Dot was here" to it, and it said it BACK, and then it said "Dot was here" from when I was THREE. I could not say my own name. I said DOTH.
+=== c8.ladlehome
+ladlecity: They had kept my chair. There is a cushion on it. I said, "How did you know that I would be coming?" And they said, "It was ten past six."
+=== c8.parasolhome
+parasolcity: I still do not forgive him. He came on Tuesday, to see how it was holding. I gave him a piece of my mind, and then I gave him a cup of tea. He has asked if he can come again. I said that I would think about it. ...It is going to be Tuesday.
+=== c8.tansyhome
+tansyhome: There is a mark on my doorpost now, twenty feet up. It says S. I said, you are not in the family. He said, no, he knew that, he only wanted to see how tall he was. I let him. He has done it very neatly.
+=== c8.limpethome
+limpethome: Mum says that the coat is the EXACT size! She says that she knew!
+=== c8.sallahome
+salla: I have told her when I am going, and I have told her when I am coming back. I wrote it on the wall. She says that it is a start. She has put out two cups, every night, for nine years. I never KNEW. ...I have got to go and look at that sea.
+=== c8.cinderhome
+simmer8: It rains on a Tuesday, and it is warm the rest of the week. I do not ask for more. I did use to. Look at it! It has got our kettle on. It was him who put it on. He had his sleeves rolled up.
+=== c8.sparkhome
+spark8: He asked me what my name was, and I said, it is Spark, and he said that that was very well cut. I think that it was a nice thing to say? He went red. He went ALL the way up.
+=== c8.queen9
+@face queen8 s
+queen8: Tell me. All of it. I have been getting it from Tock, a bit at a time, and he leaves out the faces.
+* You tell her. It takes the whole of a pot of tea. At the part with the bun she puts her hands over her eyes, and looks between her fingers.
+queen8: And they pulled on the other side? The one with the parasol did?
+? She has shut the book on her finger.
+- She says that she has not forgiven him.
+  queen8: No. She need not. I am going to tell her so. I think that you can be very cross with somebody, and hold the other end.
+- He said that he was sorry.
+  queen8: Out LOUD? He did not write it down? Oh, WELL done.
+@wait 1
+queen8: He came on Thursday. He did come! He was nine hours early, and he had walked round and round the tent so as not to bother anybody. And Sir Croakley was standing outside, and he said, "Good morning, sir, is there something?" And he said, "I do not wish to be any trouble." And Sir Croakley gave him half of his sandwich.
+queen8: We have got to page sixty-one. He does all the voices.
+* She looks out over the Margin. There is not much white left. There is a line of gold, a long way off, and another one behind it.
+queen8: It was going to be Lily Day, do you remember? At your pond. And then there was the bell. Somebody has kept the lanterns. All the whole winter, in a box, with a label on. It said, "FOR AFTER."
+queen8: Go home, {me}. I will bring everybody. I have made a list, and it is ALL of them.
+@done goldthread
+@quest lilyday
+=== c8.queengold
+queen8: I am learning to sew. I have sewn this to my own skirt. He says that everybody does, the first time. He says that he once sewed himself to a WHALE.
+=== c8.word0
+empbox: I hope that you do not mind. I did not like to go in by myself. They have given me a desk.
+* He is sitting in the front row, with his knees round his ears. The desk is on his lap.
+empbox: There is a word. I have needed it a great many times, and every time I came to it I had to go round. I have tried it with a Z. I do not think that it has got a Z.
+? He is turning a pencil over and over.
+- We will ask Mr. Buckram.
+  empbox: Will you do it? If I put up my hand, it goes through the ceiling.
+- It is nothing to be ashamed of.
+  empbox: I am a thousand years old, and I have signed ten thousand orders, and not one of them ever had that word in it. I think that it IS, a little.
+@quest thatword
+@next thatword
+=== c8.word1
+empbox: Would you ask him? I will sit here. I will be very good.
+=== c8.wordwait
+empbox: I have sharpened all of the pencils. I hope that that was right. They are rather short now.
+=== c8.word2
+@face buckram s
+buckram: That word? Dear me. I have been teaching for thirty years in this city, and nobody has ever asked me for that one. We had it taken out of the book.
+* He goes to the cupboard. It is right at the back. He blows the dust off it.
+buckram: P. L. E. A...
+empbox: There is an A in it? WHY is there an A in it? Nobody SAYS it!
+buckram: It is there to keep the E company.
+@wait 1
+* He thinks about that for a very long time. Then he writes it down. He puts his tongue out at one corner. He crosses it out, and he does it again, and the A is a bit too big, and it leans on the E.
+nub: That is how I do mine!
+buckram: It is spelt right. That is all that I can teach you, sir. The other half is that you have to say it to somebody, and then you have to WAIT. And they might say no.
+empbox: They might say NO?
+buckram: That is what it is for.
+@next thatword
+=== c8.word3
+* He has gone to the door. There is a yard, and there are three small pairs of scissors in it, and somebody's cousin, and a dog. They have got a ball.
+empbox: Would you stand next to me? You do not need to do anything. You are very good at it.
+* You stand next to him. He takes a breath. You can hear something creak.
+empbox: I. Hm. I was wondering. It is quite all right if you would rather not.
+@wait 1
+empbox: Please may I play?
+@wait 2
+* They look at him. They look all the way up. They put their heads together. It goes on for a dreadful long time. He has shut his eyes. And he does not say anything else. He only waits.
+tippet: You can be in goal.
+@wait 1
+empbox: In GOAL?
+blunt: You ARE the goal. You just have to stand with your legs apart.
+* He stands with his legs apart. He is the best goal that there has ever been. He lets in fourteen, and he cheers for every one of them, and at the end of it they ask him if he is going to be there tomorrow.
+@done thatword
+=== c8.wordafter
+empbox: I have used it eleven times today. Nine of them said yes. One said no! And I said, "Oh, very well," and NOTHING HAPPENED. We had a biscuit.
+=== c8.spring1
+@cam springgame
+* They are all three there, round the water, and there is a hat on the peg.
+paper8: We thought that you would come. We have kept you a place. It is a bit damp.
+empday: We do not let anybody win. I should like to say so now. I have been let win. It is horrid.
+stoneday: I am going to do Rock. I am only telling you. I think that it is fairer.
+@cam me
+@battle springgame
+=== c8.spring2
+@heal
+* You are all lying on your backs in the grass. Nobody has got any breath left. Somebody is going "eek, eek, eek," and can not stop.
+empday: You BEAT us! All three! How did you know that I was going to do Scissors?
+stoneday: You always do Scissors.
+empday: I was going to do something ELSE! I had it all ready!
+* Paper has got a lily. It is white, and it is a little bit crooked. It is for whoever wins, and you have to give it back in the spring, and play for it.
+paper8: And then there will have to be another spring. Do you see? It is how we do it.
+=== c8.day1
+@title Lily Day
+@song lilyday
+* You can hear it before you can see it. There is a fiddle, and there are spoons, and there are a great many people who do not know the words.
+* It is that sort of evening. The light is coming in low, over the marsh. There is a smell of soup, and wet grass, and lamp oil. All down the street there are lanterns. It is where they were going to be, on the day that the bell went. Somebody has put them all up again, and everybody has been very careful not to say so.
+* You were asked to light three of them, once. They are still there. They have left you the matches.
+@wait 1
+=== c8.day2
+@cam empday
+empday: There you are! We have not started. We said that we would not start. Sit down. It is a bit wet. I hope that you do not mind.
+* Stone is sitting on the bank. He takes up most of it. He has walked here. It took him four days, and he said good morning to everything on the way, and everything said it back.
+stoneday: It is all so much LOWER than I had thought. And it has got flowers on. Nobody told me about the flowers.
+* They are sitting one on each side of the water, and there is a place between them. They have left it. Neither of them has said anything about it. They are both looking at it, and then looking at something else.
+empday: I shouted. I did shout. I went up to the top of the tower, and I shouted for an hour, and then I felt rather foolish.
+@wait 1
+* There is a wind, on the water. It is only a small one. It turns over all of the lily pads, one after another, and they are white underneath. And there is some paper in it. There is a label, and a bit of a map, and there are a good many letters, and a napkin that was once a swan. It comes from everywhere. It comes out of people's pockets.
+@sound unfold
+@bring paperday 25 32 s paperface
+@wait 1
+* And it sits down.
+paperday: I heard you. I was only coming from rather a lot of places.
+@wait 2
+* They do not say anything. They look at each other. It has been a thousand years. You would think that there would be something to say.
+empday: You have got thinner.
+paperday: You have got taller.
+stoneday: It is my turn.
+@wait 1
+* And so they play. They only play. One, two, three. Nobody is keeping the score. Nobody can rule, if everybody can be beaten by somebody, and after a bit you stop trying to see who it is.
+* There is a low peg, on a post, by the edge of the water. The Queen has hung an old straw hat on it. Nobody puts it on. But when Scissors has lost for the ninth time, and shouts, and falls over backwards, a breath of wind comes, and the hat turns round on its peg, just a little, like somebody looking up from a book.
+@wait 1
+@picture lilyday8
+* It gets dark. They light the lanterns, and they put them on the lily boats, and they push them out. There is one for every one of the people who were cut. There are a great many. And there is nobody left to light them for, because they are all here, pushing. So they only light them because it looks so nice.
+@wait 2
+@picture none
+stoneday: We ought to do the other thing. With the pad.
+* Everybody goes quiet. They have all heard about it. Doze has come all the way from the Wold.
+stoneday: I shall go first. Because I am the strongest.
+@sound splash
+@shake 2
+* SPLOOSH.
+paperday: I shall go next. Because I am the lightest.
+* And it is lovely, for a bit. And then: slup.
+@wait 1
+* So there is only Scissors. And he stands there, on the edge. And he looks at the pond, and he looks at the pad, and he thinks. Because he is the clever one.
+* And he thinks, and he thinks.
+@wait 2
+* He is looking at them, in the water, looking up. He is looking at all of the faces, with the lanterns on them. And you can see that he is not thinking at all. He is only so happy that he can not move.
+? Somebody has to do something. You are the nearest.
+- Give him a very small push.
+  * You give him a very small push. And he gets hold of your sleeve.
+- Hold out your hand.
+  * You hold out your hand. And he takes it. And he has never been any good at standing on one leg.
+@wait 1
+@sound splash
+@shake 1.5
+* It is extremely cold. It goes right up your nose. There is a lily pad on your head, and somebody is holding on to your ears, and you come up, and everybody that you have ever met is standing on the bank, and they have all taken the same breath.
+everyone8: AND THAT IS WHY YOU ARE WET!
+@wait 2
+* You do not go in until very late. Somebody has put a blanket round you. Sir Croakley is standing next to you. He is not standing in front of anything. He is only standing.
+@bring colophonlie 30 36 w colophon*
+* And the last of the dragons has come and laid her chin down on the grass, all along the bank, and she has shut her eyes.
+colophonlie: Is it finished?
+? Is it?
+- Yes.
+  colophonlie: Mm. Then this is my part.
+- No.
+  colophonlie: No. It never is. But this is my part.
+colophonlie: It is the bit at the back. It says who made it. So. It was folded by the first of us, who is in all of it, and who had ink on their nose. It was held still by Stone. It was made out of Paper. And it was cut by Scissors, and it was mended by the same pair.
+colophonlie: There was a knight in it, and the knight's name was {me}. There was one who threw things, and one who knew how things are folded, and one who was not sharp. There was one who came home, and there was one who held the door.
+@wait 1
+colophonlie: The joins are in gold, so that you can see them.
+colophonlie: We hope that you liked it.
+@wait 2
+@fade white
+@away colophonlie
+@away paperday
+@done lilyday
+@heal
+@fade in
+@end end8
+=== c8.dayafter
+empday: I lost eleven times today! Stone only lost ten! I am WINNING at it!
+=== c8.stoneday
+stoneday: Good evening. I walked. I did it with my own feet. I had forgotten that there were two of them.
+=== c8.stoneafter
+stoneday: They have given me a chair. It was a very nice chair. ...I am sitting on the grass.
+=== c8.paperday
+paper8: Hello. We have met. I have been under you for a good while now. You walk very nicely. You hardly ever stamp.
+=== c8.snipsday
+snipsday: Somebody asked me if I was going to be sharp when I grow up. I said that I had thought about it. I said, no. I said that I know where to stop.
+=== c8.queenday
+queenday: There are no crowns today. I have put mine on the duck. It is a real duck. It is not one of yours. ...I think.
+=== c8.croakday
+@if d:lilyday
+croakday: I am off duty. I have been trying to work out how it is done. I believe that one leans on something.
+@else
+croakday: I asked you to light three lanterns. I do not believe that I ever said well done. ...Well done.
+@end
+=== c8.sedgeday
+sedgeday: Soup. Sit. I have made enough for five hundred, and there are six hundred, so I have put in another bucket of pond. Nobody has noticed. Do not tell the Baron.
+=== c8.errataday
+errataday: They have put me on the LIST. Look. It was always seven, and somebody has written it in, at the bottom, in gold. "And one on a Thursday."
+=== c8.salladay
+salla: Tansy is dancing. I did not know that she could. She can not. Look at her. ...I am stopping here till the Sunday. I have told everybody. I told the DOG.
+=== c8.dayboat
+* It is a paper boat, with a lantern in it. It has got somebody's name on it. They have drawn a small face next to the name. It is laughing.
 `);

@@ -794,6 +794,7 @@ colophonfree: Now, there is no hurry. That is what I am for. Go and see to what 
 @done sunday
 @set ch7done
 @end ch7
+@quest alift
 === c7.colophonafter
 @if d:sunday
 colophonfree: No hurry. He is not going to finish. He never does. ...If there is somebody by a fire that you were going to see, dear, I should go and see them.
