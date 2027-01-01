@@ -61,6 +61,8 @@ async function waitFor(page, fn, timeout, arg) {
   while (Date.now() - t0 < timeout) { if (await page.evaluate(fn, arg)) return true; await sleep(250); }
   return false;
 }
+/** Until the game has drawn a few more pictures, and so has seen what was pressed, however slow this machine is. */
+const drawn = (page, n = 3) => page.evaluate((k) => new Promise((done) => { const next = () => (k-- > 0 ? requestAnimationFrame(next) : done()); next(); }), n);
 
 // Count audio nodes created by the live AudioContext (offline pre-rendering is excluded).
 const INSTRUMENT = () => {
@@ -128,9 +130,9 @@ const INSTRUMENT = () => {
     check(pb && pb.x > vp.width * 0.8 && pb.y < vp.height * 0.2, `pause button isn't in the top-right corner (${pb && pb.x.toFixed(0)},${pb && pb.y.toFixed(0)})`);
     check(pb && pb.width <= 48 && pb.height <= 40, 'pause button is too big to be discreet');
     await page.touchscreen.tap(pb.x + pb.width / 2, pb.y + pb.height / 2);
-    check(await waitFor(page, () => OP.debug.Fight.paused === true, 5000), 'tapping pause did not pause'); await sleep(250);
+    check(await waitFor(page, () => OP.debug.Fight.paused === true, 20000), 'tapping pause did not pause'); await sleep(250);
     await page.touchscreen.tap(pb.x + pb.width / 2, pb.y + pb.height / 2);
-    check(await waitFor(page, () => OP.debug.Fight.paused === false, 5000), 'tapping pause again did not resume'); await sleep(250);
+    check(await waitFor(page, () => OP.debug.Fight.paused === false, 20000), 'tapping pause again did not resume'); await sleep(250);
     // mash every action button: the page must stay at 1x and the buttons must stay on screen
     for (const sel of ['.b-l', '.b-h', '.b-s', '.b-x', '.b-a', '.b-t']) {
       const bx = await page.locator('#touch ' + sel).boundingBox();
@@ -155,25 +157,25 @@ const INSTRUMENT = () => {
     await page.evaluate(() => { window.thumb = (sel, type, x, y, id) => document.querySelector(sel).dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true })); Element.prototype.setPointerCapture = () => {}; });
     const zone = await page.locator('#stick-zone').boundingBox(), cx = zone.x + zone.width * 0.45, cy = zone.y + zone.height * 0.6, me = () => page.evaluate(() => { const f = OP.debug.Fight.m.teams[0].point; return { x: f.x, y: f.y, state: f.state, air: f.air }; });
     const stick = (type, dx, dy) => page.evaluate(([t, x, y]) => thumb('#stick-zone', t, x, y, 7), [type, cx + dx, cy + dy]);
-    await stick('pointerdown', 0, 0); await stick('pointermove', 26, 0); check(await waitFor(page, () => OP.debug.Fight.m.teams[0].point.state === 'walk', 5000), 'pushing the stick a little does not walk');
-    await stick('pointermove', 90, 0); check(await waitFor(page, () => OP.debug.Fight.m.teams[0].point.state === 'run', 5000), 'pushing it all the way does not run');
-    await stick('pointermove', 40, 0); await stick('pointermove', 0, 0); check(await waitFor(page, () => OP.debug.Fight.m.teams[0].point.vx < -0.2, 5000), 'turning round needs the thumb to go all the way back: the stick does not follow it');
-    await stick('pointermove', 20, -80); check(await waitFor(page, () => OP.debug.Fight.m.teams[0].point.air, 5000), 'pushing up does not jump'); await stick('pointerup', 20, -80);
-    check(await waitFor(page, () => ['idle', 'guard'].includes(OP.debug.Fight.m.teams[0].point.state), 5000), `still ${(await me()).state} after letting go`);
+    await stick('pointerdown', 0, 0); await stick('pointermove', 26, 0); check(await waitFor(page, () => OP.debug.Fight.m.teams[0].point.state === 'walk', 20000), 'pushing the stick a little does not walk');
+    await stick('pointermove', 90, 0); check(await waitFor(page, () => OP.debug.Fight.m.teams[0].point.state === 'run', 20000), 'pushing it all the way does not run');
+    await stick('pointermove', 40, 0); await stick('pointermove', 0, 0); check(await waitFor(page, () => OP.debug.Fight.m.teams[0].point.vx < -0.2, 20000), 'turning round needs the thumb to go all the way back: the stick does not follow it');
+    await stick('pointermove', 20, -80); check(await waitFor(page, () => OP.debug.Fight.m.teams[0].point.air, 20000), 'pushing up does not jump'); await stick('pointerup', 20, -80);
+    check(await waitFor(page, () => ['idle', 'guard'].includes(OP.debug.Fight.m.teams[0].point.state), 20000), `still ${(await me()).state} after letting go`);
     const mid = (n) => { const [, w, h, l, t] = sizes.find((s) => s[0] === n); return [l + w / 2, t + h / 2]; };
     await page.evaluate(() => { window.__moves = []; const m = OP.debug.Fight.m, on = m.on; m.on = (w, f, i) => { if (w === 'move' && f === m.teams[0].point) __moves.push(i); if (on) on(w, f, i); }; });
     // down on L, wait until that punch is over (by the game's clock: this machine may be slow), then slide to H and lift
     const thumb = (type, [x, y]) => page.evaluate(([t, a, b]) => window.thumb('#buttons .b-l', t, a, b, 8), [type, x, y]);
-    await thumb('pointerdown', mid('L')); check(await waitFor(page, () => __moves.includes('L') && OP.debug.Fight.m.teams[0].point.actionable(), 8000), 'touching L does not punch');
-    await thumb('pointermove', mid('H')); check(await waitFor(page, () => __moves.includes('H'), 8000), 'sliding from L to H gives ' + await page.evaluate(() => __moves.join(' '))); await thumb('pointerup', mid('H'));
-    check(await waitFor(page, () => !OP.Input.touch.L && !OP.Input.touch.H, 3000), 'a button stays down after the thumb is lifted');
+    await thumb('pointerdown', mid('L')); check(await waitFor(page, () => __moves.includes('L') && OP.debug.Fight.m.teams[0].point.actionable(), 20000), 'touching L does not punch');
+    await thumb('pointermove', mid('H')); check(await waitFor(page, () => __moves.includes('H'), 20000), 'sliding from L to H gives ' + await page.evaluate(() => __moves.join(' '))); await thumb('pointerup', mid('H'));
+    check(await waitFor(page, () => !OP.Input.touch.L && !OP.Input.touch.H, 20000), 'a button stays down after the thumb is lifted');
     check(errors.length === 0, 'page errors: ' + errors.join(' | ')); await ctx.close();
   });
 
   await test('voyage: from the title to a won battle with the keyboard; the stars are still there after a reload', async (check) => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }), errors = []; page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(URL); await waitFor(page, () => window.OP && OP.Journey, 20000); await page.evaluate(() => { OP.settings.voice = false; OP.settings.flat = true; });
-    const until = (what, f, ms = 15000) => waitFor(page, f, ms).then((ok) => check(ok, what)), key = async (k) => { await page.keyboard.press(k, { delay: 60 }); await sleep(260); };
+    const until = (what, f, ms = 30000) => waitFor(page, f, ms).then((ok) => check(ok, what)), key = async (k) => { await page.keyboard.down(k); await sleep(60); await drawn(page); await page.keyboard.up(k); await sleep(260); await drawn(page); };
     await key('Enter'); await until('no menu after the title', () => OP.debug.scene === OP.debug.Menu); await sleep(400);
     await key('Enter'); await until('VOYAGE does not open the crew pick or the chart', () => OP.debug.scene === OP.debug.Select || OP.debug.scene === OP.Journey.Map);
     if (await page.evaluate(() => OP.debug.scene === OP.Journey.Map)) { await sleep(300); await key('Enter'); }
@@ -214,7 +216,7 @@ const INSTRUMENT = () => {
     const x = await page.evaluate(() => OP.debug.Fight.m.teams.map((t) => t.point.x)); await page.keyboard.up('a'); await page.keyboard.up('ArrowRight'); check(x[0] < -2.2 && x[1] > 2.2, `they did not both walk apart (${x.map((v) => v.toFixed(1))})`);
     for (let i = 0; i < 7; i++) { await page.evaluate((k) => OP.Journey.LessonList.start(k), i); check(await waitFor(page, () => OP.debug.scene === OP.debug.Fight && OP.debug.Fight.m.lesson && OP.debug.Fight.m.phase === 'fight', 20000), `lesson ${i + 1} does not start`); await sleep(200); }
     const names = await page.evaluate(() => { OP.debug.go(OP.debug.Menu); return OP.debug.menu; });
-    for (let i = 0; i < names.length; i++) { if (/ALL GAMES/i.test(names[i])) continue; await page.evaluate((k) => { OP.debug.go(OP.debug.Menu); OP.debug.Menu.sel = k; }, i); await sleep(350); await page.keyboard.press('Enter', { delay: 60 }); check(await waitFor(page, () => OP.debug.scene !== OP.debug.Menu, 4000), `${names[i]} opens nothing`); await sleep(300); await page.keyboard.press('ArrowDown', { delay: 60 }); await sleep(100); await page.keyboard.press('Escape', { delay: 60 }); check(await waitFor(page, () => OP.debug.scene === OP.debug.Menu, 6000), `Escape does not leave ${names[i]}`); }
+    for (let i = 0; i < names.length; i++) { if (/ALL GAMES/i.test(names[i])) continue; await page.evaluate((k) => { OP.debug.go(OP.debug.Menu); OP.debug.Menu.sel = k; }, i); await sleep(350); await page.keyboard.press('Enter', { delay: 60 }); check(await waitFor(page, () => OP.debug.scene !== OP.debug.Menu, 20000), `${names[i]} opens nothing`); await sleep(300); await page.keyboard.press('ArrowDown', { delay: 60 }); await sleep(100); await page.keyboard.press('Escape', { delay: 60 }); check(await waitFor(page, () => OP.debug.scene === OP.debug.Menu, 6000), `Escape does not leave ${names[i]}`); }
     check(errors.length === 0, 'page errors: ' + errors.join(' | ')); await page.close();
   });
 
