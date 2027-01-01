@@ -1237,7 +1237,7 @@ crimp: Well, now that it is morning. I am not asking you anything. I am only men
   crimp: We all did. Nobody has liked to bring it up. Sister Dart has slept in the bath since Tuesday.
 crimp: We have been sweeping round it. But it can not be right, can it? A bear has got a place of its own. It must be dreadful there, if it came HERE. It was so TIRED, poor love. It had dust on its eyelashes.
 pip: Somebody has moved into its cave. I bet you. I bet you that it is somebody with a drill.
-crimp: If you should be going down by the south-west... it has got a mat. And if you were to bring me some heather, then I could do it a proper mattress. Eight good bunches. Stone floors are no good to anybody's back.
+crimp: If you should be going down by the south-west... it has got a mat. And if you were to bring me some heather, then I could do it a proper mattress. Six good bunches. Stone floors are no good to anybody's back.
 @quest goodbed
 === c6.bearbed
 * It is under the blankets, right up to the ears. It has got one paw under its cheek. It is snoring in B flat.
@@ -1247,7 +1247,7 @@ crimp: If you should be going down by the south-west... it has got a mat. And if
 * "We were only told to drill where it was quiet," says one of them, and he looks at the string in his hand. "It was very quiet. There was a bed. It was still WARM." He goes rather red.
 * They take their lamps down. One of them stops, and goes back, and shakes out the mat.
 === c6.bed2
-@take heather 8
+@take heather 6
 * There is heather all over the dormitory. Sister Crimp has sewn it up, in a sack as big as a cart. That is the easy part. Eleven sisters are looking at you from behind the door.
 ? Wake it how?
 - Very gently. Touch its paw.
@@ -1527,7 +1527,7 @@ clink: You have been down there. You have been in Great-Aunt's Gallery. I can sm
 - Somebody has been burning the props.
   clink: BURNING them? Do you know what that is? That is as if you were to go to somebody's house, and it was cold, and you burnt their LEGS.
 clink: We dug that. All of us. Forty years. My uncle used to go round every morning, and put his hand on every prop, and say good morning to it. He said, you have got to be polite to a thing that is holding up a mountain. It might stop to think about it.
-clink: There are three that matter. If they go, then it all goes, and there is a town on top. I can do you three iron ones, that screw. But I have got no ore. Bring me six good lumps. It is lying about down there. And then you will have to put them in. I can not leave the forge. I have got a teapot on.
+clink: There are three that matter. If they go, then it all goes, and there is a town on top. I can do you three iron ones, that screw. But I have got no ore. Bring me five good lumps. It is lying about down there. And then you will have to put them in. I can not leave the forge. I have got a teapot on.
 @quest holdup
 === c6.pp1
 @if q:holdup=1
@@ -1559,7 +1559,7 @@ me: Good morning. You can stand easy.
 === c6.propok
 * An iron prop, with a screw. You put your hand on it. It is not making any noise at all. "Good morning," you say, in case.
 === c6.hold2
-@take deepore 6
+@take deepore 5
 clink: I know. I heard it. I had my hand on the floor. It was all going "eeee", and then it went "ahh". Three times. You said good morning to them.
 ? What do you say?
 - How do you know?
@@ -1644,12 +1644,12 @@ pebbledash: Do not look at it! It is not finished! It is not started! All right,
 - There is nobody on it.
   pebbledash: Well, exactly. "A statue for the square," they said. "Somebody IMPORTANT." And they have been arguing about who it is for thirty years. So I thought that I would just begin, and see who it was.
 pebbledash: I have made eleven. I made the mayor. I made the mayor's mother. I made a horse. Do you know what they all were, in the end? A potato. They were all a potato. People were very nice about it.
-pebbledash: I think that it is the slate. It splits. Bring me eight pieces that do not split. And then you can tell me who it ought to be. You have been about. You must have met SOMEBODY.
+pebbledash: I think that it is the slate. It splits. Bring me six pieces that do not split. And then you can tell me who it ought to be. You have been about. You must have met SOMEBODY.
 @quest nobody
 === c6.nobodywait
-pebbledash: Eight good bits. Tap them first. If it goes "ting", it is a good one. If it goes "tunk", then it is a potato.
+pebbledash: Six good bits. Tap them first. If it goes "ting", it is a good one. If it goes "tunk", then it is a potato.
 === c6.nobody2
-@take slate 8
+@take slate 6
 pebbledash: Ting! Ting! TING! Oh, those are beautiful! Right. Who is it? Who goes on top?
 ? Who should it be?
 - Somebody very small, with a list.
