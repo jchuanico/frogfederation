@@ -100,6 +100,15 @@ brindle: They gave me a biscuit.
 @set bw.3
 @count bowls
 
+=== c6.eats0
+* "Have you got a spoon?" she says. "Somebody find them a spoon. There are always more spoons."
+=== c6.eats1
+* She moves up, and then she moves up again, until there is a place for you that is twice as big as you are.
+=== c6.eats2
+* "We do not start until Mother says 'Sit'," she whispers. "It smells of carrots. That is the worst of it."
+=== c6.eats3
+* "You will sleep well here," she says. "Everybody does. It is so quiet. You will hardly notice the..." And then she looks into her bowl.
+
 === c6.supper
 @face vesper s
 * They all stand up when she comes in. She is ninety, and as straight as a candle, and no bigger than one, and she goes to the top of the long table with one hand on the back of every chair.
@@ -1027,6 +1036,7 @@ dart: I am planting things. That is his elbow, and this will be foxgloves. Someb
 * The second thing is that there is a mountain on the common, and it is waving to you. It is only waving with one finger, because there was some trouble with the chimneys.
 
 === c6.stonetalk
+@cam 31 9 0.84
 @if q:yourturn=1
 @face me n
 * He is sitting with his knees up, and there is a flock of sheep asleep in the crook of his arm. He has got his left hand flat on the ground, as you hold a sheet of paper still for somebody who is drawing.
