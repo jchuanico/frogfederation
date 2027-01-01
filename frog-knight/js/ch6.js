@@ -242,7 +242,7 @@
   } });
 
   /* ================ inside the Hill ================ */
-  const H = { ...D, sky: 'hillin', skin: 'folded', cliff: 'wrap', song: 'hill', arena: 'insidehill', lv: [29, 31] }, glow = (m, l) => { for (const [x, y, r = 8] of l) m.light(x, y, { r, i: 1.15, z: 2.6, c: [1, 0.9, 0.72] }); };
+  const H = { ...D, sky: 'hillin', skin: 'folded', cliff: 'wrap', song: 'hill', arena: 'insidehill', lv: [29, 31] }, glow = (m, l) => { for (const [x, y, r = 8] of l) m.light(x, y, { r, i: 0.62, z: 2.6, c: [1, 0.86, 0.62] }); };
   FK.addMap('hill1', { ...H, name: 'Inside the Hill', w: 40, h: 34, first: 'c6.hill1', build(m) {
     const g = 'folds'; m.rock(); m.room(14, 24, 12, 8, g); m.room(19, 32, 2, 1, g); m.exit(19, 32, 2, 1, ['wold', 66, 35, 's']); m.room(2, 23, 9, 9, g); m.room(29, 23, 9, 9, g); m.room(2, 11, 9, 9, g); m.room(14, 11, 12, 9, g); m.room(29, 11, 9, 9, g); m.room(13, 2, 14, 6, g); m.room(2, 2, 8, 6, g); m.hall([[10, 27], [14, 27]], g); m.hall([[25, 27], [29, 27]], g); m.hall([[6, 19], [6, 23]], g); m.hall([[19, 19], [19, 24]], g); m.hall([[25, 15], [29, 15]], g); m.hall([[19, 7], [19, 11]], g); m.hall([[9, 4], [13, 4]], g);
     // the first page: left or on. The second, far left: on, or right

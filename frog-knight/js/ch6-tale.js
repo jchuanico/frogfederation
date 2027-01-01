@@ -954,7 +954,7 @@ stone: Two...
 pip: That is not a punch. That is not... he is PLAYING! He is still playing it! It is the GAME!
 * You have got your hand on your sword. You are going to stand in front of them. You are the one who does that. But somebody has already walked past you.
 @picture handgame
-* It is Brindle. She is sixty-one, and she has lost her hat. She walks right up, until she is under it, and she looks about as big as a thimble. She rolls up her sleeve.
+* It is Brindle. She is sixty-one, and her hat is not on straight. She walks right up, until she is under it, and she looks about as big as a thimble. She rolls up her sleeve.
 * You know what beats a fist. Everybody knows. You hold out your hand, flat. Paper covers rock. Her family has held out a flat hand to him for a thousand years.
 stone: ...Three.
 * And she puts out two fingers.
