@@ -1221,21 +1221,21 @@ twill: Here is the pattern for a coat. It was a sail once. It is a very good thi
 @done redsails
 
 === c4.lightshut
-wick: Not up there! Sorry. Not up there. It has only just stopped looking this way.
+keeper: Not up there! Sorry. Not up there. It has only just stopped looking this way.
 === c4.wick
-wick: Did you see anything? When you came past. Did it... turn?
+keeper: Did you see anything? When you came past. Did it... turn?
 === c4.light1
 * He is thin and pale, and has not slept. He is standing with his back against the lighthouse, like somebody holding a door shut.
-wick: You go up, and you light it. You wind it, and you come down. Twenty years. Then on the ninth I went up, and it was lit.
+keeper: You go up, and you light it. You wind it, and you come down. Twenty years. Then on the ninth I went up, and it was lit.
 ? By whom?
 - Who lit it?
-  wick: It was looking out to sea. Then it heard me on the stairs, and it turned ROUND.
+  keeper: It was looking out to sea. Then it heard me on the stairs, and it turned ROUND.
 - Perhaps the wind did it.
-  wick: I said that. I went on saying that for a week. Then I moved into the shed.
-wick: Two boats have gone on to the rocks since. They steered for the light. You do, you know. You have to. You look at it, and you feel that somebody is... It LOOKS at you, that is all. A light is not supposed to look at you.
+  keeper: I said that. I went on saying that for a week. Then I moved into the shed.
+keeper: Two boats have gone on to the rocks since. They steered for the light. You do, you know. You have to. You look at it, and you feel that somebody is... It LOOKS at you, that is all. A light is not supposed to look at you.
 @quest light
 === c4.lightwait
-wick: A hundred and twelve stairs. The ninth one creaks. Do not tread on it. It LISTENS.
+keeper: A hundred and twelve stairs. The ninth one creaks. Do not tread on it. It LISTENS.
 === c4.lamproom
 * A hundred and twelve stairs, and you trod on the ninth one. The room at the top is all glass. In the middle, where the lamp should be, there is a slow yellow light, and it is going round.
 === c4.glim1
@@ -1263,14 +1263,14 @@ glimfree: On, and round. On, and round. That one is Mrs. Cockle's nephew. He alw
 === c4.lamplook
 * The glass has been polished. There is a bucket of sea in the lamp now, with steps up to it, and a cushion.
 === c4.light3
-wick: You are alive. It has turned off! No. It is on. It is... it is a different sort of on.
+keeper: You are alive. It has turned off! No. It is on. It is... it is a different sort of on.
 ? Tell him about Old Glim.
 - He is a fish, and he is very sorry.
-  wick: A FISH? ...And he wants to STAY?
+  keeper: A FISH? ...And he wants to STAY?
 - You have got a new assistant.
-  wick: I have never had an assistant. I have never had anybody. It is a hundred and twelve stairs.
+  keeper: I have never had an assistant. I have never had anybody. It is a hundred and twelve stairs.
 * He looks up. The light comes round, over the harbour, and over the town. When it gets to Wick, it dips, very politely, like a hat.
-wick: ...Does he take milk?
+keeper: ...Does he take milk?
 @done light
 
 === c4.nell

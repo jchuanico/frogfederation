@@ -27,7 +27,7 @@ brindle: The House is over there, to the west, under the slates. We shall be in 
 * It is open. Only a very little, down at the bottom. You could not get a finger in. But there is a small warm draught, and it goes in, and out.
 
 === c6.hillfront
-@if d:crown
+@if d:crownsays
 * You put your ear to the paper. In. Out. And under that, a long way under, something else, on iron wheels, that goes round and round and round.
 @else
 * You put your ear to the paper. It is warm. You had not expected it to be warm.
@@ -326,7 +326,7 @@ brindle: Then we can not wait for him to be told. He HAS been told. Well. So hav
 brindle: I have been walking round this since Lilyhold. It is one sheet. It is folded up small, and there is writing on the inside. I can see it through the back, when the light is behind it, and I have been so careful not to have any light behind it.
 brindle: There is a big table at the House. Gusset will let us have it. She will not ask.
 @done liketoknow
-@quest crown
+@quest crownsays
 @else
 @if d:deeppits
 * The gate is still shut. But nothing is going round behind it.
@@ -361,7 +361,7 @@ brindle: The fire bell.
 * Gusset looks at her. She has gone quite pink. Then she picks up her skirts in both hands, and she RUNS.
 @give crowntext
 @take papercrown
-@next crown
+@next crownsays
 
 === c6.crown2
 @face brindlehill n
@@ -398,10 +398,10 @@ tab: There is SOMEBODY IN THERE!
 @away vesperb
 brindlehill: Mother! Mother Vesper!
 * She does not turn round. A long way off, across the heather, you hear a door. It does not slam. It is only shut, very exactly, by somebody who has always shut doors exactly.
-@next crown
+@next crownsays
 
 === c6.vesperdoor
-@if q:crown=2
+@if q:crownsays=2
 * It is a small, plain door. There is a line of light under it.
 brindle: Mother? It is Brindle.
 vesperdoor: I know who it is. You always did knock with two knuckles.
@@ -424,7 +424,7 @@ vesperdoor: If the iron gets there before we do, it will not matter who let go o
   * It is quiet for a long time. Then the line of light goes out.
 pip: How do we get down there? That gate is as thick as I am.
 brindle: There were mines all under this moor, before there was an Empire. Ask at the forge in Stoneroot. Ask for Clink.
-@done crown
+@done crownsays
 @quest deeppits
 @else
 @if d:ninetimes
@@ -1453,7 +1453,6 @@ goylefree: We did not take them for US. It was for THEM. Look at them all. They 
 pip: They are ROCKS.
 goylefree: Well, yes. But what if they are somebody?
 * Nobody laughs. A week ago you might have.
-@next pennygives
 === c6.goylechat
 goylefree: She came up. The mitten lady. She has measured everybody. She is doing that big one a cardigan. She says that it wants a pocket.
 === c6.penny2

@@ -3,7 +3,8 @@
 (function (FK) {
   FK.QUALITY = [['Plain', '#cfd3dc', 1], ['Fine', '#7ddb6a', 1.14], ['Rare', '#5fb4ff', 1.3], ['Royal', '#c58bff', 1.48], ['Legend', '#ffae4a', 1.7]];
   const ITEMS = (FK.ITEMS = {}), RECIPES = (FK.RECIPES = {});
-  FK.addItems = (o) => { for (const k in o) { o[k].id = k; ITEMS[k] = o[k]; } }; FK.addRecipes = (o) => { for (const k in o) { o[k].id = k; RECIPES[k] = o[k]; } };
+  /** Every name is used once: a later chapter must never write over an earlier one. */ FK.fresh = (have, o) => { for (const k in o) if (Object.hasOwn(have, k)) throw new Error('the name ' + k + ' is taken'); return o; };
+  FK.addItems = (o) => { FK.fresh(ITEMS, o); for (const k in o) { o[k].id = k; ITEMS[k] = o[k]; } }; FK.addRecipes = (o) => { FK.fresh(RECIPES, o); for (const k in o) { o[k].id = k; RECIPES[k] = o[k]; } };
   /* Small gifts on fine and better gear. One for each colour step, chosen from the item itself, so the same item always has the same ones. */
   const GIFTS = [['kR', 0.07, 'Rock blows'], ['kP', 0.07, 'Paper blows'], ['kS', 0.07, 'Scissors blows'], ['hpP', 0.06, 'health'], ['spdP', 0.05, 'speed'], ['ink', 4, 'ink'], ['healP', 0.08, 'healing'], ['perfP', 0.08, 'perfect taps'], ['blockP', 0.07, 'blocks']];
   const SLOT = { sword: 'weapon', sling: 'weapon', staff: 'weapon', bow: 'weapon', shears: 'weapon', maul: 'weapon', plate: 'armour', cloth: 'armour', charm: 'charm' };

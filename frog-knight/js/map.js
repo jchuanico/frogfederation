@@ -121,5 +121,5 @@
     /** The height at the edge of a cell on the way to a neighbour. */
     edgeZ(x, y, dx, dy) { return this.height(FK.clamp(x + 0.5 + dx * 0.5, x + 0.001, x + 0.999), FK.clamp(y + 0.5 + dy * 0.5, y + 0.001, y + 0.999)); }
   }
-  FK.Map = Map; const DEFS = (FK.MAPS = {}), built = {}; /** Later chapters may bring people and things to an earlier map. */ FK.addTo = (id, f) => { (MORE[id] = MORE[id] || []).push(f); delete built[id]; }; FK.addMap = (id, def) => { DEFS[id] = def; delete built[id]; }; FK.mapOf = (id) => { if (!DEFS[id]) throw new Error('no map ' + id); return built[id] || (built[id] = new Map(id, DEFS[id])); };
+  FK.Map = Map; const DEFS = (FK.MAPS = {}), built = {}; /** Later chapters may bring people and things to an earlier map. */ FK.addTo = (id, f) => { (MORE[id] = MORE[id] || []).push(f); delete built[id]; }; FK.addMap = (id, def) => { FK.fresh(DEFS, { [id]: 1 }); DEFS[id] = def; delete built[id]; }; FK.mapOf = (id) => { if (!DEFS[id]) throw new Error('no map ' + id); return built[id] || (built[id] = new Map(id, DEFS[id])); };
 })(globalThis.FK);

@@ -8,7 +8,7 @@
 const FK = require('../tests/load.js'), Ways = require('./ways.js')(FK);
 
 /* what each chapter should be like: minutes for a usual player who does everything, and the level at its end for those who do half or more */
-const PLAN = { ch1: { min: [150, 270], lv: [6, 9] }, ch2: { min: [185, 290], lv: [11, 14] }, ch3: { min: [195, 300], lv: [16, 20] }, ch4: { min: [190, 300], lv: [21, 25] }, ch5: { min: [170, 290], lv: [26, 29] } };
+const PLAN = { ch1: { min: [150, 270], lv: [6, 9] }, ch2: { min: [185, 290], lv: [11, 14] }, ch3: { min: [195, 300], lv: [16, 20] }, ch4: { min: [190, 300], lv: [21, 25] }, ch5: { min: [170, 290], lv: [26, 29] }, ch6: { min: [170, 290], lv: [30, 33] } };
 
 /* how a person spends time, in seconds */
 const T = { word: 60 / 185, line: 0.7, turn: 5.2, foe: 2.9, fight: 7, craft: 14, menu: 9, wander: 1.6, title: 4 };

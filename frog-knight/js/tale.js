@@ -11,8 +11,8 @@
 'use strict';
 (function (FK) {
   const SCENES = (FK.SCENES = {}), CAST = (FK.CAST = {}), QUESTS = (FK.QUESTS = {});
-  FK.addCast = (o) => Object.assign(CAST, o);
-  FK.addQuests = (o) => { for (const k in o) { o[k].id = k; QUESTS[k] = o[k]; } };
+  FK.addCast = (o) => Object.assign(CAST, FK.fresh(CAST, o));
+  FK.addQuests = (o) => { FK.fresh(QUESTS, o); for (const k in o) { o[k].id = k; QUESTS[k] = o[k]; } };
   FK.addScenes = (text) => {
     const lines = text.split('\n').map((l) => l.replace(/\s+$/, '')).filter((l) => l.trim() && !/^\s*\/\//.test(l)); let i = 0, name = '';
     const depth = (l) => /^ */.exec(l)[0].length;
