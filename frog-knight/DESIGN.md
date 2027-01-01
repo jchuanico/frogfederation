@@ -170,7 +170,9 @@ Everything in the left column runs without a screen, so the tests can play the s
   4 h 50 for the usual player who does everything, 3 h for the story alone. Mine carts with points and beams to duck, walls that turn over like pages, basilisks that turn you to stone, a sixth friend.
 * [x] Chapter 7: the Tin Mountains, the city of Shearhold, its roofs and cellars, the Warehouse, the Clock Tower, and the top of it on a Sunday.
   3 h 30 for the usual player who does everything, 2 h 20 for the story alone. Washing lines to ride and sheets to duck, watchmen with lanterns who only see what moves, floors of wheels, coats and hats (`dress` on a map).
-* [ ] Chapter 8
+* [x] Chapter 8 and the ending: the Margin, the drawn world, the white sky, the Great Picture, and then the whole world sewn together again.
+  4 h for the usual player who does everything, 3 h for the story alone. Places that colour in where you walk, a dragon to fly, friends who come to help
+  in the middle of a fight, mended maps with gold seams.
 
 **Levels by chapter** (measured; experience is left as it is): Chapter 1 ends at 8, 2 at 13, 3 at 18, 4 at 23, 5 at 28, 6 at 32, 7 at 36, 8 at 40.
 A chapter should take the usual player who does everything 205 to 225 minutes, so that the whole story comes to about 30 hours.
@@ -258,6 +260,11 @@ practised on a drawer lining when he was young: "stay. Stay, please. Would you s
 we told her. If you went home afterwards and sat down by Granny Sedge's fire (`woke`), the seven folds in your hand put Croakley together again: "You did not run at it." "No." "You stood still." "Mostly." (Sir Oswin Croakley is "he".) The brooch stays on you. **Colophon**, the dragon of Sunday, gave the fold **rest**.
 The Emperor has walked out into the white with every piece of Frogland on one long red thread, to finish the Folder: he thinks that if he gets the hands right, they will wake up and be cross with him, and then somebody will be there. The seven dragons (Quire, Folio, Quarto,
 Octavo, Vellum, Deckle, Colophon) came round the tower in a ring. There is no more land to walk on. "You will want a lift."
+
+**Chapter 8.** The Emperor never knew how to do the smile, so he sewed it with the only thread he had. The Picture opened its eyes and there was nobody in it; it did what the thread said, and kept everybody. Snips cut the thread that
+mattered, with round tips. The red is only dye: underneath it is gold, and round the wooden middle of the reel was the Folder's note, which Scissors never found because he never dared to look for the end. **He** has been told "Have another go?" and has
+had one. The Queen and Croakley have talked. **Errata**, the eighth dragon, was folded by Scissors himself, has one wing on upside down, and is finished as she is. Every cut in the world is sewn with gold, and the joins show. Lily Day is every spring, on
+the pond at Reedwick and on the old lawn in the white sky, and nobody lets anybody win.
 
 ## 12. Chapter 4 in detail: Salt and String
 
@@ -415,3 +422,36 @@ Pudding and the Cab Horse; Nobody Has Ever Tied a Cat; Where Are Limpet's Shoes.
 **Waking Croakley.** With the seventh fold in your hand you could go home and do it, all seven, by the fire in the hall. Anybody who goes straight back finds Granny Sedge there with the kettle on. It is not a story quest, and nobody tells you to. It waits. Chapter 8 knows whether you did.
 
 **After it.** The Queen is out, the city knows, and the Emperor has gone into the White with everything that he has cut. There is no land left to walk on. Seven dragons come. Levels 32 to 36.
+
+## 16. Chapter 8 in detail: The White, and Gold Thread
+
+*The world has run out, so it is the blank side of the sheet. Nothing is here until somebody walks on it.*
+
+**New tricks.** (1) `ink`: the place is only a pencil drawing, and colour comes in where you walk; it is remembered in the save (`S.ink`).
+(2) `fly`: you ride a dragon over nothing. (3) Battle phases with `aid`: friends arrive in the middle of a fight and heal everybody.
+(4) Mended maps: `sewn` (a flag), `twin` (how it was) and `mend(m)`. When the flag is set the white is land again, with a gold seam where the cut was.
+
+**Places.** `margin` (ruled cream paper with a red line down the side: the camp of everybody) · `drafts` (pencil; the Folder's first tries at the
+world) · `sewroom` (the Emperor's tent) · `whitesky` (flight; the sky turns blue behind you) · `lawn8` (where the game was played) · `erratanest` ·
+`picture1` the Sleeve (marsh and wood) · `picture2` the Chest (the sea that breathes, the warm round place, Tansy's door) · `picture3` the Face
+(the other half of Lilyhold) · `smile` (the last stitch).
+
+| Main quest | What happens |
+|---|---|
+| A Lift | Colophon takes you to the Margin. "You leave one. So that there is somewhere to hold it." |
+| A Bridge of Everybody | Seven people from seven chapters fold one thing each. The bridge grows by one every time. Nub's is a row of paper people holding hands, cut with round tips. |
+| Things He Began | The Folder's pencil drafts. The Emperor left the eleventh pair of hands behind. Boss: **the Eleventh Pair**. His tent: he can not do the smile. |
+| The Eighth Dragon | **Errata**: Scissors folded her himself, one Thursday, all alone, to have somebody. One wing is on upside down. He said "oh", and put her down, and never told her that she was finished. Boss, then friend. Nobody is finished. |
+| The Great Picture | Up through the pieces: unpick three seams. Tansy. Teasel on the swing. |
+| The Last Stitch | The Emperor sews the smile. Boss: **Emperor Shear**, who does not want to fight. The Picture opens its eyes, and there is nobody in it, and it does what the thread says: it keeps everybody, him too. Boss: **the Great Picture**, with the dragons and then everybody coming to help. Snips cuts the thread that matters, with round tips. |
+| My Turn | The message. The joke, told properly, by somebody wet. The end of the reel: the red is only dye, and underneath it is gold; round the wooden middle there is a note that he never found, because he never dared to look for the end. The last round: he always plays Scissors; it is Stone's turn. |
+| Gold Thread | With him and Snips to four seams (Reedwick, the Heart Tree, Lilyhold, Eft Cove) and the Hearth. The seams show. |
+| Lily Day | The same pond as on the first morning. The three play. The last page is a colophon: who made it, and that they hope you liked it. |
+
+**The note at the end of the reel.** "S. This is for mending. You will need it. It does not matter if it shows. I have put all of me into it, so there was nobody left
+over to come and say so. Look at anybody. Go and play with the others. It is your turn."
+
+**Side stories.** Half a Horse (you choose the other half) · The Comma (a story without one can not breathe) · Hands Looking for Work (five of the tries
+want something to hold) · Snow Day (children who draw; what they draw is there) · Somebody Outside the Tent (Croakley and the Queen) · A Thing You Can
+Say (the Emperor learns to spell a word, in the epilogue) · the board: practice dogs, three rares, colour it in, lost post in the sky, **The Deadline**;
+and, when it is all over, **the Spring Game**: three friends who do not let you win.

@@ -24,7 +24,7 @@
     real(id) { const t = (FK.MAPS[id] || {}).turns; return t && FK.ok(this.S, t[0]) ? t[1] : id; }
     enter(id, x, y, dir = 's', quiet) {
       id = this.real(id);
-      const m = (this.map = FK.mapOf(id)), S = this.S, first = !S.seen[id]; S.map = id; this.came = [x, y, dir]; this.stay = {}; this.me = { id: 'me', x, y, dir, going: 0, art: 'fenn' }; this.trail = Array.from({ length: 60 }, () => [x, y, dir]); this.cam = null; this.race = null; this.cart = null; this.justIn = true; this.actors = []; this.refresh(); S.seen[id] = 1; this.place = null; this.ev('enter', { map: id, first, quiet }); this.check();
+      const S = this.S, m = (this.map = FK.mapOf(id, S.flags)), first = !S.seen[id]; S.map = id; this.came = [x, y, dir]; this.stay = {}; this.me = { id: 'me', x, y, dir, going: 0, art: 'fenn' }; this.trail = Array.from({ length: 60 }, () => [x, y, dir]); this.cam = null; this.race = null; this.cart = null; this.justIn = true; this.actors = []; this.refresh(); S.seen[id] = 1; this.place = null; this.ev('enter', { map: id, first, quiet }); this.check();
       if (first && m.def.first && !this.stack.length) this.tell(m.def.first);
     }
     /** Brings everyone who should be here, and sends away who should not. */
@@ -61,7 +61,7 @@
     board2(a) { const r = this.map.ride(a.def, (w) => FK.ok(this.S, w)); if (!r) { this.ev('toast', { text: this.map.def.line ? 'The line goes to somebody’s kitchen window. Try the hook.' : 'The rails end in a heap of stones. Try the points.' }); return false; } this.cart = { line: !!this.map.def.line, from: a.def, to: r.to, pts: r.pts, i: 1, t: 0, v: 0, duck: -1, met: new Set(), all: 0, ducked: 0 }; this.me.x = a.x; this.me.y = a.y; this.refresh(); this.ev('cartgo', {}); return true; }
     /** On the pony: out of doors, on open ground, once he has said yes. */
     /** On the sea everybody is on board, and the ship is what moves. */
-    get sailing() { return !!(this.map && this.map.def.sail); }
+    get sailing() { return !!(this.map && (this.map.def.sail || this.map.def.fly)); }
     get riding() { return !!(this.S && this.map && this.map.def.ride && this.S.flags[this.map.def.ride === 'skiff' ? 'skiff' : 'horse'] && (!this.race || this.race.ride) && this.mode === 'walk' && !this.ui && !this.stack.length); }
     bump(x, y) { return this.actors.some((a) => (a.solid || (a.type === 'npc' && !a.def.soft)) && !(a.type === 'plate') && Math.hypot(a.x - x, a.y - y) < (a.type === 'block' ? 0.72 : 0.58) && Math.hypot(a.x - x, a.y - y) < Math.hypot(a.x - this.me.x, a.y - this.me.y)); }
     moveAll(dt) { for (const a of [this.me, ...this.actors]) if (a && a.path && a.path.length) { let left = (a.speed || 3.2) * dt; a.going = a.speed || 3.2; while (left > 0 && a.path.length) { const [x, y] = a.path[0], d = Math.hypot(x - a.x, y - a.y); a.dir = dirOf(x - a.x, y - a.y, a.dir); if (d <= left) { a.x = x; a.y = y; left -= d; a.path.shift(); } else { a.x += (x - a.x) / d * left; a.y += (y - a.y) / d * left; left = 0; } } if (!a.path.length) { a.path = null; a.going = 0; if (a.then) a.dir = a.then; a.then = null; } } }
@@ -79,8 +79,10 @@
     }
     /** Puts the blocks of this room back. */
     unpush() { this.stay = {}; for (const a of this.actors) if (a.type === 'block') { a.x = a.hx; a.y = a.hy; a.path = null; } this.plates(); if (this.map.suns) this.shine(); this.ev('sound', { id: 'back' }); }
+    /** In the white the world is only drawn, until somebody walks there. Squares of 4 by 4 are remembered as coloured in. */
+    colour() { const { me, map, S } = this, w = Math.ceil(map.w / 4), n = w * Math.ceil(map.h / 4), K = (S.ink = S.ink || {}); let l = K[map.id] || '0'.repeat(n), add = 0; for (let y = Math.max(0, Math.floor((me.y - 3.4) / 4)); y <= Math.min(Math.ceil(map.h / 4) - 1, Math.floor((me.y + 3.4) / 4)); y++) for (let x = Math.max(0, Math.floor((me.x - 3.4) / 4)); x <= Math.min(w - 1, Math.floor((me.x + 3.4) / 4)); x++) { const i = y * w + x; if (l[i] === '1' || Math.hypot(x * 4 + 2 - me.x, y * 4 + 2 - me.y) > 3.7) continue; l = l.slice(0, i) + '1' + l.slice(i + 1); add++; } if (add) { K[map.id] = l; S.counts.inked = (S.counts.inked || 0) + add; this.changed(); } else if (!K[map.id]) K[map.id] = l; }
     touch() {
-      const { me, map, S } = this, X = Math.floor(me.x), Y = Math.floor(me.y), inside = (r) => me.x >= r.x && me.y >= r.y && me.x < r.x + r.w && me.y < r.y + r.h; if (this.justIn && !map.exits.some((e) => !e.door && inside(e))) this.justIn = false;
+      const { me, map, S } = this, X = Math.floor(me.x), Y = Math.floor(me.y), inside = (r) => me.x >= r.x && me.y >= r.y && me.x < r.x + r.w && me.y < r.y + r.h; if (map.def.ink) this.colour(); if (this.justIn && !map.exits.some((e) => !e.door && inside(e))) this.justIn = false;
       if (!this.justIn) for (const e of map.exits) { if (e.door ? !(X >= e.x && X < e.x + e.w && Y === e.y && me.y - e.y < 0.5 && me.dir === 'n') : !inside(e)) continue; if (e.need && !FK.ok(S, e.need)) { if (this.told !== e) { this.told = e; if (e.locked) this.tell(e.locked); else this.ev('toast', { text: 'It is shut.' }); if (!e.door) { const back = this.trail[12]; me.x = back[0]; me.y = back[1]; } } return; } const [to, x, y, d] = e.to; this.ev('sound', { id: e.door ? 'door' : 'walkout' }); this.enter(to, x + 0.5, y + 0.5, d || me.dir); return; } this.told = this.told && inside({ ...this.told, x: this.told.x - 1, y: this.told.y - 1, w: this.told.w + 2, h: this.told.h + 2 }) ? this.told : null;
       const p = (map.places || []).filter(inside).pop(); if (p && p.name !== this.place) { this.place = p.name; this.ev('place', { name: p.name }); }
       for (const z of map.zones) if (inside(z) && !S.flags['z.' + z.id] && FK.ok(S, z.when)) { S.flags['z.' + z.id] = 1; this.tell(z.scene); return; }
@@ -190,7 +192,7 @@
     /* ---------------- scenes ---------------- */
     tell(id) { const s = FK.SCENES[id]; if (!s) throw new Error('no scene ' + id); this.stack.push({ list: s, i: 0, id }); this.told2 = (this.told2 || 0) + 1; if (this.stack.length === 1 || !this.running) this.run(); }
     reply(i = 0) { const u = this.ui; this.ui = null; if (u && u.kind === 'choice') { this.stack.push({ list: u.answers[i][1], i: 0 }); this.ev('chose', { i }); } if (u && u.kind === 'lost') { this.after(i); return; }
-      if (u && u.kind === 'tune') this.result('tune.' + u.id, i ? 'win' : 'lose'); if (u && u.kind === 'rps') { const mine = 'RPS'[i], his = 'RPS'[this.dice.int(3)], v = FK.versus(mine, his); this.ev('rps', { mine, his, v }); this.result('rps', v > 0 ? 'win' : v < 0 ? 'lose' : 'draw'); this.hold = 1.6; return; } this.run(); }
+      if (u && u.kind === 'tune') this.result('tune.' + u.id, i ? 'win' : 'lose'); if (u && u.kind === 'rps') { const mine = 'RPS'[i], his = u.pick || 'RPS'[this.dice.int(3)], v = FK.versus(mine, his); this.ev('rps', { mine, his, v }); this.result('rps', v > 0 ? 'win' : v < 0 ? 'lose' : 'draw'); this.hold = 1.6; return; } this.run(); }
     /** Remembers how a small game went: flags like rps.win. */
     result(k, how) { for (const h of ['win', 'lose', 'draw']) delete this.S.flags[`${k}.${h}`]; this.S.flags[`${k}.${how}`] = 1; }
     run() {
@@ -218,7 +220,7 @@
         case 'bring': { this.actors = this.actors.filter((q) => q.id !== a); this.actors.push({ id: a, type: 'npc', def: { soft: true }, art: l[5] || a, x: +b + 0.5, y: +c + 0.5, dir: d || 's', extra: true, going: 0 }); break; } case 'away': this.actors = this.actors.filter((q) => q.id !== a); break;
         case 'cam': this.cam = a === 'me' || a === undefined ? null : b === undefined ? { a: this.need(a) } : { x: +a + 0.5, y: +b + 0.5, zoom: +(c || 1) }; break; case 'wait': this.hold = +a; break;
         case 'emote': this.ev('emote', { a: this.need(a), k: b }); break; case 'sound': this.ev('sound', { id: a }); break; case 'song': this.ev('song', { id: a }); break; case 'shake': this.ev('shake', { n: +(a || 1) }); break; case 'fx': this.ev('fx', { id: a, x: +b + 0.5, y: +c + 0.5 }); break;
-        case 'tune': this.ui = { kind: 'tune', id: a, notes: b.split('').map(Number) }; break; case 'rps': this.ui = { kind: 'rps', who: a }; break;
+        case 'tune': this.ui = { kind: 'tune', id: a, notes: b.split('').map(Number) }; break; case 'rps': this.ui = { kind: 'rps', who: a, pick: b }; break;
         case 'race': this.race = { id: a, t: +b, all: +b, x: +c + 0.5, y: +d + 0.5, ride: l.includes('ride') }; this.ev('race', { race: this.race }); break;
         case 'fade': this.ev('fade', { to: a }); this.hold = 0.6; break; case 'pose': this.need(a).pose = b === 'none' ? null : b; break; case 'picture': this.ui = { kind: 'picture', id: a }; break;
         case 'goto': this.stack[this.stack.length - 1].i = 1e9; this.stack.push({ list: FK.SCENES[a] || (() => { throw new Error('no scene ' + a); })(), i: 0, id: a }); break; case 'flee': this.stack = []; break; case 'save': this.ev('save', {}); break; case 'end': this.ui = { kind: 'end', id: a }; break;
