@@ -170,7 +170,9 @@ Everything in the left column runs without a screen, so the tests can play the s
   4 h 50 for the usual player who does everything, 3 h for the story alone. Mine carts with points and beams to duck, walls that turn over like pages, basilisks that turn you to stone, a sixth friend.
 * [x] Chapter 7: the Tin Mountains, the city of Shearhold, its roofs and cellars, the Warehouse, the Clock Tower, and the top of it on a Sunday.
   3 h 30 for the usual player who does everything, 2 h 20 for the story alone. Washing lines to ride and sheets to duck, watchmen with lanterns who only see what moves, floors of wheels, coats and hats (`dress` on a map).
-* [ ] Chapter 8
+* [x] Chapter 8 and the ending: the Margin, the drawn world, the white sky, the Great Picture, and then the whole world sewn together again.
+  4 h for the usual player who does everything, 3 h for the story alone. Places that colour in where you walk, a dragon to fly, friends who come to help
+  in the middle of a fight, mended maps with gold seams.
 
 **Levels by chapter** (measured; experience is left as it is): Chapter 1 ends at 8, 2 at 13, 3 at 18, 4 at 23, 5 at 28, 6 at 32, 7 at 36, 8 at 40.
 A chapter should take the usual player who does everything 205 to 225 minutes, so that the whole story comes to about 30 hours.
@@ -258,6 +260,11 @@ practised on a drawer lining when he was young: "stay. Stay, please. Would you s
 we told her. If you went home afterwards and sat down by Granny Sedge's fire (`woke`), the seven folds in your hand put Croakley together again: "You did not run at it." "No." "You stood still." "Mostly." (Sir Oswin Croakley is "he".) The brooch stays on you. **Colophon**, the dragon of Sunday, gave the fold **rest**.
 The Emperor has walked out into the white with every piece of Frogland on one long red thread, to finish the Folder: he thinks that if he gets the hands right, they will wake up and be cross with him, and then somebody will be there. The seven dragons (Quire, Folio, Quarto,
 Octavo, Vellum, Deckle, Colophon) came round the tower in a ring. There is no more land to walk on. "You will want a lift."
+
+**Chapter 8.** The Emperor never knew how to do the smile, so he sewed it with the only thread he had. The Picture opened its eyes and there was nobody in it; it did what the thread said, and kept everybody. Snips cut the thread that
+mattered, with round tips. The red is only dye: underneath it is gold, and round the wooden middle of the reel was the Folder's note, which Scissors never found because he never dared to look for the end. **He** has been told "Have another go?" and has
+had one. The Queen and Croakley have talked. **Errata**, the eighth dragon, was folded by Scissors himself, has one wing on upside down, and is finished as she is. Every cut in the world is sewn with gold, and the joins show. Lily Day is every spring, on
+the pond at Reedwick and on the old lawn in the white sky, and nobody lets anybody win.
 
 ## 12. Chapter 4 in detail: Salt and String
 
