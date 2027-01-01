@@ -1,7 +1,7 @@
 # Frog Knight
 
 A story role-playing game. Frogland is folded out of one sheet of paper, and the Scissor Empire is cutting it to pieces.
-Serve the repo root and open `/frog-knight/`. **In the making:** the prologue and Chapters 1 to 6 can be played to the end. Chapters 7 and 8 are planned.
+Serve the repo root and open `/frog-knight/`. **In the making:** the prologue and Chapters 1 to 7 can be played to the end. Chapter 8 is planned.
 
 ## Design note
 - **Pitch:** the party, turns and big feelings of a classic console RPG, with the open zones, quest boards, coloured loot, trades and

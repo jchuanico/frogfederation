@@ -168,7 +168,9 @@ Everything in the left column runs without a screen, so the tests can play the s
   4 h 15 for the usual player who does everything, 2 h 40 for the story alone. Fire that burns until you guard, sunbeams and mirrors, a sand skiff to ride.
 * [x] Chapter 6: the Grey Wold, the House of the Folded Lily, Stoneroot, the quarry, the Deep Pits, the inside of the Hill, and the moor and the town after it.
   4 h 50 for the usual player who does everything, 3 h for the story alone. Mine carts with points and beams to duck, walls that turn over like pages, basilisks that turn you to stone, a sixth friend.
-* [ ] Chapters 7 and 8
+* [x] Chapter 7: the Tin Mountains, the city of Shearhold, its roofs and cellars, the Warehouse, the Clock Tower, and the top of it on a Sunday.
+  3 h 30 for the usual player who does everything, 2 h 20 for the story alone. Washing lines to ride and sheets to duck, watchmen with lanterns who only see what moves, floors of wheels, coats and hats (`dress` on a map).
+* [ ] Chapter 8
 
 **Levels by chapter** (measured; experience is left as it is): Chapter 1 ends at 8, 2 at 13, 3 at 18, 4 at 23, 5 at 28, 6 at 32, 7 at 36, 8 at 40.
 A chapter should take the usual player who does everything 205 to 225 minutes, so that the whole story comes to about 30 hours.
@@ -246,6 +248,16 @@ and counted the fingers twice. Six folds are in your hand now. The seventh drago
 **The Emperor** wrote back to Snips by Tock: he has a cold, he measured the star and did not put it right, he remembers that the pond joke ends with somebody wet, he told Rust to stop, "I SAID GOOD MORNING TO IT", "Is he all right?", signed only S. Snips: he has to stop, and I think that I like
 him; you can have both at once. Cobble knows how the joke ends, but it has to be told, not written. **The Queen** has put on her coat to go home, and the big door is locked from outside. He has taken a small red reel out of a drawer. He does this when he
 is frightened. Brindle comes along because she has a home now: "So now I can go somewhere." The road: north, to a gate in the Tin Mountains that Tock has never been through.
+
+**Chapter 7.** Shearhold is a city of people who are late. Baron Trim ran it out of the Clock Tower, and nobody had seen the Emperor for years: they were told that he was busy. He was writing to them. **Two thousand and eighty letters**,
+one every Sunday for forty years, and Trim read them all, labelled them ("Sad. Mentions moths."), and put them in a drawer, because they would only have upset people. Tock is delivering them now, and the city has begun to write back. Sergeant Nick asked
+Trim "Which line?" and was put in the cellars with ten others, each of whom had done ONE kind thing; he taught them to draw ponds. His answer: **"It is the same line. It always had two sides."** The Warehouse is where everything that was
+cut was kept, flat, in tissue paper, with labels in the Emperor's own hand ("I hope that they were not too frightened"); on the day we got there it was empty. The pin that Rust made is out of the great shears: they can not close.
+Trim does not know what to do with his hands. Queen Lilavere was never tied: the Emperor left the thread lying there, and then locked the door because he could not think of anything else. She is holding his place in the joke book, **page forty**. He had
+practised on a drawer lining when he was young: "stay. Stay, please. Would you stay. You need not stay. I would like it if you", and he can not spell "please" (four different ways). The crown letter is hers again. The list of what he likes (`queenlist`): "Toast. The noise of rain. Being told how things are spelt. Not being told that he is wrong. Being told that he is wrong, nicely." She asked after Croakley, and
+we told her. If you went home afterwards and sat down by Granny Sedge's fire (`woke`), the seven folds in your hand put Croakley together again: "You did not run at it." "No." "You stood still." "Mostly." (Sir Oswin Croakley is "he".) The brooch stays on you. **Colophon**, the dragon of Sunday, gave the fold **rest**.
+The Emperor has walked out into the white with every piece of Frogland on one long red thread, to finish the Folder: he thinks that if he gets the hands right, they will wake up and be cross with him, and then somebody will be there. The seven dragons (Quire, Folio, Quarto,
+Octavo, Vellum, Deckle, Colophon) came round the tower in a ring. There is no more land to walk on. "You will want a lift."
 
 ## 12. Chapter 4 in detail: Salt and String
 
