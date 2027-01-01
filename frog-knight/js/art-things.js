@@ -112,6 +112,13 @@
     heath: () => blades('#74744a', 251, 0.75, dots(['#a5629e', '#b978b4', '#8f4f8c', '#cf9ac8'], 3.2)),
     chasm: () => { const n = wrapN(N, 32, 261), n2 = wrapN(N, 8, 262); return (x, y) => { const v = n(x, y) * 0.7 + n2(x, y) * 0.3; return [v > 0.66 ? '#1a1524' : v > 0.44 ? '#130f1b' : '#0c0913', 0]; }; },
   });
+  // the inside of a clock; the top of a house; what you put between layers of something you are fond of; and what comes after everything
+  Object.assign(G, {
+    brass: () => { const n = wrapN(N, 32, 271); return (x, y) => { const a = x & 31, b = y & 31, r = (a === 4 || a === 27) && (b === 4 || b === 27), d = Math.hypot(a - 15.5, b - 15.5); if (a === 0 || b === 0) return ['#5f4322', -2]; if (r) return ['#ffe9a8', 2]; if (Math.abs(d - 10) < 0.8) return [shade('#b8863a', 1), -0.6]; return [shade((((x >> 5) + (y >> 5)) & 1) ? '#b98a3e' : '#a87a36', n(x, y) > 0.64 ? 3 : (x + y * 3) % 17 === 0 ? 1.5 : 2), 0.7]; }; },
+    rooftile: () => (x, y) => { const r = y >> 3, a = (x + (r & 1 ? 6 : 0)) % 12, b = y & 7, k = H((x + (r & 1 ? 6 : 0)) % N / 12 | 0, r, 281); if (a === 0 || b === 0) return ['#33384c', -2]; return [shade(k < 0.3 ? '#5f6a88' : k < 0.62 ? '#6a7694' : k < 0.92 ? '#56607c' : '#7a6a78', b === 1 ? 3 : b > 5 ? 1.3 : 2), 1 + b * 0.22]; },
+    tissue: () => { const n = wrapN(N, 32, 291), n2 = wrapN(N, 8, 292); return (x, y) => { const v = n(x, y) + n2(x, y) * 0.35, w = Math.abs(Math.sin(v * 15)); return [w < 0.1 ? '#d8d4dc' : w > 0.95 ? '#ffffff' : (x ^ y) & 1 ? '#f1eef0' : '#ece8ec', w * 1.4]; }; },
+    nothing: () => () => ['#fbfbf8', 0, 0.9],
+  });
   Art.ground = (name) => tile(N, G[name]());
 
   /** Walls and roofs, 32 dots square. kind: plain, window, door, base, beam ... */

@@ -5,7 +5,7 @@
   /* what the ground can be: walk: can you stand on it; step: the sound of a foot */
   const GROUND = (FK.GROUND = [
     ['white', 1, 'none'], ['grass', 1, 'grass'], ['moss', 1, 'grass'], ['mud', 1, 'mud'], ['dirt', 1, 'dirt'], ['sand', 1, 'dirt'], ['cobble', 1, 'stone'], ['plank', 1, 'wood'], ['water', 0, 'water'], ['pads', 1, 'pad'],
-    ['slab', 1, 'stone'], ['wheat', 1, 'grass'], ['carpet', 1, 'dirt'], ['dark', 0, 'none'], ['ash', 1, 'dirt'], ['steel', 1, 'metal'], ['leaves', 1, 'grass'], ['shallow', 1, 'water'], ['snow', 1, 'grass'], ['moor', 1, 'grass'], ['stubble', 1, 'grass'], ['marble', 1, 'stone'], ['clay', 1, 'dirt'], ['bloom', 1, 'grass'], ['letters', 1, 'grass'], ['embers', 0, 'none'], ['paving', 1, 'stone'], ['folds', 1, 'grass'], ['gravel', 1, 'stone'], ['heath', 1, 'grass'], ['chasm', 0, 'none']].map(([name, walk, step], i) => ({ i, name, walk, step })));
+    ['slab', 1, 'stone'], ['wheat', 1, 'grass'], ['carpet', 1, 'dirt'], ['dark', 0, 'none'], ['ash', 1, 'dirt'], ['steel', 1, 'metal'], ['leaves', 1, 'grass'], ['shallow', 1, 'water'], ['snow', 1, 'grass'], ['moor', 1, 'grass'], ['stubble', 1, 'grass'], ['marble', 1, 'stone'], ['clay', 1, 'dirt'], ['bloom', 1, 'grass'], ['letters', 1, 'grass'], ['embers', 0, 'none'], ['paving', 1, 'stone'], ['folds', 1, 'grass'], ['gravel', 1, 'stone'], ['heath', 1, 'grass'], ['chasm', 0, 'none'], ['brass', 1, 'metal'], ['rooftile', 1, 'stone'], ['tissue', 1, 'grass'], ['nothing', 1, 'none']].map(([name, walk, step], i) => ({ i, name, walk, step })));
   const ID = Object.fromEntries(GROUND.map((g) => [g.name, g.i])); FK.G = ID;
   /* things that stand on the ground. s: how many tiles they block [w, d], 0 none. */
   const PROPS = (FK.PROPS = { tree: { s: [1, 1] }, willow: { s: [1, 1] }, pine: { s: [1, 1] }, bush: { s: [1, 1] }, rock: { s: [1, 1] }, bigrock: { s: [2, 1] }, stump: { s: [1, 1] }, log: { s: [2, 1] }, fence: { s: [1, 1] }, post: { s: [1, 1] }, lamp: { s: [1, 1] }, barrel: { s: [1, 1] }, crate: { s: [1, 1] }, cart: { s: [2, 1] }, well: { s: [2, 1] }, table: { s: [2, 1] }, bed: { s: [1, 2] }, shelf: { s: [2, 1] }, hearth: { s: [2, 1] }, anvil: { s: [1, 1] }, statue: { s: [1, 1] }, grave: { s: [1, 1] }, pillar: { s: [1, 1] }, tent: { s: [3, 2] }, banner: { s: [1, 1] }, boat: { s: [2, 1] }, toadstool: { s: [1, 1] }, cattail: { s: 0 }, reeds: { s: 0 }, flower: { s: 0 }, tuft: { s: 0 }, pad: { s: 0 }, lily: { s: 0 }, shroom: { s: 0 }, pebble: { s: 0 }, bones: { s: 0 }, scraps: { s: 0 }, rug: { s: 0 }, candle: { s: 0 }, flat: { s: 0 }, crystal: { s: [1, 1] }, gear: { s: [2, 1] }, bell: { s: [2, 1] }, stall: { s: [3, 1] }, hay: { s: [1, 1] }, pot: { s: [1, 1] }, glow: { s: 0 } });
@@ -82,13 +82,17 @@
     page(flag, a, b, k = 'page') { if (a) this.gate(flag, ...a, { k }); if (b) this.gate('!' + flag, ...b, { k }); return this; }
     /** The corner of a page, to be pulled as often as you like. */
     corner(id, x, y, flag, o) { return this.lever(id, x, y, flag, { back: true, word: 'Turn', art: 'corner', ...o }); }
+    /** Somebody with a lamp who walks a beat: pts are its corners. He stops at each of them and looks. In his light, whoever moves is noticed; whoever stands still is only waiting for a cab. */
+    guard(id, pts, o) { return this.actor(id, pts[0][0], pts[0][1], { type: 'guard', art: 'watchman', beat: pts, ...o }); }
+    /** A floor with a wheel in it: the wheel turns the bridge, so that it lies at a or at b (x, y, w, h), and never at both. */
+    wheel(id, x, y, flag, a, b, o = {}) { for (const [f, r] of [['!' + flag, a], [flag, b]]) for (const q of Array.isArray(r[0]) ? r : [r]) this.gate(f, ...q, { bridge: true, g: o.g || 'brass' }); return this.lever(id, x, y, flag, { back: true, word: 'Turn', art: 'handwheel', ...o }); }
     /* ---------------- mine carts ---------------- */
     /** Rails from one end to the other. when: only while this is true (that is what points are for). */
     rail(pts, when) { this.rails.push({ pts, when }); for (let p = 0; p + 1 < pts.length; p++) { const [ax, ay] = pts[p], [bx, by] = pts[p + 1], dx = Math.sign(bx - ax), dy = Math.sign(by - ay); for (let x = ax, y = ay, n = Math.max(Math.abs(bx - ax), Math.abs(by - ay)); n >= 0; n--, x += dx, y += dy) { const i = this.i(x, y); this.keep[i] = 1; const t = (this.track = this.track || {}), s = (t[i] = t[i] || new Set()); if (x !== ax || y !== ay) s.add(-dx + ',' + -dy); if (x !== bx || y !== by) s.add(dx + ',' + dy); } } return this; }
     /** Where a cart waits, on the end of a rail. off: where you stand when you get out. */
     cart(id, x, y, off, o) { return this.actor(id, x, y, { type: 'cart', solid: true, off, ...o }); }
     /** A beam across the rails, just at the height of a head. */
-    beam(x, y) { (this.beams = this.beams || []).push([x, y]); return this.put('lowbeam', x, y, { soft: true }); }
+    beam(x, y) { (this.beams = this.beams || []).push([x, y]); return this.put(this.def.line ? 'wetsheet' : 'lowbeam', x, y, { soft: true }); }
     /** Points: a lever for the rails. It shows which way they lie. */
     points(id, x, y, flag, o) { return this.lever(id, x, y, flag, { back: true, word: 'Set', art: 'points', ...o }); }
     /** The ride from a cart: { pts, to }, or null where the rails just stop. ok: which conditions are true now. */
