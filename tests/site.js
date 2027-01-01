@@ -18,7 +18,7 @@ const bad = [], check = (ok, m) => { console.log(ok ? '  ok ' : 'FAIL ', m); if 
   await ctx.route((u) => u.hostname !== 'localhost', (r) => r.abort());
   const errs = []; ctx.on('weberror', (e) => errs.push(e.error().message));
   // every page says where it may load things from (its Content-Security-Policy): nothing may run into that, and nobody else is asked for anything
-  ctx.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) errs.push(`${m.page()?.url()} ${m.text().slice(0, 200)}`); });
+  let probe = null; ctx.on('console', (m) => { if (/Content Security Policy/i.test(m.text()) && !(probe && m.page() === probe)) errs.push(`${m.page()?.url()} ${m.text().slice(0, 200)}`); });
   ctx.on('request', (r) => { const h = new URL(r.url()); if (/^http|^ws/.test(h.protocol) && !['localhost', 'frogfederation-forms.netlify.app', 'checkout.stripe.com'].includes(h.hostname)) errs.push(`asks ${h.hostname} for ${h.pathname.slice(0, 60)}`); });
   const at = async (u, size) => { const p = await ctx.newPage(); if (size) await p.setViewportSize(size); await p.goto(base + u); return p; };
   // crawl
@@ -47,7 +47,11 @@ const bad = [], check = (ok, m) => { console.log(ok ? '  ok ' : 'FAIL ', m); if 
   for (const f of html) { const s = fs.readFileSync(path.join(ROOT, f), 'utf8'), rule = (s.match(/<meta charset="?utf-8"?>\s*<meta http-equiv="Content-Security-Policy" content="([^"]+)">/i) || [])[1] || '';
     if (!/^default-src 'self'; /.test(rule) || /script-src|unsafe-eval|\*|http:/.test(rule)) bad.push(`${f}: needs the page rules first thing in its head`); if (/<script>|\son[a-z]+="|javascript:/i.test(s)) bad.push(`${f}: has a script written inside the page`); if (/(src|href)="(https?:)?\/\/(?!frogfederation\.ca|stripe\.com\/privacy)/.test(s.replace(/<link rel="canonical"[^>]*>/, ''))) bad.push(`${f}: loads something from another site`); }
   check(html.length >= 32, `${html.length} pages say what they may load`);
-  for (const g of ['frog-knight', 'hop-ontario', 'one-piece-frog-style', 'tank-dynamics', 'war-of-the-warts']) { const q = await at(`${g}/`, { width: 800, height: 450 }); await q.waitForTimeout(1200); const ran = await q.evaluate(() => new Promise((r) => { const d = document.createElement('div'); d.innerHTML = '<img src="nothing" onerror="window.RAN = 1">'; document.body.append(d); setTimeout(() => r(!!window.RAN), 400); })); const own_ = errs.findIndex((e) => /onerror|inline event handler/i.test(e)); if (own_ >= 0) errs.splice(own_, 1); if (ran) bad.push(`${g}: a script slipped into the page can run`); await q.close(); }
+  for (const g of ['frog-knight', 'hop-ontario', 'one-piece-frog-style', 'tank-dynamics', 'war-of-the-warts']) {
+    const q = await at(`${g}/`, { width: 800, height: 450 }); await q.waitForTimeout(1200); probe = q; const stopped = q.waitForEvent('console', { predicate: (m) => /inline event handler/i.test(m.text()), timeout: 15000 }).then(() => true, () => false);
+    await q.evaluate(() => { const d = document.createElement('div'); d.innerHTML = '<img src="nothing" onerror="window.RAN = 1">'; document.body.append(d); });
+    if (!(await stopped) || await q.evaluate(() => !!window.RAN)) bad.push(`${g}: a script slipped into the page can run`); await q.close(); probe = null;
+  }
   check(!bad.some((b) => /can run/.test(b)), 'a script slipped into a game’s page does not run');
   // home slider
   let p = await at('', { width: 1200, height: 760 });
