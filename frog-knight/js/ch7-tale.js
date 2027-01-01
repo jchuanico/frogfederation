@@ -583,7 +583,14 @@ trimafter: I was very good at it.
   trimafter: Nobody ever complained. Not one letter, in forty years. ...That is not true. There were two thousand and eighty letters. They were all from him.
 - Why did you not tell anybody?
   trimafter: He wrote to them. To the whole city. Every Sunday. "I am not well. Is anybody else not well?" Two thousand and eighty of them. What would you have done? I put them in a drawer. They would only have UPSET people.
+@bring hinge 21 17 n
+@bring bobbin 23 17 n
+@walk bobbin 24 15 n
+@walk hinge 21 15 n
+@cam me
 * There is somebody on the stairs. There are a good many people on the stairs. Mr. Hinge is there, and Mrs. Bobbin, with the pins in her front. They have come up to see why it stopped. They are all looking at him, and nobody says a word.
+@walk bobbin 27 10 n
+@cam trimafter
 bobbin: I shall have your keys, please, Baron.
 * He looks at her. He undoes them from his belt. There are forty-one. He gives them to her one after another, and he says what each one is for.
 bobbin: You have got a crooked collar.
@@ -591,6 +598,7 @@ bobbin: You have got a crooked collar.
 nickclock: Sir. Which line was it?
 trimafter: It did not MATTER which line, Sergeant. That is what a line is FOR.
 nickclock: No, sir. I do not think that it is.
+@send bobbin 23 17 s
 @give trimkeys
 @done neverlate
 @quest holdplace
@@ -600,8 +608,23 @@ nickclock: No, sir. I do not think that it is.
 trimafter: It is three minutes past four. It has been three minutes past four for an hour. They are talking to each other. Listen to them. ...It is rather loud. I do not know what I am supposed to do with my hands.
 === c7.trimafter2
 trimafter: The Queen of the frogs came and sat here. She asked me how I was. I said that it was in hand. She waited. I have never had anybody WAIT. I said that I did not know, and that I had not known for some time. She said, "Well, that is a start," and she went to ask somebody else.
+=== c7.nickdrawer
+nickclock: There is a drawer over there, by the books. I used to do the guard on this room. He went to it every Sunday night, and he put something in, and then he stood there. I thought that it was biscuits.
+? He is not looking at the drawer.
+- Did you ever look?
+  nickclock: It is locked. I did ask him, once. He said, "It is all in hand, Sergeant." So I stopped asking. I have thought about that quite a lot, since this morning.
+- It is not biscuits, is it?
+  nickclock: No. I do not think that I ever really thought that it was biscuits.
+nickclock: You have got the keys now. There is a very small one. I think that is the one.
+@quest drawer
 === c7.nickclock
 nickclock: They are all reading the notice boards. There is nothing on them. He had written "Nothing to report" on them, every day, for forty years, and it seems that everybody believed it.
+=== c7.stairs1
+citymanup: I have walked past this tower every day of my life. I always walked a little faster. ...It is only a room. It has got a carpet.
+=== c7.stairs2
+sweepup: I have done the chimney in here for twenty years. He never once said good morning. I said it to the grate. It was politer.
+=== c7.stairs3
+cityladyup: It stopped! We were having our tea, and it stopped, and we all sat there, and then my sister said, "Shall we have ANOTHER cup?" Nobody has ever had another cup.
 === c7.farshut
 * The big door. It is twice as high as any other door in the city. Somebody has locked it, and there is somebody gold standing between you and the key.
 === c7.roofshut
